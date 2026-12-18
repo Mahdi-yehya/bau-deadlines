@@ -1,21 +1,16 @@
 // Step 0: check that your university's Moodle API is reachable with your own account.
-// Run (Node 18+):
-//   MOODLE_URL=https://your-moodle-site MOODLE_USER=yourusername MOODLE_PASS='yourpassword' node test-moodle.mjs
-// Your password is only sent to your own Moodle site, and never saved.
+// Run (Node 18+) and paste your token when asked:
+//   node test-moodle.mjs
 
-import { readToken } from "./moodle-token.mjs";
-const { MOODLE_URL, MOODLE_USER, MOODLE_PASS } = process.env;
-const MOODLE_TOKEN = process.env.MOODLE_TOKEN && readToken(process.env.MOODLE_TOKEN);
-if (!MOODLE_URL || (!MOODLE_TOKEN && (!MOODLE_USER || !MOODLE_PASS))) {
-  console.error("Set MOODLE_URL and MOODLE_TOKEN (or MOODLE_USER + MOODLE_PASS) first.");
-  process.exit(1);
-}
+import { MOODLE_URL, getToken } from "./moodle-token.mjs";
+const { MOODLE_USER, MOODLE_PASS } = process.env;
+// BAU uses SSO, so username + password does not work there: ask for the token instead.
+const MOODLE_TOKEN = MOODLE_USER && MOODLE_PASS ? null : await getToken();
 
 let tokenData;
 if (MOODLE_TOKEN) {
-  // 1a) Use a token you copied from Moodle (Preferences > Security keys)
-  tokenData = { token: MOODLE_TOKEN.trim() };
-  console.log("Using the token you provided.\n");
+  // 1a) Use the token you pasted
+  tokenData = { token: MOODLE_TOKEN };
 } else {
   // 1b) Exchange username + password for a token (only works for non-SSO accounts)
   const tokenRes = await fetch(`${MOODLE_URL}/login/token.php`, {

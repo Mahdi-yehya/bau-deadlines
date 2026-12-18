@@ -1,15 +1,10 @@
 // Step 0b: see what BAU professors actually put on Moodle (assignments, quizzes, files),
 // including past ones, so we know which features have real data behind them.
-// Run with the same MOODLE_URL and MOODLE_TOKEN as test-moodle.mjs:
+// Run it and paste your token when asked:
 //   node check-activities.mjs
 
-import { readToken } from "./moodle-token.mjs";
-const { MOODLE_URL } = process.env;
-const MOODLE_TOKEN = process.env.MOODLE_TOKEN && readToken(process.env.MOODLE_TOKEN);
-if (!MOODLE_URL || !MOODLE_TOKEN) {
-  console.error("Set MOODLE_URL and MOODLE_TOKEN first.");
-  process.exit(1);
-}
+import { MOODLE_URL, getToken } from "./moodle-token.mjs";
+const MOODLE_TOKEN = await getToken();
 
 async function call(wsfunction, params = {}) {
   const res = await fetch(`${MOODLE_URL}/webservice/rest/server.php`, {

@@ -25,3 +25,35 @@ function looksLikeEncoded(value) {
     return false;
   }
 }
+
+// BAU's Moodle, so you don't have to type it every time.
+export const MOODLE_URL = process.env.MOODLE_URL || "https://moodle.bau.edu.lb";
+
+// Gets the token from MOODLE_TOKEN if set, otherwise asks for it.
+// What you paste is hidden on screen and never saved anywhere.
+export async function getToken() {
+  const raw = process.env.MOODLE_TOKEN || (await askHidden("Paste your token (the text starting with token=) and press Enter: "));
+  const token = readToken(raw);
+  if (!token) {
+    console.error("No token entered.");
+    process.exit(1);
+  }
+  console.log(`Got it (token ending in ...${token.slice(-4)}).\n`);
+  return token;
+}
+
+async function askHidden(question) {
+  const { createInterface } = await import("node:readline");
+  return new Promise((resolve) => {
+    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    // Show the question, hide what is typed or pasted
+    rl._writeToOutput = (text) => {
+      if (text.includes(question)) rl.output.write(text);
+    };
+    rl.question(question, (answer) => {
+      rl.output.write("\n");
+      rl.close();
+      resolve(answer);
+    });
+  });
+}

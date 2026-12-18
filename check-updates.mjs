@@ -1,17 +1,12 @@
 // Step 0c: does BAU allow "what changed in my courses since X?" (core_course_get_updates_since)?
 // This is what a "New material" feature would use.
-// Run with the same MOODLE_URL and MOODLE_TOKEN as the other scripts:
+// Run it and paste your token when asked:
 //   node check-updates.mjs            (last 14 days)
 //   DAYS=60 node check-updates.mjs    (last 60 days)
 
-import { readToken } from "./moodle-token.mjs";
-const { MOODLE_URL } = process.env;
-const MOODLE_TOKEN = process.env.MOODLE_TOKEN && readToken(process.env.MOODLE_TOKEN);
+import { MOODLE_URL, getToken } from "./moodle-token.mjs";
+const MOODLE_TOKEN = await getToken();
 const DAYS = Number(process.env.DAYS ?? 14);
-if (!MOODLE_URL || !MOODLE_TOKEN) {
-  console.error("Set MOODLE_URL and MOODLE_TOKEN first.");
-  process.exit(1);
-}
 
 async function call(wsfunction, params = {}) {
   const res = await fetch(`${MOODLE_URL}/webservice/rest/server.php`, {
