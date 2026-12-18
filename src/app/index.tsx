@@ -33,7 +33,7 @@ export default function Home() {
   const { token, user, signOut } = useAuth();
   const data = useDeadlines(token, user?.userid ?? null, signOut);
   const material = useMaterial();
-  const cards = useMemo(() => courseCards(material), [material]);
+  const cards = useMemo(() => courseCards(material).filter((c) => c.unread > 0), [material]);
 
   // Look for new material quietly in the background of the home screen (the badge updates).
   const userId = user?.userid ?? null;
@@ -133,6 +133,7 @@ export default function Home() {
         loading={!material.loaded || (material.checkedAt === null && material.checking)}
         now={now.getTime()}
         onOpen={(id) => router.push({ pathname: '/course/[id]', params: { id: String(id) } })}
+        onSeeAll={() => router.push('/courses')}
       />
     </Animated.View>
   );
@@ -198,10 +199,10 @@ export default function Home() {
             ) : (
               <>
                 {section(heroTitle, top, { hero: true, accent: hasToday, big: true })}
-                {/* Right after the next deadline: which courses have something new */}
-                {courseStrip}
                 {section(t.comingUp, comingUp)}
                 {section(t.later, laterRows)}
+                {/* Under all the deadlines: courses with something new */}
+                {courseStrip}
               </>
             )}
 

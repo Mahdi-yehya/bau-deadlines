@@ -62,6 +62,9 @@ export const strings = {
   },
   courses: {
     title: 'Your courses',
+    updatesTitle: 'New in your courses',
+    seeAll: 'All courses',
+    noUpdates: 'Nothing new in your courses right now.',
     marker: (n: number) => `${n} new`,
     updated: (ago: string) => `Updated ${ago}`,
     lastUpdate: (ago: string) => `Last update ${ago}`,
