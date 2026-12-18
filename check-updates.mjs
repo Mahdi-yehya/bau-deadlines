@@ -51,8 +51,15 @@ const KIND = {
   discussions: "new forum posts",
 };
 
-const site = await call("core_webservice_get_site_info");
-const courses = await call("core_enrol_get_users_courses", { userid: site.userid });
+let site, courses;
+try {
+  site = await call("core_webservice_get_site_info");
+  courses = await call("core_enrol_get_users_courses", { userid: site.userid });
+} catch (e) {
+  console.error(`Could not start: ${e.message}`);
+  if (e.errorcode === "invalidtoken") console.error("Your token is wrong or was reset. Get a fresh one and try again.");
+  process.exit(1);
+}
 const since = Math.floor(Date.now() / 1000) - DAYS * 24 * 3600;
 console.log(`Checking ${courses.length} courses for changes in the last ${DAYS} days (since ${fmt(since)})\n`);
 
