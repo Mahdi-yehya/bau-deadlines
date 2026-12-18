@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, StyleSheet, Switch, View } from 'react-native';
-import { BellOff } from 'lucide-react-native';
+import { BellOff, Send } from 'lucide-react-native';
 import { strings } from '../data/en/strings';
 import { startBackgroundRefresh } from '../reminders/backgroundRefresh';
-import { getPermission, openPhoneSettings, requestPermission, syncReminders, type PermissionState } from '../reminders/notifications';
+import {
+  getPermission,
+  openPhoneSettings,
+  requestPermission,
+  sendTestReminder,
+  syncReminders,
+  type PermissionState,
+} from '../reminders/notifications';
 import type { ReminderKind, ReminderPrefs } from '../reminders/plan';
 import { loadPrefs, savePrefs } from '../reminders/prefs';
 import { border, radius, space, useColors } from '../theme';
@@ -20,6 +27,7 @@ export function RemindersSettings() {
   const c = useColors();
   const [prefs, setPrefs] = useState<ReminderPrefs | null>(null);
   const [permission, setPermission] = useState<PermissionState | null>(null);
+  const [testMessage, setTestMessage] = useState<string | null>(null);
 
   const refreshPermission = useCallback(() => {
     getPermission().then(setPermission);
@@ -53,6 +61,13 @@ export function RemindersSettings() {
       await syncReminders();
       await startBackgroundRefresh();
     }
+  };
+
+  const sendTest = async () => {
+    haptic.tap();
+    const sent = await sendTestReminder();
+    setTestMessage(sent ? t.test.sent : t.test.blocked);
+    refreshPermission();
   };
 
   if (!prefs || !permission) return null;
@@ -103,6 +118,16 @@ export function RemindersSettings() {
           </View>
         ))}
       </View>
+
+      {/* Temporary: only in development builds, never in a store release */}
+      {__DEV__ && (
+        <View style={styles.test}>
+          <Button label={t.test.button} icon={Send} variant="secondary" size="sm" onPress={sendTest} />
+          <AppText variant="small" tone="muted" accessibilityLiveRegion="polite">
+            {testMessage ?? t.test.devOnly}
+          </AppText>
+        </View>
+      )}
     </View>
   );
 }
@@ -115,4 +140,5 @@ const styles = StyleSheet.create({
   dimmed: { opacity: 0.55 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, minHeight: 64 },
   rowText: { flex: 1, gap: 2 },
+  test: { gap: space.xs, alignItems: 'flex-start' },
 });

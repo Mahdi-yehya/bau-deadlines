@@ -84,7 +84,7 @@ async function doSync() {
       loadCachedDeadlines(),
       loadDone(),
     ]);
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    await cancelPlannedReminders();
     if (!permission.granted) return;
     await ensureChannel();
 
@@ -99,6 +99,50 @@ async function doSync() {
   } catch {
     // A failed sync leaves no stale reminders behind (they were cancelled first); the next sync retries.
   }
+}
+
+/** Cancel the planned reminders, but leave a pending test reminder alone. */
+async function cancelPlannedReminders() {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    scheduled
+      .filter((n) => n.identifier !== TEST_ID)
+      .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
+  );
+}
+
+const TEST_ID = 'noodle-test-reminder';
+const TEST_DELAY_SECONDS = 5;
+
+/**
+ * Development only: a sample reminder in 5 seconds, so you can see how one looks
+ * (banner, lock screen, sound). Uses your next real deadline when there is one.
+ * Returns false if notifications aren't allowed.
+ */
+export async function sendTestReminder(): Promise<boolean> {
+  if (!supported) return false;
+  const permission = await requestPermission();
+  if (!permission.granted) return false;
+
+  const next = (await loadCachedDeadlines())
+    .filter((d) => d.dueAt * 1000 > Date.now())
+    .sort((a, b) => a.dueAt - b.dueAt)[0];
+  const n = strings.reminders.notification;
+  await Notifications.scheduleNotificationAsync({
+    identifier: TEST_ID,
+    content: {
+      title: n.dueTonight,
+      body: next ? n.body(next.title, next.courseName) : strings.reminders.test.sampleBody,
+      data: { test: true },
+      sound: true,
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: TEST_DELAY_SECONDS,
+      channelId: CHANNEL_ID,
+    },
+  });
+  return true;
 }
 
 /** Part of "Log out and delete my data". */

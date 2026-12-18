@@ -82,6 +82,13 @@ export const strings = {
       allow: 'Allow notifications',
       openSettings: 'Open Settings',
     },
+    test: {
+      button: 'Send a test reminder',
+      sent: 'Sent. It arrives in 5 seconds. Lock your phone to see it on the lock screen.',
+      blocked: 'Allow notifications first.',
+      sampleBody: 'Sample assignment · Sample course',
+      devOnly: 'Development builds only',
+    },
     notification: {
       dueTomorrowNight: 'Due tomorrow night',
       dueTomorrowAt: (time: string) => `Due tomorrow at ${time}`,
