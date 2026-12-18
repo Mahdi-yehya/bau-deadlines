@@ -48,6 +48,19 @@ export const strings = {
       retry: 'Try again',
     },
   },
+  today: {
+    summary: {
+      exams: (n: number) => (n === 1 ? '1 exam this week' : `${n} exams this week`),
+      due: (n: number) => `${n} due this week`,
+      grades: (courses: string[]) => (courses.length === 1 ? `Grades in ${courses[0]}` : `Grades in ${courses.length} courses`),
+      clear: 'Nothing urgent this week',
+    },
+    exams: 'Exams',
+    examsHint: 'Read from doctors’ announcements. Tap to check the post.',
+    grades: 'Grades just posted',
+    countdown: (days: number) => (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`),
+    examA11y: (countdown: string, title: string, course: string, when: string) => `${countdown}: ${title}, ${course}, ${when}`,
+  },
   due: {
     midnight: 'Midnight',
     tonight: 'tonight',
@@ -221,7 +234,7 @@ export const strings = {
       pm: 'PM',
     },
   },
-  tabs: { due: 'Due', courses: 'Courses', settings: 'Settings' },
+  tabs: { due: 'Today', courses: 'Courses', settings: 'Settings' },
   account: {
     title: 'Settings',
     signedInAs: 'Signed in as',

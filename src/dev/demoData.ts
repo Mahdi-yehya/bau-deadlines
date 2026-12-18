@@ -39,16 +39,23 @@ export function demoMaterial(): MaterialState {
   const item = (cmid: number, courseId: number, courseName: string, name: string, modname: string, hours: number, read = false, kind: MaterialItem['kind'] = 'new'): MaterialItem => ({
     key: String(cmid), cmid, courseId, courseName, name, modname, url: `${MOODLE_URL}/mod/${modname}/view.php?id=${cmid}`, kind, at: ago(hours), read,
   });
-  const post = (id: number, courseId: number, courseName: string, name: string, author: string, excerpt: string, hours: number, read = false): MaterialItem => ({
+  const inDays = (days: number, h: number, m = 0) => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    d.setHours(h, m, 0, 0);
+    return d.getTime();
+  };
+  const post = (id: number, courseId: number, courseName: string, name: string, author: string, excerpt: string, hours: number, read = false, exam?: number): MaterialItem => ({
     ...item(0, courseId, courseName, name, 'announcement', hours, read),
+    exam: exam ? { at: exam, hasTime: true } : undefined,
     key: `post:${id}`,
     author,
     excerpt,
     url: `${MOODLE_URL}/mod/forum/discuss.php?d=${id}`,
   });
   const items = [
-    post(901, 1, 'General Physics', 'Final Exam: Tuesday 22/12 at 8h30', 'Dr. Physics', 'Dear students, the final exam covers chapters 1 to 9. Bring your calculator and student ID.', 1),
-    post(902, 3, 'Calculus & Analytical geometry', 'Make-up Exams', 'Dr. Calculus', 'The make-up exams will be held next week in room B204. Check the list of students below.', 26, true),
+    post(901, 1, 'General Physics', 'Final Exam: Tuesday 22/12 at 8h30', 'Dr. Physics', 'Dear students, the final exam covers chapters 1 to 9. Bring your calculator and student ID.', 1, false, inDays(4, 8, 30)),
+    post(902, 3, 'Calculus & Analytical geometry', 'Make-up Exams', 'Dr. Calculus', 'The make-up exams will be held next week in room B204. Check the list of students below.', 26, true, inDays(1, 12)),
     item(107, 1, 'General Physics', 'Midterm 2 Grades', 'url', 0.5),
     item(101, 1, 'General Physics', 'Recorded Lecture 5: Exercises Part 2', 'url', 2),
     item(102, 1, 'General Physics', 'Solution Assignment Mirrors and Lens', 'url', 3),

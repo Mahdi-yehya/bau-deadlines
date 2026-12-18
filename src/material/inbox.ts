@@ -24,12 +24,15 @@ export type Announcement = {
   excerpt: string; // plain text, short
   postedAt: number; // ms
   url: string;
+  /** The exam date written in the post, if noodle could read one (see src/today/exams.ts). */
+  exam?: { at: number; hasTime: boolean };
 };
 
 export type MaterialItem = CourseModule & {
   key: string;
   author?: string; // announcements only
   excerpt?: string; // announcements only
+  exam?: { at: number; hasTime: boolean }; // announcements only
   kind: 'new' | 'updated';
   at: number; // ms: when it appeared or was last changed
   read: boolean;
@@ -120,6 +123,7 @@ export function mergeSnapshot(
       url: p.url,
       author: p.author,
       excerpt: p.excerpt,
+      exam: p.exam,
     };
     if (knownPosts.has(p.id)) {
       const existing = byKey.get(key);

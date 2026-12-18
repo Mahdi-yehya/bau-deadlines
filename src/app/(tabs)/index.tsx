@@ -8,6 +8,8 @@ import { AppText } from '../../components/AppText';
 import { CourseChip } from '../../components/CourseChip';
 import { CourseStrip } from '../../components/CourseStrip';
 import { DeadlineCard, type DeadlineCardData } from '../../components/DeadlineCard';
+import { ExamCard } from '../../components/ExamCard';
+import { MaterialRow } from '../../components/MaterialRow';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { DeadlinesSkeleton } from '../../components/Skeleton';
 import { StateMessage } from '../../components/StateMessage';
@@ -16,7 +18,9 @@ import { useOpenItem } from '../../hooks/useOpenItem';
 import { strings } from '../../data/en/strings';
 import { useDeadlines } from '../../hooks/useDeadlines';
 import { courseCards } from '../../material/inbox';
-import { checkMaterial, useMaterial } from '../../material/store';
+import { checkMaterial, markMaterialRead, useMaterial } from '../../material/store';
+import { recentGrades, summaryLine, upcomingExams, type Exam } from '../../today/today';
+import type { MaterialItem } from '../../material/inbox';
 import { startBackgroundRefresh } from '../../reminders/backgroundRefresh';
 import { getPermission } from '../../reminders/notifications';
 import { loadPrefs } from '../../reminders/prefs';
@@ -88,6 +92,11 @@ export default function Home() {
     return [...seen.entries()];
   }, [rows]);
   const visible = course === null ? rows : rows.filter((r) => r.courseId === course);
+  const inCourse = <T extends { courseId: number }>(list: T[]) => (course === null ? list : list.filter((x) => x.courseId === course));
+  const exams = useMemo(() => upcomingExams(material.items, now.getTime()), [material.items, now]);
+  const grades = useMemo(() => recentGrades(material.items, now.getTime()), [material.items, now]);
+  const summary = summaryLine(exams, rows.filter((r) => r.group !== 'later').length, grades, now.getTime(), strings.today.summary);
+  const dateLine = `${strings.due.weekdays[now.getDay()]} ${now.getDate()} ${strings.due.months[now.getMonth()]}`;
 
   const today = visible.filter((r) => r.group === 'today');
   const week = visible.filter((r) => r.group === 'week');
@@ -117,7 +126,12 @@ export default function Home() {
     haptic.tap();
   };
 
-  const { openById } = useOpenItem();
+  const { openById, openPost } = useOpenItem();
+  const openExam = (e: Exam) => openPost(e.postId, e.courseName);
+  const openGrade = (g: MaterialItem) => {
+    markMaterialRead([g.key]);
+    openById(g.courseId, g.cmid, g.courseName);
+  };
   const onOpen = (key: string) => {
     const d = data.items.find((x) => x.key === key);
     if (!d) return;
@@ -168,6 +182,38 @@ export default function Home() {
       </Animated.View>
     );
 
+  const examList = inCourse(exams);
+  const gradeList = inCourse(grades);
+  const examSection = examList.length > 0 && (
+    <Animated.View key="exams" layout={LinearTransition.springify().damping(20)} style={styles.section}>
+      <View style={styles.heading}>
+        <AppText variant="section" accessibilityRole="header">
+          {strings.today.exams}
+        </AppText>
+        <AppText variant="small" tone="muted">
+          {strings.today.examsHint}
+        </AppText>
+      </View>
+      <View style={styles.cards}>
+        {examList.map((e) => (
+          <ExamCard key={e.key} exam={e} now={now.getTime()} onOpen={openExam} />
+        ))}
+      </View>
+    </Animated.View>
+  );
+  const gradeSection = gradeList.length > 0 && (
+    <Animated.View key="grades" layout={LinearTransition.springify().damping(20)} style={styles.section}>
+      <AppText variant="section" accessibilityRole="header">
+        {strings.today.grades}
+      </AppText>
+      <View style={styles.cards}>
+        {gradeList.map((g) => (
+          <MaterialRow key={g.key} item={g} now={now.getTime()} onOpen={openGrade} />
+        ))}
+      </View>
+    </Animated.View>
+  );
+
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
       <View style={styles.header}>
@@ -186,6 +232,14 @@ export default function Home() {
 
         {data.status === 'ready' && (
           <Animated.View entering={FadeIn.duration(motion.base)} style={styles.list}>
+            <View style={styles.summary}>
+              <AppText variant="label" tone="muted">
+                {dateLine.toUpperCase()}
+              </AppText>
+              <AppText variant="lead" accessibilityRole="summary">
+                {summary}
+              </AppText>
+            </View>
             {courses.length > 1 && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipRow}>
                 <CourseChip label={t.allCourses} selected={course === null} onPress={() => setCourse(null)} />
@@ -202,11 +256,15 @@ export default function Home() {
                 ) : (
                   <StateMessage kind="empty" title={t.emptyFiltered.title} body={t.emptyFiltered.body} />
                 )}
+                {examSection}
+                {gradeSection}
                 {courseStrip}
               </>
             ) : (
               <>
                 {section(heroTitle, top, { hero: true, accent: hasToday, big: true })}
+                {examSection}
+                {gradeSection}
                 {section(t.comingUp, comingUp)}
                 {section(t.later, laterRows)}
                 {/* Under all the deadlines: courses with something new */}
@@ -236,6 +294,8 @@ const styles = StyleSheet.create({
   chipRow: { marginHorizontal: -space.lg, flexGrow: 0 },
   chips: { paddingHorizontal: space.lg, gap: space.xs, alignItems: 'center' },
   section: { gap: space.md },
+  heading: { gap: space.xxs },
+  summary: { gap: space.xxs, marginTop: space.xs },
   cards: { gap: space.sm },
   updated: { textAlign: 'center' },
 });

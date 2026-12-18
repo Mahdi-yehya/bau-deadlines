@@ -1,5 +1,6 @@
 import { MOODLE_URL } from '../config';
 import type { Announcement, CourseModule } from '../material/inbox';
+import { findExam } from '../today/exams';
 import { decodeEntities, htmlToText } from '../utils/decodeEntities';
 import { callMoodle, MoodleError } from './api';
 
@@ -122,14 +123,17 @@ async function fetchAnnouncements(token: string, courses: Course[]): Promise<Ann
           return (data.discussions ?? []).map((d): Announcement => {
             const id = d.discussion ?? d.id;
             const text = htmlToText(d.message ?? '');
+            const title = decodeEntities(d.name ?? d.subject ?? '').trim();
+            const postedAt = (d.created ?? d.timemodified ?? 0) * 1000;
             return {
               id,
               courseId: f.course,
               courseName: courseName.get(f.course) ?? '',
-              title: decodeEntities(d.name ?? d.subject ?? '').trim(),
+              title,
               author: decodeEntities(d.userfullname ?? ''),
               excerpt: text.length > EXCERPT_LENGTH ? `${text.slice(0, EXCERPT_LENGTH).trimEnd()}…` : text,
-              postedAt: (d.created ?? d.timemodified ?? 0) * 1000,
+              postedAt,
+              exam: findExam(title, text, postedAt) ?? undefined, // read from the full text, not the short excerpt
               url: `${MOODLE_URL}/mod/forum/discuss.php?d=${id}`,
             };
           });
