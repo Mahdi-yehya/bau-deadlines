@@ -2,6 +2,7 @@
 // Uses mod_assign_get_submission_status, once per assignment.
 // Run it and paste your token when asked:
 //   node check-submissions.mjs
+//   DETAIL=1 node check-submissions.mjs   (also shows how Moodle answered, as flags and counts)
 // It prints only assignment names, due dates and status words, never your files or text.
 
 import { MOODLE_URL, getToken } from "./moodle-token.mjs";
@@ -66,6 +67,22 @@ for (const a of assignments) {
     counts[word] = (counts[word] ?? 0) + 1;
     ok++;
     console.log(`✓ ${label}\n    ${word}${when}${graded}`);
+    if (process.env.DETAIL) {
+      // Shape of Moodle's answer only: counts and flags, never file names or text.
+      const la = s.lastattempt ?? {};
+      const files = (sub?.plugins ?? []).reduce(
+        (n, p) => n + (p.fileareas ?? []).reduce((m, f) => m + (f.files?.length ?? 0), 0),
+        0,
+      );
+      const types = (sub?.plugins ?? []).map((p) => p.type).join(",") || "-";
+      const prev = s.previousattempts?.length ?? 0;
+      console.log(
+        `    detail: uploads-on=${la.submissionsenabled ?? "?"}  can-edit=${la.canedit ?? "?"}  can-submit=${la.cansubmit ?? "?"}` +
+          `  team=${la.teamsubmission ? la.teamsubmission.status : "-"}  attempt=${sub?.attemptnumber ?? "-"}` +
+          `  previous=${prev}  plugins=${types}  files=${files}  grading=${la.gradingstatus ?? "-"}` +
+          `  answer-keys=${Object.keys(s).join(",")}`,
+      );
+    }
   } catch (e) {
     blocked++;
     console.log(`✗ ${label}\n    not allowed: ${e.message} (${e.errorcode ?? "no code"})`);
