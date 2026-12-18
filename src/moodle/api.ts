@@ -1,0 +1,51 @@
+import { MOODLE_URL } from '../config';
+import { decodeEntities } from '../utils/decodeEntities';
+
+/** A Moodle error. `isAuthError` means the token is no longer valid: log in again. */
+export class MoodleError extends Error {
+  constructor(
+    message: string,
+    public readonly errorcode?: string,
+    public readonly isAuthError = false,
+  ) {
+    super(message);
+    this.name = 'MoodleError';
+  }
+}
+
+const AUTH_ERROR_CODES = new Set(['invalidtoken', 'accessexception', 'invalidtokensession']);
+
+/** Calls one Moodle web service function, the same way test-moodle.mjs does. */
+export async function callMoodle<T>(
+  token: string,
+  wsfunction: string,
+  params: Record<string, string | number> = {},
+): Promise<T> {
+  const body = new URLSearchParams({ wstoken: token, wsfunction, moodlewsrestformat: 'json' });
+  for (const [key, value] of Object.entries(params)) body.append(key, String(value));
+
+  const res = await fetch(`${MOODLE_URL}/webservice/rest/server.php`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  });
+  if (!res.ok) throw new MoodleError(`Moodle answered with HTTP ${res.status}.`);
+
+  const data = await res.json();
+  if (data && typeof data === 'object' && 'exception' in data) {
+    const code: string | undefined = data.errorcode;
+    throw new MoodleError(data.message ?? 'Moodle returned an error.', code, !!code && AUTH_ERROR_CODES.has(code));
+  }
+  return data as T;
+}
+
+export type SiteInfo = {
+  userid: number;
+  fullname: string;
+  sitename: string;
+};
+
+export async function getSiteInfo(token: string): Promise<SiteInfo> {
+  const info = await callMoodle<SiteInfo>(token, 'core_webservice_get_site_info');
+  return { ...info, fullname: decodeEntities(info.fullname), sitename: decodeEntities(info.sitename) };
+}
