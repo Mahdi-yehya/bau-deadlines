@@ -1,0 +1,76 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { DEMO } from '../config';
+import { demoDeadlines } from '../dev/demoData';
+import { getSiteInfo, MoodleError } from '../moodle/api';
+import { fetchDeadlines, type Deadline } from '../moodle/deadlines';
+import { loadDone, saveDone } from '../storage/done';
+
+type State = {
+  status: 'loading' | 'ready' | 'error';
+  items: Deadline[];
+  updatedAt: number | null;
+  refreshing: boolean;
+};
+
+/** Loads deadlines, keeps the "done" list, and handles pull-to-refresh. */
+export function useDeadlines(token: string | null, userId: number | null, onAuthError: () => void) {
+  const [state, setState] = useState<State>({ status: 'loading', items: [], updatedAt: null, refreshing: false });
+  const [done, setDone] = useState<Set<string>>(new Set());
+  const loadingRef = useRef(false);
+
+  useEffect(() => {
+    loadDone().then(setDone);
+  }, []);
+
+  const load = useCallback(
+    async (mode: 'initial' | 'refresh') => {
+      if (!token || loadingRef.current) return;
+      loadingRef.current = true;
+      if (mode === 'refresh') setState((s) => ({ ...s, refreshing: true }));
+      try {
+        let items: Deadline[];
+        if (DEMO) {
+          await new Promise((r) => setTimeout(r, 900));
+          if (DEMO === 'loading') return; // stay on the skeleton
+          if (DEMO === 'error') throw new Error('demo error');
+          items = DEMO === 'empty' ? [] : demoDeadlines();
+        } else {
+          // userId is null when we started offline: ask Moodle who we are first.
+          const uid = userId ?? (await getSiteInfo(token)).userid;
+          items = await fetchDeadlines(token, uid);
+        }
+        setState({ status: 'ready', items, updatedAt: Date.now(), refreshing: false });
+      } catch (e) {
+        if (e instanceof MoodleError && e.isAuthError) return onAuthError();
+        // Keep showing the last list if we have one; only show the error screen when empty.
+        setState((s) => ({ ...s, status: s.items.length ? 'ready' : 'error', refreshing: false }));
+      } finally {
+        loadingRef.current = false;
+      }
+    },
+    [token, userId, onAuthError],
+  );
+
+  useEffect(() => {
+    load('initial');
+  }, [load]);
+
+  const markDone = useCallback((key: string) => {
+    setDone((prev) => {
+      const next = new Set(prev).add(key);
+      saveDone(next);
+      return next;
+    });
+  }, []);
+
+  const undoDone = useCallback((key: string) => {
+    setDone((prev) => {
+      const next = new Set(prev);
+      next.delete(key);
+      saveDone(next);
+      return next;
+    });
+  }, []);
+
+  return { ...state, done, refresh: () => load('refresh'), retry: () => load('initial'), markDone, undoDone };
+}

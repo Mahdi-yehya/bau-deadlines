@@ -1,0 +1,93 @@
+import { useEffect, useRef } from 'react';
+import { router, Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useFonts } from 'expo-font';
+import { Unbounded_800ExtraBold, Unbounded_900Black } from '@expo-google-fonts/unbounded';
+import {
+  ReadexPro_400Regular,
+  ReadexPro_500Medium,
+  ReadexPro_600SemiBold,
+  ReadexPro_700Bold,
+} from '@expo-google-fonts/readex-pro';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider, useAuth } from '../auth/AuthContext';
+import { useColors, useIsDark } from '../theme';
+
+// Keep the splash screen up until fonts and sign-in state are ready, so nothing flashes.
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    Unbounded_800ExtraBold,
+    Unbounded_900Black,
+    ReadexPro_400Regular,
+    ReadexPro_500Medium,
+    ReadexPro_600SemiBold,
+    ReadexPro_700Bold,
+  });
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <AuthProvider>
+          <RootStack fontsLoaded={fontsLoaded} />
+        </AuthProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
+  const { status } = useAuth();
+  const c = useColors();
+  const dark = useIsDark();
+  const ready = fontsLoaded && status !== 'loading';
+
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(c.background).catch(() => {});
+  }, [c.background]);
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+
+  // After logging out (or a token BAU rejected), always land on the welcome screen,
+  // not straight inside the BAU sign-in page.
+  const prevStatus = useRef(status);
+  useEffect(() => {
+    if (prevStatus.current === 'signedIn' && status === 'signedOut') {
+      setTimeout(() => router.replace('/welcome'), 0);
+    }
+    prevStatus.current = status;
+  }, [status]);
+
+  if (!ready) return null;
+
+  const signedIn = status === 'signedIn';
+  return (
+    <>
+      <StatusBar style={dark ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: c.background },
+          animation: 'slide_from_right',
+        }}
+      >
+        {/* Only reachable when signed in */}
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="index" options={{ animation: 'fade' }} />
+          <Stack.Screen name="account" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        </Stack.Protected>
+        {/* Only reachable when signed out */}
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+          <Stack.Screen name="sign-in" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+        </Stack.Protected>
+      </Stack>
+    </>
+  );
+}

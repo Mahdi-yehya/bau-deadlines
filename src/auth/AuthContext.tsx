@@ -1,0 +1,76 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { DEMO } from '../config';
+import { demoUser } from '../dev/demoData';
+import { getSiteInfo, MoodleError, type SiteInfo } from '../moodle/api';
+import { deleteAllData, loadToken, saveToken } from './storage';
+
+type Auth = {
+  status: 'loading' | 'signedOut' | 'signedIn';
+  token: string | null;
+  /** Null while offline at startup: we still have a token, just no name yet. */
+  user: SiteInfo | null;
+  signIn: (token: string, user: SiteInfo) => Promise<void>;
+  /** Log out and delete my data. */
+  signOut: () => Promise<void>;
+};
+
+const AuthContext = createContext<Auth | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<Auth['status']>(DEMO ? 'signedIn' : 'loading');
+  const [token, setToken] = useState<string | null>(DEMO ? 'demo' : null);
+  const [user, setUser] = useState<SiteInfo | null>(DEMO ? demoUser : null);
+
+  // On launch: is there a saved token, and does Moodle still accept it?
+  useEffect(() => {
+    if (DEMO) return;
+    let cancelled = false;
+    (async () => {
+      const saved = await loadToken().catch(() => null);
+      if (cancelled) return;
+      if (!saved) return setStatus('signedOut');
+      setToken(saved);
+      setStatus('signedIn'); // open straight away; check the token in the background
+      try {
+        const info = await getSiteInfo(saved);
+        if (!cancelled) setUser(info);
+      } catch (e) {
+        if (e instanceof MoodleError && e.isAuthError) {
+          // Token was reset or expired: wipe everything and ask to log in again.
+          await deleteAllData();
+          if (!cancelled) {
+            setToken(null);
+            setStatus('signedOut');
+          }
+        }
+        // Offline: keep the token, the home screen shows "Can't reach Moodle".
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const signIn = useCallback(async (newToken: string, info: SiteInfo) => {
+    await saveToken(newToken);
+    setToken(newToken);
+    setUser(info);
+    setStatus('signedIn');
+  }, []);
+
+  const signOut = useCallback(async () => {
+    if (!DEMO) await deleteAllData();
+    setToken(null);
+    setUser(null);
+    setStatus('signedOut');
+  }, []);
+
+  const value = useMemo(() => ({ status, token, user, signIn, signOut }), [status, token, user, signIn, signOut]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): Auth {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  return ctx;
+}

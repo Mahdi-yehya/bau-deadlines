@@ -20,7 +20,7 @@ export function buildLaunchUrl(passport: string): string {
 }
 
 /** True for the final "moodlemobile://..." redirect that carries the token. */
-export function isTokenRedirect(url: string | undefined | null): url is string {
+export function isTokenRedirect(url: string | undefined | null): boolean {
   return !!url && url.toLowerCase().startsWith(`${URL_SCHEME}://`);
 }
 

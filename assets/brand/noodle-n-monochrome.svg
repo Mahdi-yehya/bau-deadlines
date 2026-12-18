@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Android monochrome layer: the n scaled into the safe zone, last leg still runs off the bottom -->
+  <g transform="translate(512 512) scale(0.64) translate(-512 -512)" fill="none" stroke="#000000" stroke-width="154" stroke-linecap="round" stroke-linejoin="round"><path d="M317 778 C287 676 348 594 317 481 C317 358 399 297 512 297 C625 297 707 358 707 481 C707 614 645 686 707 799 S778 983 707 1116 L707 1800"/></g>
+</svg>

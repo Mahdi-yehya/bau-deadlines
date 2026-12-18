@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
@@ -28,9 +28,19 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 120,
-          "backgroundColor": "#FBF6EA"
+          "backgroundColor": "#FBF6EA",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#17151C"
+          }
         }
-      ]
-    ]
+      ],
+      "expo-router",
+      "expo-font"
+    ],
+    "scheme": "noodle",
+    "experiments": {
+      "typedRoutes": false
+    }
   }
 }

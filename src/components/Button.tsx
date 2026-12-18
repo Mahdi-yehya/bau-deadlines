@@ -1,47 +1,65 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { colors, radius, space } from '../theme';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import { border, darkColors, lightColors, minTap, radius, space, useColors } from '../theme';
+import { AppText } from './AppText';
+import { PressableScale } from './PressableScale';
 
 type Props = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'danger' | 'ghost';
+  /** primary = the one main action on a screen (Deadline blue). */
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'md' | 'sm';
+  icon?: LucideIcon;
   loading?: boolean;
   disabled?: boolean;
+  fullWidth?: boolean;
+  accessibilityHint?: string;
+  /** Force one colour scheme, for buttons that always sit on the yellow brand surface. */
+  scheme?: 'light' | 'dark';
 };
 
-export function Button({ label, onPress, variant = 'primary', loading, disabled }: Props) {
+export function Button({ label, onPress, variant = 'primary', size = 'md', icon: Icon, loading, disabled, fullWidth, accessibilityHint, scheme }: Props) {
+  const themed = useColors();
+  const c = scheme === 'light' ? lightColors : scheme === 'dark' ? darkColors : themed;
   const isDisabled = disabled || loading;
-  const fg = variant === 'primary' ? colors.onMain : variant === 'danger' ? colors.danger : colors.ink;
+  const fg = variant === 'primary' ? c.onAccent : c.text;
+  const height = size === 'md' ? 56 : minTap;
+
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
-      onPress={onPress}
       disabled={isDisabled}
-      style={({ pressed }) => [
+      onPress={onPress}
+      style={[
         styles.base,
-        variant === 'primary' && styles.primary,
-        variant === 'danger' && styles.danger,
-        pressed && styles.pressed,
+        { minHeight: height, paddingHorizontal: size === 'md' ? space.xl : space.lg },
+        variant === 'primary' && { backgroundColor: c.accent },
+        variant === 'secondary' && { borderWidth: border.card, borderColor: c.line },
+        fullWidth && styles.full,
         isDisabled && styles.disabled,
       ]}
     >
-      {loading ? <ActivityIndicator color={fg} /> : <Text style={[styles.label, { color: fg }]}>{label}</Text>}
-    </Pressable>
+      {loading ? (
+        <ActivityIndicator color={fg} />
+      ) : (
+        <View style={styles.row}>
+          {Icon && <Icon size={18} color={fg} strokeWidth={2.25} />}
+          <AppText variant="button" style={{ color: fg }}>
+            {label}
+          </AppText>
+        </View>
+      )}
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
-    minHeight: 52,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primary: { backgroundColor: colors.main },
-  danger: { borderWidth: 1.5, borderColor: colors.danger },
-  pressed: { opacity: 0.8 },
+  base: { borderRadius: radius.button, alignItems: 'center', justifyContent: 'center' },
+  full: { alignSelf: 'stretch' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   disabled: { opacity: 0.5 },
-  label: { fontSize: 16, fontWeight: '700' },
 });
