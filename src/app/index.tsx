@@ -163,7 +163,7 @@ export default function Home() {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
       <View style={styles.header}>
-        <ScreenHeader onAccount={() => router.push('/account')} />
+        <ScreenHeader onAccount={() => router.push('/account')} onCourses={() => router.push('/courses')} />
       </View>
 
       <ScrollView
