@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../auth/AuthContext';
 import { AppText } from '../components/AppText';
 import { CourseChip } from '../components/CourseChip';
+import { CourseStrip } from '../components/CourseStrip';
 import { DeadlineCard, type DeadlineCardData } from '../components/DeadlineCard';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { DeadlinesSkeleton } from '../components/Skeleton';
@@ -13,7 +14,7 @@ import { StateMessage } from '../components/StateMessage';
 import { UndoBar } from '../components/UndoBar';
 import { strings } from '../data/en/strings';
 import { useDeadlines } from '../hooks/useDeadlines';
-import { unreadCount } from '../material/inbox';
+import { courseCards } from '../material/inbox';
 import { checkMaterial, useMaterial } from '../material/store';
 import { startBackgroundRefresh } from '../reminders/backgroundRefresh';
 import { getPermission } from '../reminders/notifications';
@@ -32,7 +33,7 @@ export default function Home() {
   const { token, user, signOut } = useAuth();
   const data = useDeadlines(token, user?.userid ?? null, signOut);
   const material = useMaterial();
-  const newCount = unreadCount(material);
+  const cards = useMemo(() => courseCards(material), [material]);
 
   // Look for new material quietly in the background of the home screen (the badge updates).
   const userId = user?.userid ?? null;
@@ -125,6 +126,17 @@ export default function Home() {
 
   const minutesAgo = data.updatedAt ? Math.floor((now.getTime() - data.updatedAt) / 60000) : null;
 
+  const courseStrip = (
+    <Animated.View key="courses" layout={LinearTransition.springify().damping(20)}>
+      <CourseStrip
+        cards={cards}
+        loading={!material.loaded || (material.checkedAt === null && material.checking)}
+        now={now.getTime()}
+        onOpen={(id) => router.push({ pathname: '/course/[id]', params: { id: String(id) } })}
+      />
+    </Animated.View>
+  );
+
   let index = 0; // running count, so cards rise in one after another
   const renderCard = (r: Row, hero: boolean) => (
     <Animated.View
@@ -150,7 +162,7 @@ export default function Home() {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
       <View style={styles.header}>
-        <ScreenHeader onAccount={() => router.push('/account')} onNew={() => router.push('/new')} newCount={newCount} />
+        <ScreenHeader onAccount={() => router.push('/account')} />
       </View>
 
       <ScrollView
@@ -175,14 +187,19 @@ export default function Home() {
             )}
 
             {visible.length === 0 ? (
-              course === null ? (
-                <StateMessage kind="empty" title={t.empty.title} body={t.empty.body} />
-              ) : (
-                <StateMessage kind="empty" title={t.emptyFiltered.title} body={t.emptyFiltered.body} />
-              )
+              <>
+                {course === null ? (
+                  <StateMessage kind="empty" title={t.empty.title} body={t.empty.body} />
+                ) : (
+                  <StateMessage kind="empty" title={t.emptyFiltered.title} body={t.emptyFiltered.body} />
+                )}
+                {courseStrip}
+              </>
             ) : (
               <>
                 {section(heroTitle, top, { hero: true, accent: hasToday, big: true })}
+                {/* Right after the next deadline: which courses have something new */}
+                {courseStrip}
                 {section(t.comingUp, comingUp)}
                 {section(t.later, laterRows)}
               </>

@@ -78,11 +78,13 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
     prevStatus.current = status;
   }, [status]);
 
-  // Tapping a "new material" alert opens the New screen.
+  // Tapping a "new material" alert opens that course's updates (or all of them, if several courses).
   const signedInNow = status === 'signedIn';
   useEffect(() => {
     if (!ready || !signedInNow) return;
-    return onMaterialAlertOpened(() => router.push('/new'));
+    return onMaterialAlertOpened((courseId) =>
+      courseId === undefined ? router.push('/new') : router.push({ pathname: '/course/[id]', params: { id: String(courseId) } }),
+    );
   }, [ready, signedInNow]);
 
   if (!ready) return null;
@@ -102,6 +104,7 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="index" options={{ animation: 'fade' }} />
           <Stack.Screen name="new" />
+          <Stack.Screen name="course/[id]" />
           <Stack.Screen name="account" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="reminders" options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: false }} />
         </Stack.Protected>

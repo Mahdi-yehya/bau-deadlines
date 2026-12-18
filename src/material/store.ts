@@ -69,8 +69,8 @@ export function checkMaterial(token: string, userId: number): Promise<MaterialIt
     set({ checking: true });
     try {
       const prev = await readSaved(); // the background check may have saved something newer
-      const { modules, changedFiles } = await fetchCourseSnapshot(token, userId, prev.checkedAt);
-      const { state, added } = mergeSnapshot(prev, modules, changedFiles, Date.now());
+      const { courses, modules, changedFiles } = await fetchCourseSnapshot(token, userId, prev.checkedAt);
+      const { state, added } = mergeSnapshot(prev, modules, changedFiles, Date.now(), courses);
       if (gen !== generation) return []; // logged out meanwhile
       await write(state);
       set({ failed: false, justStarted: snapshot.justStarted || prev.checkedAt === null });

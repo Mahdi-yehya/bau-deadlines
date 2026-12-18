@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyMaterial, markRead, mergeSnapshot, summarize, unreadCount, type CourseModule, type SummaryWords } from './inbox.ts';
+import { courseCards, emptyMaterial, markRead, mergeSnapshot, summarize, unreadCount, type CourseModule, type SummaryWords } from './inbox.ts';
 
 const mod = (cmid: number, courseId = 1, name = `Item ${cmid}`, modname = 'url'): CourseModule => ({
   cmid,
@@ -73,4 +73,16 @@ test('summary: one notification for the whole check', () => {
   const two = mergeSnapshot(s1, [mod(1), mod(20, 2), mod(2), mod(21, 2)], none, T0 + DAY);
   assert.equal(summarize(two.added, words)?.title, '2 new in 2 courses');
   assert.equal(summarize([], words), null);
+});
+
+test('course strip: unread courses first, latest update first, quiet courses last by name', () => {
+  const s1 = mergeSnapshot(emptyMaterial, [mod(1), mod(20, 2), mod(30, 3)], none, T0).state;
+  s1.courses.push({ id: 4, name: 'Arabic' }); // a course with nothing in it yet
+  const s2 = mergeSnapshot(s1, [mod(1), mod(20, 2), mod(30, 3), mod(2, 1), mod(21, 2)], new Map([[21, T0 + DAY * 1.5]]), T0 + 2 * DAY).state;
+  s2.courses.push({ id: 4, name: 'Arabic' });
+  const read = markRead(s2, ['2']); // physics item opened
+  assert.deepEqual(
+    courseCards(read).map((c) => [c.id, c.unread]),
+    [[2, 1], [1, 0], [4, 0], [3, 0]],
+  );
 });

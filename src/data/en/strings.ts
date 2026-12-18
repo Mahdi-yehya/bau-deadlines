@@ -60,9 +60,20 @@ export const strings = {
     am: 'AM',
     pm: 'PM',
   },
+  courses: {
+    title: 'Your courses',
+    marker: (n: number) => `${n} new`,
+    updated: (ago: string) => `Updated ${ago}`,
+    lastUpdate: (ago: string) => `Last update ${ago}`,
+    nothingNew: 'Nothing new lately',
+    openInMoodle: 'Open course in Moodle',
+    empty: {
+      title: 'Nothing new here',
+      body: 'When the doctor posts something in this course, it shows up here.',
+    },
+  },
   material: {
     title: 'New in your courses',
-    headerButton: (count: number) => (count ? `New material, ${count} new` : 'New material'),
     back: 'Back',
     newBadge: 'New',
     updatedBadge: 'Updated',

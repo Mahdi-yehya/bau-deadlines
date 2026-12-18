@@ -23,12 +23,13 @@ export type MaterialItem = CourseModule & {
 
 export type MaterialState = {
   checkedAt: number | null; // ms; null until the first check
+  courses: { id: number; name: string }[]; // every course you're in, from the last check
   seenCourses: number[];
   seenModules: number[];
   items: MaterialItem[];
 };
 
-export const emptyMaterial: MaterialState = { checkedAt: null, seenCourses: [], seenModules: [], items: [] };
+export const emptyMaterial: MaterialState = { checkedAt: null, courses: [], seenCourses: [], seenModules: [], items: [] };
 
 /**
  * Not "material": labels are headings on the course page, and forums are handled
@@ -49,6 +50,8 @@ export function mergeSnapshot(
   modules: CourseModule[],
   changedFiles: Map<number, number>,
   now: number,
+  /** Every course you're in, including ones with nothing posted yet. Defaults to the modules' courses. */
+  courses?: { id: number; name: string }[],
 ): { state: MaterialState; added: MaterialItem[] } {
   const firstCheck = prev.checkedAt === null;
   const knownCourses = new Set(prev.seenCourses);
@@ -93,7 +96,8 @@ export function mergeSnapshot(
   return {
     state: {
       checkedAt: now,
-      seenCourses: [...new Set([...prev.seenCourses, ...modules.map((m) => m.courseId)])],
+      courses: courses ?? [...new Map(modules.map((m) => [m.courseId, { id: m.courseId, name: m.courseName }])).values()],
+      seenCourses: [...new Set([...prev.seenCourses, ...modules.map((m) => m.courseId), ...(courses ?? []).map((c) => c.id)])],
       seenModules: [...knownModules],
       items,
     },
@@ -126,4 +130,28 @@ export function summarize(added: MaterialItem[], words: SummaryWords): { title: 
   const more = added.length - shown.length;
   const body = more > 0 ? words.andMore(words.list(shown), more) : words.list(shown);
   return { title, body };
+}
+
+export type CourseCard = { id: number; name: string; unread: number; latestAt: number | null };
+
+/**
+ * The home screen's "Your courses" strip: courses with something unread first (latest
+ * update first), then the rest by their most recent update, then the quiet ones by name.
+ */
+export function courseCards(state: MaterialState): CourseCard[] {
+  const cards = state.courses.map((c) => {
+    const items = state.items.filter((i) => i.courseId === c.id);
+    return {
+      id: c.id,
+      name: c.name,
+      unread: items.filter((i) => !i.read).length,
+      latestAt: items.length ? Math.max(...items.map((i) => i.at)) : null,
+    };
+  });
+  return cards.sort(
+    (a, b) =>
+      Number(b.unread > 0) - Number(a.unread > 0) ||
+      (b.latestAt ?? 0) - (a.latestAt ?? 0) ||
+      a.name.localeCompare(b.name),
+  );
 }

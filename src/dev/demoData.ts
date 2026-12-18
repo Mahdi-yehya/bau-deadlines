@@ -47,5 +47,12 @@ export function demoMaterial(): MaterialState {
     item(105, 1, 'General Physics', 'Extra Exercises: Optics Problems', 'url', 52, true),
     item(106, 2, 'Principles of Chemistry Lab.', 'Lab manual', 'folder', 80, true),
   ];
-  return { checkedAt: ago(0.2), seenCourses: [1, 2, 3, 4], seenModules: items.map((i) => i.cmid), items };
+  const courses = [
+    { id: 1, name: 'General Physics' },
+    { id: 2, name: 'Principles of Chemistry Lab.' },
+    { id: 3, name: 'Calculus & Analytical geometry' },
+    { id: 4, name: 'General English Advanced' },
+    { id: 5, name: 'Introduction to Programming' },
+  ];
+  return { checkedAt: ago(0.2), courses, seenCourses: [1, 2, 3, 4, 5], seenModules: items.map((i) => i.cmid), items };
 }

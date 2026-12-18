@@ -161,19 +161,21 @@ export async function notifyNewMaterial(added: MaterialItem[]): Promise<void> {
   if (!permission.granted || !prefs.newMaterial) return;
   const summary = summarize(added, strings.material.notification);
   if (!summary) return;
+  const courseIds = [...new Set(added.map((i) => i.courseId))];
   await ensureChannel();
   await Notifications.scheduleNotificationAsync({
     identifier: MATERIAL_ID,
-    content: { ...summary, data: { screen: 'new' }, sound: true },
+    content: { ...summary, data: { screen: 'new', courseId: courseIds.length === 1 ? courseIds[0] : null }, sound: true },
     trigger: null, // now
   });
 }
 
-/** Tapping a "new material" alert opens the New screen (also when it started the app). */
-export function onMaterialAlertOpened(open: () => void): () => void {
+/** Tapping a "new material" alert opens that course (or all updates), also when it started the app. */
+export function onMaterialAlertOpened(open: (courseId?: number) => void): () => void {
   if (!supported) return () => {};
   const handle = (r: Notifications.NotificationResponse | null) => {
-    if (r?.notification.request.content.data?.screen === 'new') open();
+    const data = r?.notification.request.content.data;
+    if (data?.screen === 'new') open(typeof data.courseId === 'number' ? data.courseId : undefined);
   };
   Notifications.getLastNotificationResponseAsync().then(handle).catch(() => {});
   const sub = Notifications.addNotificationResponseReceivedListener(handle);

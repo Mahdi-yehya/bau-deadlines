@@ -20,7 +20,7 @@ export async function fetchCourseSnapshot(
   token: string,
   userId: number,
   sinceMs: number | null,
-): Promise<{ modules: CourseModule[]; changedFiles: Map<number, number> }> {
+): Promise<{ courses: { id: number; name: string }[]; modules: CourseModule[]; changedFiles: Map<number, number> }> {
   const courses = await callMoodle<Course[]>(token, 'core_enrol_get_users_courses', { userid: userId });
   const modules: CourseModule[] = [];
   const changedFiles = new Map<number, number>();
@@ -67,5 +67,5 @@ export async function fetchCourseSnapshot(
     }),
   );
 
-  return { modules, changedFiles };
+  return { courses: courses.map((c) => ({ id: c.id, name: decodeEntities(c.fullname) })), modules, changedFiles };
 }
