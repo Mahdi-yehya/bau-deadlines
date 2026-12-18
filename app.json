@@ -36,7 +36,8 @@
         }
       ],
       "expo-router",
-      "expo-font"
+      "expo-font",
+      "expo-web-browser"
     ],
     "scheme": "noodle",
     "experiments": {
