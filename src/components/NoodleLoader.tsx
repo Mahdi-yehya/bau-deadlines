@@ -6,43 +6,48 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withRepeat,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
 import { brand, space } from '../theme';
 import { AppText } from './AppText';
+import { N_HIDDEN, NoodleN } from './NoodleN';
 
 /**
- * Branded loading screen: the noodle "l" wobbling on yellow.
- * Used while BAU's page opens and while we finish signing in.
+ * Branded loading screen: the noodly n draws itself, holds, then slurps away
+ * along its own path, on a loop. Used while BAU's page opens and while signing in.
  */
 export function NoodleLoader({ label }: { label: string }) {
   const reduceMotion = useReducedMotion();
-  const tilt = useSharedValue(0);
+  const dash = useSharedValue(reduceMotion ? 0 : N_HIDDEN);
+  const pulse = useSharedValue(1);
 
   useEffect(() => {
-    if (reduceMotion) return;
-    tilt.value = withRepeat(
+    if (reduceMotion) {
+      // No drawing: a slow, gentle fade so it still reads as "working".
+      pulse.value = withRepeat(withTiming(0.55, { duration: 900 }), -1, true);
+      return () => cancelAnimation(pulse);
+    }
+    const ease = Easing.bezier(0.65, 0, 0.35, 1);
+    dash.value = withRepeat(
       withSequence(
-        withTiming(8, { duration: 420, easing: Easing.inOut(Easing.quad) }),
-        withTiming(-8, { duration: 420, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0, { duration: 900, easing: ease }), // draw in
+        withDelay(300, withTiming(-N_HIDDEN, { duration: 750, easing: ease })), // slurp out from the start
+        withDelay(150, withTiming(N_HIDDEN, { duration: 0 })), // reset while invisible
       ),
       -1,
-      true,
     );
-    return () => cancelAnimation(tilt);
-  }, [tilt, reduceMotion]);
+    return () => cancelAnimation(dash);
+  }, [dash, pulse, reduceMotion]);
 
-  const wobble = useAnimatedStyle(() => ({ transform: [{ rotate: `${tilt.value}deg` }] }));
+  const fade = useAnimatedStyle(() => ({ opacity: pulse.value }));
 
   return (
     <View style={styles.wrap} accessible accessibilityRole="progressbar" accessibilityLabel={label}>
-      <Animated.View style={wobble}>
-        <Svg width={44} height={118} viewBox="0 0 52 140">
-          <Path d="M26 136 C19 112 33 96 26 72 S19 32 26 8" fill="none" stroke={brand.ink} strokeWidth={30} strokeLinecap="round" />
-        </Svg>
+      <Animated.View style={fade}>
+        <NoodleN size={72} color={brand.ink} dashOffset={dash} />
       </Animated.View>
       <AppText variant="bodyStrong" tone="onBrand">
         {label}

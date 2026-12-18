@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -14,10 +14,14 @@ import {
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../auth/AuthContext';
+import { IntroAnimation } from '../components/IntroAnimation';
 import { useColors, useIsDark } from '../theme';
 
 // Keep the splash screen up until fonts and sign-in state are ready, so nothing flashes.
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// The intro plays once per app start, not every time this layout re-renders.
+let introPlayed = false;
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -45,6 +49,11 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
   const c = useColors();
   const dark = useIsDark();
   const ready = fontsLoaded && status !== 'loading';
+  const [showIntro, setShowIntro] = useState(!introPlayed);
+  const endIntro = useCallback(() => {
+    introPlayed = true;
+    setShowIntro(false);
+  }, []);
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(c.background).catch(() => {});
@@ -69,7 +78,7 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
   const signedIn = status === 'signedIn';
   return (
     <>
-      <StatusBar style={dark ? 'light' : 'dark'} />
+      <StatusBar style={showIntro || !dark ? 'dark' : 'light'} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -88,6 +97,8 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
           <Stack.Screen name="sign-in" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
         </Stack.Protected>
       </Stack>
+      {/* Plays over the first screen, which is already loaded underneath */}
+      {showIntro && <IntroAnimation onDone={endIntro} />}
     </>
   );
 }
