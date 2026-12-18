@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Rounded version for splash screen and web favicon -->
+  <defs><clipPath id="r"><rect width="1024" height="1024" rx="230"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="1024" height="1024" fill="#FFC43D"/>
+    <g fill="none" stroke="#17151C" stroke-width="124" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M240 767 C222 690 208 620 224 545 C232 505 235 490 235 476 C235 390 300 336 376 336 C452 336 517 390 517 476 C517 520 502 560 507 620 C512 690 525 720 522 767"/>
+      <path d="M517 476 C517 390 582 336 654 336 C726 336 791 390 791 476 C791 560 768 630 786 710 C806 800 870 860 872 960 C873 1020 870 1080 870 1120"/>
+    </g>
+  </g>
+</svg>

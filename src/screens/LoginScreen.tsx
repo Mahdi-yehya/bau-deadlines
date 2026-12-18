@@ -137,7 +137,7 @@ export function LoginScreen({ onLoggedIn }: Props) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: space.lg },
   content: { flex: 1, justifyContent: 'center', gap: space.md },
-  brand: { fontSize: 14, fontWeight: '700', color: colors.muted, letterSpacing: 1, textTransform: 'uppercase' },
+  brand: { fontSize: 14, fontWeight: '700', color: colors.muted, letterSpacing: 1 },
   title: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: colors.ink },
   subtitle: { fontSize: 16, lineHeight: 22, color: colors.muted },
   footer: { paddingBottom: space.lg, gap: space.md },

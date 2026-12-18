@@ -1,6 +1,6 @@
 // All English text lives here, so Arabic (src/data/ar/strings.ts) can be added later.
 export const strings = {
-  appName: 'BAU Deadlines',
+  appName: 'noodle',
   login: {
     title: 'All your Moodle deadlines in one place',
     subtitle: 'Log in with your BAU account. Your password goes only to BAU, never to this app.',
