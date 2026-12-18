@@ -60,6 +60,18 @@ export const strings = {
     am: 'AM',
     pm: 'PM',
   },
+  search: {
+    field: 'Search all your courses',
+    placeholder: 'Chapter 9, solutions, grades…',
+    clear: 'Clear search',
+    hintTitle: 'Find anything',
+    hintBody: 'Files, links, pages and announcements from every course. Works offline too.',
+    none: (q: string) => `Nothing matches “${q}”`,
+    noneBody: 'Try fewer or shorter words.',
+    updating: (n: number) => (n === 1 ? 'Updating 1 course…' : `Updating ${n} courses…`),
+    results: (n: number) => (n === 1 ? '1 result' : `${n} results`),
+    inFolder: (folder: string) => `In ${folder}`,
+  },
   courses: {
     picker: {
       title: (course: string) => `Icon for ${course}`,

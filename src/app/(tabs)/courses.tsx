@@ -9,6 +9,7 @@ import { CourseArt } from '../../components/CourseArt';
 import { CourseIconPicker } from '../../components/CourseIconPicker';
 import { courseStatus, NewMarker } from '../../components/CourseStrip';
 import { PressableScale } from '../../components/PressableScale';
+import { Search } from 'lucide-react-native';
 import { SkeletonBlock } from '../../components/Skeleton';
 import { StateMessage } from '../../components/StateMessage';
 import { courseCode, iconFor } from '../../courses/identity';
@@ -17,7 +18,7 @@ import { strings } from '../../data/en/strings';
 import { courseCards, type CourseCard } from '../../material/inbox';
 import { checkMaterial, useMaterial } from '../../material/store';
 import { MoodleError } from '../../moodle/api';
-import { border, motion, radius, space, useColors } from '../../theme';
+import { border, minTap, motion, radius, space, useColors } from '../../theme';
 import { haptic } from '../../utils/haptics';
 
 /** The Courses tab: every course you're in, with or without updates. New ones come first. */
@@ -65,10 +66,19 @@ export default function Courses() {
           <AppText variant="title" accessibilityRole="header">
             {t.title}
           </AppText>
-          <AppText variant="small" tone="muted">
-            {t.picker.hint}
-          </AppText>
         </View>
+        <PressableScale
+          accessibilityRole="search"
+          accessibilityLabel={strings.search.field}
+          onPress={() => router.push('/search')}
+          pressedScale={0.98}
+          style={[styles.search, { backgroundColor: c.surface, borderColor: c.line }]}
+        >
+          <Search size={20} color={c.text} strokeWidth={2.25} />
+          <AppText variant="body" tone="muted">
+            {strings.search.field}
+          </AppText>
+        </PressableScale>
 
         {loading ? (
           <View style={styles.list} accessible accessibilityLabel={t.title}>
@@ -80,6 +90,9 @@ export default function Courses() {
           <StateMessage kind="error" title={strings.material.error.title} body={strings.material.error.body} actionLabel={strings.material.error.retry} onAction={onRefresh} />
         ) : (
           <View style={styles.list}>
+            <AppText variant="small" tone="muted">
+              {t.picker.hint}
+            </AppText>
             {cards.map((card, i) => (
               <Animated.View key={card.id} entering={FadeInDown.delay(Math.min(i, 8) * motion.stagger).duration(motion.enter)}>
                 <CourseTile
@@ -152,6 +165,15 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingBottom: 80, flexGrow: 1, gap: space.xl },
   head: { marginTop: space.lg, gap: space.xxs },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: minTap + 4,
+    paddingHorizontal: space.lg,
+    borderWidth: border.card,
+    borderRadius: radius.chip,
+  },
   list: { gap: space.md },
   tile: { borderWidth: border.card, borderRadius: radius.card, overflow: 'hidden' },
   body: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, paddingStart: space.lg },
