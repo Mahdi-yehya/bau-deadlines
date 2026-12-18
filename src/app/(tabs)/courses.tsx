@@ -3,20 +3,22 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronRight } from 'lucide-react-native';
 import { useAuth } from '../../auth/AuthContext';
 import { AppText } from '../../components/AppText';
+import { CourseArt } from '../../components/CourseArt';
+import { CourseIconPicker } from '../../components/CourseIconPicker';
 import { courseStatus, NewMarker } from '../../components/CourseStrip';
 import { PressableScale } from '../../components/PressableScale';
 import { SkeletonBlock } from '../../components/Skeleton';
 import { StateMessage } from '../../components/StateMessage';
+import { courseCode, iconFor } from '../../courses/identity';
+import { useCourseIcons } from '../../courses/store';
 import { strings } from '../../data/en/strings';
 import { courseCards, type CourseCard } from '../../material/inbox';
 import { checkMaterial, useMaterial } from '../../material/store';
 import { MoodleError } from '../../moodle/api';
-import { border, minTap, motion, radius, space, useColors } from '../../theme';
+import { border, motion, radius, space, useColors } from '../../theme';
 import { haptic } from '../../utils/haptics';
-import { useRtlIcon } from '../../utils/rtl';
 
 /** The Courses tab: every course you're in, with or without updates. New ones come first. */
 export default function Courses() {
@@ -27,6 +29,8 @@ export default function Courses() {
   const cards = useMemo(() => courseCards(m), [m]);
   const [refreshing, setRefreshing] = useState(false);
   const [now] = useState(() => Date.now());
+  const picks = useCourseIcons();
+  const [picking, setPicking] = useState<CourseCard | null>(null);
 
   const check = useCallback(async () => {
     if (!token || !user) return;
@@ -57,14 +61,19 @@ export default function Courses() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.text} colors={[c.accent]} />}
       >
-        <AppText variant="title" accessibilityRole="header" style={styles.title}>
-          {t.title}
-        </AppText>
+        <View style={styles.head}>
+          <AppText variant="title" accessibilityRole="header">
+            {t.title}
+          </AppText>
+          <AppText variant="small" tone="muted">
+            {t.picker.hint}
+          </AppText>
+        </View>
 
         {loading ? (
           <View style={styles.list} accessible accessibilityLabel={t.title}>
             {[0, 1, 2, 3, 4].map((i) => (
-              <SkeletonBlock key={i} width="100%" height={76} rounded={radius.tile} />
+              <SkeletonBlock key={i} width="100%" height={150} rounded={radius.card} />
             ))}
           </View>
         ) : cards.length === 0 ? (
@@ -73,40 +82,67 @@ export default function Courses() {
           <View style={styles.list}>
             {cards.map((card, i) => (
               <Animated.View key={card.id} entering={FadeInDown.delay(Math.min(i, 8) * motion.stagger).duration(motion.enter)}>
-                <CourseRow card={card} now={now} onOpen={open} />
+                <CourseTile
+                  card={card}
+                  icon={iconFor(card, picks)}
+                  now={now}
+                  onOpen={open}
+                  onLongPress={() => {
+                    haptic.select();
+                    setPicking(card);
+                  }}
+                />
               </Animated.View>
             ))}
           </View>
         )}
       </ScrollView>
+      <CourseIconPicker course={picking} current={picking ? iconFor(picking, picks) : null} onClose={() => setPicking(null)} />
     </SafeAreaView>
   );
 }
 
-function CourseRow({ card, now, onOpen }: { card: CourseCard; now: number; onOpen: (id: number) => void }) {
+type TileProps = {
+  card: CourseCard;
+  icon: ReturnType<typeof iconFor>;
+  now: number;
+  onOpen: (id: number) => void;
+  onLongPress: () => void;
+};
+
+/** One course: its banner (icon + pattern), code, name, and what's new. */
+function CourseTile({ card, icon, now, onOpen, onLongPress }: TileProps) {
   const c = useColors();
-  const chevron = useRtlIcon();
   const fresh = card.unread > 0;
   const status = courseStatus(card, now);
+  const code = courseCode(card.name);
   return (
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`${card.name}. ${fresh ? `${strings.courses.marker(card.unread)}. ` : ''}${status}`}
+      accessibilityHint={strings.courses.picker.hint}
       onPress={() => onOpen(card.id)}
+      onLongPress={onLongPress}
+      delayLongPress={350}
       pressedScale={0.98}
-      style={[styles.row, { backgroundColor: c.surface, borderColor: fresh ? c.line : c.skeleton }]}
+      style={[styles.tile, { backgroundColor: c.surface, borderColor: fresh ? c.line : c.skeleton }]}
     >
-      <View style={styles.rowText}>
-        <AppText variant="card" numberOfLines={3}>
-          {card.name}
-        </AppText>
-        <AppText variant="small" tone="muted">
-          {status}
-        </AppText>
-      </View>
-      {fresh && <NewMarker count={card.unread} />}
-      <View style={chevron}>
-        <ChevronRight size={20} color={c.textMuted} strokeWidth={2.25} />
+      <CourseArt courseId={card.id} icon={icon} height={76} badge={48} />
+      <View style={styles.body}>
+        <View style={styles.bodyText}>
+          {code ? (
+            <AppText variant="label" tone="muted">
+              {code}
+            </AppText>
+          ) : null}
+          <AppText variant="card" numberOfLines={3}>
+            {card.name}
+          </AppText>
+          <AppText variant="small" tone="muted">
+            {status}
+          </AppText>
+        </View>
+        {fresh && <NewMarker count={card.unread} />}
       </View>
     </PressableScale>
   );
@@ -115,18 +151,9 @@ function CourseRow({ card, now, onOpen }: { card: CourseCard; now: number; onOpe
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingBottom: 80, flexGrow: 1, gap: space.xl },
-  title: { marginTop: space.lg },
-  list: { gap: space.sm },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    minHeight: minTap + space.xl,
-    paddingVertical: space.md,
-    paddingStart: space.lg,
-    paddingEnd: space.md,
-    borderWidth: border.card,
-    borderRadius: radius.tile,
-  },
-  rowText: { flex: 1, gap: 2 },
+  head: { marginTop: space.lg, gap: space.xxs },
+  list: { gap: space.md },
+  tile: { borderWidth: border.card, borderRadius: radius.card, overflow: 'hidden' },
+  body: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, paddingStart: space.lg },
+  bodyText: { flex: 1, gap: 2 },
 });

@@ -61,6 +61,13 @@ export const strings = {
     pm: 'PM',
   },
   courses: {
+    picker: {
+      title: (course: string) => `Icon for ${course}`,
+      hint: 'Long-press to change its icon',
+      reset: "Use noodle's pick",
+      close: 'Done',
+      icon: (name: string) => `${name} icon`,
+    },
     title: 'Your courses',
     updatesTitle: 'New in your courses',
     seeAll: 'All courses',

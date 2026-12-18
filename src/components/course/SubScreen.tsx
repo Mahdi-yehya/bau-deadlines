@@ -15,13 +15,15 @@ type Props = {
   kicker?: string;
   /** Line under the title, e.g. "Dr. Name · 2 h ago". */
   meta?: string;
+  /** Shown above the title, e.g. the course's banner. */
+  banner?: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
   children: ReactNode;
 };
 
 /** The frame every screen inside a course shares: back arrow, big title, scrolling content. */
-export function SubScreen({ title, kicker, meta, refreshing = false, onRefresh, children }: Props) {
+export function SubScreen({ title, kicker, meta, banner, refreshing = false, onRefresh, children }: Props) {
   const c = useColors();
   const back = useRtlIcon();
   return (
@@ -36,6 +38,7 @@ export function SubScreen({ title, kicker, meta, refreshing = false, onRefresh, 
         refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.text} colors={[c.accent]} /> : undefined}
       >
         <View style={styles.head}>
+          {banner}
           {kicker ? (
             <AppText variant="label" tone="muted" numberOfLines={2}>
               {kicker.toUpperCase()}

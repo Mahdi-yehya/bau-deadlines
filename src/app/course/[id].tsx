@@ -5,6 +5,7 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { ClipboardList, Folder, FileText, GraduationCap, Link2, MessagesSquare, Shapes, type LucideIcon } from 'lucide-react-native';
 import { useAuth } from '../../auth/AuthContext';
 import { AppText } from '../../components/AppText';
+import { CourseArt } from '../../components/CourseArt';
 import { FileRow } from '../../components/course/FileRow';
 import { ItemRow } from '../../components/course/ItemRow';
 import { SubScreen } from '../../components/course/SubScreen';
@@ -12,6 +13,8 @@ import { MaterialRow } from '../../components/MaterialRow';
 import { SkeletonBlock } from '../../components/Skeleton';
 import { StateMessage } from '../../components/StateMessage';
 import { DEMO } from '../../config';
+import { courseCode, iconFor } from '../../courses/identity';
+import { useCourseIcons } from '../../courses/store';
 import { strings } from '../../data/en/strings';
 import { demoCourse } from '../../dev/demoData';
 import { useOpenItem } from '../../hooks/useOpenItem';
@@ -44,6 +47,8 @@ export default function CourseScreen() {
   const m = useMaterial();
   const { openItem, openById, openPost } = useOpenItem();
   const courseName = m.courses.find((x) => x.id === courseId)?.name ?? '';
+  const picks = useCourseIcons();
+  const banner = <CourseArt courseId={courseId} icon={iconFor({ id: courseId, name: courseName }, picks)} height={120} badge={68} style={styles.banner} />;
 
   const [content, setContent] = useState<CourseContent | null>(DEMO ? demoCourse(courseId) : null);
   const [loading, setLoading] = useState(!DEMO);
@@ -131,7 +136,7 @@ export default function CourseScreen() {
   const enter = () => FadeInDown.delay(Math.min(index++, 10) * motion.stagger).duration(motion.enter);
 
   return (
-    <SubScreen title={courseName} refreshing={refreshing} onRefresh={onRefresh}>
+    <SubScreen title={courseName} kicker={courseCode(courseName) ?? undefined} banner={banner} refreshing={refreshing} onRefresh={onRefresh}>
       {loading && !content ? (
         <View style={styles.sections} accessible accessibilityLabel={courseName}>
           {[0, 1].map((i) => (
@@ -207,6 +212,7 @@ export default function CourseScreen() {
 }
 
 const styles = StyleSheet.create({
+  banner: { borderRadius: 20, marginBottom: space.sm },
   sections: { gap: space.xxl },
   section: { gap: space.sm },
   note: { borderStartWidth: 4, paddingStart: space.md, paddingVertical: space.xs },

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DEMO } from '../config';
+import { forgetCourseIcons } from '../courses/store';
 import { deleteAllFiles } from '../files/files';
 import { demoUser } from '../dev/demoData';
 import { getSiteInfo, MoodleError, type SiteInfo } from '../moodle/api';
@@ -15,6 +16,7 @@ async function wipeEverything() {
   await deleteAllData();
   forgetMaterial();
   deleteAllFiles(); // Moodle files saved on the phone
+  forgetCourseIcons();
 }
 
 type Auth = {
