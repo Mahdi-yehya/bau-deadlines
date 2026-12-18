@@ -1,0 +1,19 @@
+{
+  // noodle's AI server. Deploy: npm run deploy. The API key is a secret, set once with:
+  //   npx wrangler secret put ANTHROPIC_API_KEY
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "noodle-ai",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "vars": {
+    "MOODLE_URL": "https://moodle.bau.edu.lb",
+    "DAILY_LIMIT": "40"
+  },
+  // At most 6 questions a minute per student.
+  "ratelimits": [{ "name": "RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 6, "period": 60 } }],
+  // Counts each student's questions per day (DAILY_LIMIT).
+  "kv_namespaces": [{ "binding": "USAGE", "id": "e8aea192ff464147a1703ee2a622a0a2" }],
+  "observability": { "enabled": true }
+}

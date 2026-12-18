@@ -24,7 +24,10 @@ import type { MaterialItem } from '../../material/inbox';
 import { startBackgroundRefresh } from '../../reminders/backgroundRefresh';
 import { getPermission } from '../../reminders/notifications';
 import { loadPrefs } from '../../reminders/prefs';
-import { motion, space, useColors } from '../../theme';
+import { border, brand, motion, radius, space, useColors } from '../../theme';
+import { PressableScale } from '../../components/PressableScale';
+import { useRtlIcon } from '../../utils/rtl';
+import { ChevronRight, MessageCircleQuestion } from 'lucide-react-native';
 import { haptic } from '../../utils/haptics';
 import { describeDue, type DueGroup } from '../../utils/dueText';
 
@@ -35,6 +38,7 @@ const UNDO_MS = 4000;
 export default function Home() {
   const t = strings.home;
   const c = useColors();
+  const forward = useRtlIcon();
   const { token, user, signOut } = useAuth();
   const data = useDeadlines(token, user?.userid ?? null, signOut);
   const material = useMaterial();
@@ -240,6 +244,27 @@ export default function Home() {
                 {summary}
               </AppText>
             </View>
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel={`${strings.ask.entry}. ${strings.ask.entryDetail}`}
+              onPress={() => {
+                haptic.tap();
+                router.push('/ask');
+              }}
+              pressedScale={0.98}
+              style={[styles.ask, { backgroundColor: c.surface, borderColor: c.line }]}
+            >
+              <View style={[styles.askIcon, { backgroundColor: brand.noodle }]}>
+                <MessageCircleQuestion size={22} color={brand.ink} strokeWidth={2.25} />
+              </View>
+              <View style={styles.askText}>
+                <AppText variant="card">{strings.ask.entry}</AppText>
+                <AppText variant="small" tone="muted" numberOfLines={2}>
+                  {strings.ask.entryDetail}
+                </AppText>
+              </View>
+              <ChevronRight size={22} color={c.textMuted} strokeWidth={2.25} style={forward} />
+            </PressableScale>
             {courses.length > 1 && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipRow}>
                 <CourseChip label={t.allCourses} selected={course === null} onPress={() => setCourse(null)} />
@@ -296,6 +321,9 @@ const styles = StyleSheet.create({
   section: { gap: space.md },
   heading: { gap: space.xxs },
   summary: { gap: space.xxs, marginTop: space.xs },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderWidth: border.card, borderRadius: radius.card, marginTop: -space.sm },
+  askIcon: { width: 44, height: 44, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center' },
+  askText: { flex: 1, gap: 2 },
   cards: { gap: space.sm },
   updated: { textAlign: 'center' },
 });
