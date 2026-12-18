@@ -8,6 +8,8 @@ export type Deadline = {
   courseName: string;
   title: string;
   dueAt: number; // seconds since 1970, as Moodle sends it
+  /** The activity's id in its course, to open it inside noodle (missing in copies saved before). */
+  cmid?: number;
   url: string;
 };
 
@@ -60,6 +62,7 @@ export async function fetchDeadlines(token: string, userId: number): Promise<Dea
         courseName: decodeEntities(course.fullname),
         title: decodeEntities(a.name),
         dueAt: a.duedate,
+        cmid: a.cmid,
         url: `${MOODLE_URL}/mod/assign/view.php?id=${a.cmid}`,
       });
     }
@@ -75,6 +78,7 @@ export async function fetchDeadlines(token: string, userId: number): Promise<Dea
       courseName: decodeEntities(e.course?.fullname ?? ''),
       title: decodeEntities(e.activityname ?? e.name.replace(/ is due$/i, '')),
       dueAt: e.timesort,
+      cmid: Number(/[?&]id=(\d+)/.exec(e.url ?? '')?.[1]) || undefined,
       url: e.url ?? MOODLE_URL,
     });
   }

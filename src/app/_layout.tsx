@@ -105,6 +105,10 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="new" />
           <Stack.Screen name="course/[id]" />
+          <Stack.Screen name="folder" />
+          <Stack.Screen name="read" />
+          <Stack.Screen name="forum" />
+          <Stack.Screen name="post/[id]" />
           <Stack.Screen name="reminders" options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: false }} />
         </Stack.Protected>
         {/* Only reachable when signed out */}

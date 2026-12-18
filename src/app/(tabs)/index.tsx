@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import { DeadlinesSkeleton } from '../../components/Skeleton';
 import { StateMessage } from '../../components/StateMessage';
 import { UndoBar } from '../../components/UndoBar';
+import { useOpenItem } from '../../hooks/useOpenItem';
 import { strings } from '../../data/en/strings';
 import { useDeadlines } from '../../hooks/useDeadlines';
 import { courseCards } from '../../material/inbox';
@@ -116,7 +117,14 @@ export default function Home() {
     haptic.tap();
   };
 
-  const onOpen = (url: string) => Linking.openURL(url).catch(() => {});
+  const { openById } = useOpenItem();
+  const onOpen = (key: string) => {
+    const d = data.items.find((x) => x.key === key);
+    if (!d) return;
+    if (d.cmid) return void openById(d.courseId, d.cmid, d.courseName);
+    haptic.tap();
+    router.push({ pathname: '/course/[id]', params: { id: String(d.courseId) } }); // saved before ids were kept
+  };
 
   const onRefresh = () => {
     haptic.tap();

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
-import { Check, ExternalLink } from 'lucide-react-native';
+import { Check, FileText } from 'lucide-react-native';
 import { brand, border, radius, space, useColors } from '../theme';
 import { strings } from '../data/en/strings';
 import { haptic } from '../utils/haptics';
@@ -15,17 +15,17 @@ export type DeadlineCardData = {
   courseName: string;
   title: string;
   dueLine: string;
-  url: string;
 };
 
 type Props = {
   item: DeadlineCardData;
-  /** The big card at the top of the screen, with the Open in Moodle button. */
+  /** The big card at the top of the screen, with the View assignment button. */
   hero?: boolean;
   /** Show the due line in the accent colour (only the most urgent one). */
   urgent?: boolean;
   onDone: (key: string) => void;
-  onOpen: (url: string) => void;
+  /** Opens the assignment inside noodle. */
+  onOpen: (key: string) => void;
 };
 
 // Time for the tick to finish drawing before the card folds away.
@@ -45,15 +45,15 @@ export function DeadlineCard({ item, hero, urgent, onDone, onOpen }: Props) {
   };
 
   const card = (
-    // The card itself is not a button: its text opens Moodle, and the check and
-    // "Open in Moodle" are separate controls, so screen readers can reach each one.
+    // The card itself is not a button: its text opens the assignment, and the check and
+    // "View assignment" are separate controls, so screen readers can reach each one.
     <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.line }, hero && styles.heroCard]}>
       <View style={styles.top}>
         <PressableScale
           accessibilityRole="link"
           accessibilityLabel={`${item.courseName}. ${item.title}. ${item.dueLine}`}
-          accessibilityHint={t.openInMoodle}
-          onPress={() => onOpen(item.url)}
+          accessibilityHint={t.viewAssignment}
+          onPress={() => onOpen(item.key)}
           pressedScale={0.98}
           haptics="none"
           style={styles.texts}
@@ -72,7 +72,7 @@ export function DeadlineCard({ item, hero, urgent, onDone, onOpen }: Props) {
       </View>
       {hero && (
         <View style={styles.actions}>
-          <Button label={t.openInMoodle} icon={ExternalLink} size="sm" onPress={() => onOpen(item.url)} />
+          <Button label={t.viewAssignment} icon={FileText} size="sm" onPress={() => onOpen(item.key)} />
         </View>
       )}
     </View>

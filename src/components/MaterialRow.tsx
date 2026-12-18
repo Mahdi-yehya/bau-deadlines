@@ -27,7 +27,7 @@ export function timeAgo(at: number, now: number): string {
   return days === 1 ? w.yesterday : w.days(days);
 }
 
-/** One new or updated activity. Tap to open it in Moodle. */
+/** One new or updated activity. Tap to open it inside noodle. */
 export function MaterialRow({ item, now, onOpen }: { item: MaterialItem; now: number; onOpen: (item: MaterialItem) => void }) {
   const t = strings.material;
   const c = useColors();

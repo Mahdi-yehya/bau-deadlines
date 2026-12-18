@@ -65,3 +65,40 @@ export function demoMaterial(): MaterialState {
   ];
   return { checkedAt: ago(0.2), courses, seenCourses: [1, 2, 3, 4, 5], seenModules: items.map((i) => i.cmid), items };
 }
+
+/** A sample course with every kind of item, for checking the course screen. */
+export function demoCourse(courseId: number): import('../moodle/course').CourseContent {
+  const file = (name: string, size: number, mime = 'application/pdf') => ({ name, size, mime, url: `${MOODLE_URL}/webservice/pluginfile.php/1/${name}`, modifiedAt: 0 });
+  const item = (cmid: number, name: string, modname: string, kind: import('../moodle/course').CourseItemKind, extra: object = {}) => ({
+    cmid, instance: cmid, name, modname, kind, description: '', files: [], ...extra,
+  });
+  return {
+    courseId,
+    fetchedAt: Date.now(),
+    sections: [
+      {
+        id: 1,
+        name: 'General',
+        summary: 'Lectures are recorded and posted here every week.',
+        items: [
+          item(900, 'Announcements', 'forum', 'forum'),
+          item(110, 'Course Layout', 'resource', 'file', { files: [file('Course Layout - MATH 241.pdf', 399_000)] }),
+        ],
+      },
+      {
+        id: 2,
+        name: 'Chapter 9: Electric Field',
+        summary: '',
+        items: [
+          item(101, 'Recorded Lecture 5: Exercises Part 2', 'url', 'link', { link: 'https://baudom-my.sharepoint.com/:v:/g/demo' }),
+          item(111, 'Chapter 9 slides', 'folder', 'folder', { files: [file('Part 1.pdf', 1_200_000), file('Part 2.pptx', 3_100_000, 'application/vnd.ms-powerpoint')] }),
+          item(103, 'Week 4 Assessment', 'page', 'page'),
+          item(112, 'Extra exercises', 'url', 'link', { link: 'https://drive.google.com/file/d/demo' }),
+          item(113, 'Note', 'label', 'label', { description: 'The quiz on chapter 9 moves to Thursday.' }),
+          item(114, 'Assignment Chapter 9', 'assign', 'assign'),
+          item(115, 'Virtual lab', 'lti', 'other'),
+        ],
+      },
+    ],
+  };
+}

@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, ExternalLink } from 'lucide-react-native';
+import { ArrowLeft } from 'lucide-react-native';
 import { useAuth } from '../auth/AuthContext';
-import { MOODLE_URL } from '../config';
 import { AppText } from '../components/AppText';
-import { Button } from '../components/Button';
 import { IconButton } from '../components/IconButton';
 import { MaterialRow } from '../components/MaterialRow';
 import { SkeletonBlock } from '../components/Skeleton';
 import { StateMessage } from '../components/StateMessage';
 import { strings } from '../data/en/strings';
-import type { MaterialItem } from '../material/inbox';
+import { ANNOUNCEMENT, type MaterialItem } from '../material/inbox';
+import { useOpenItem } from '../hooks/useOpenItem';
 import { checkMaterial, markMaterialRead, useMaterial } from '../material/store';
 import { MoodleError } from '../moodle/api';
 import { motion, space, useColors } from '../theme';
@@ -62,10 +61,11 @@ export function MaterialScreen({ courseId }: { courseId?: number }) {
     setRefreshing(false);
   };
 
+  const { openById, openPost } = useOpenItem();
   const onOpen = (item: MaterialItem) => {
-    haptic.tap();
     markMaterialRead([item.key]);
-    Linking.openURL(item.url).catch(() => {});
+    if (item.modname === ANNOUNCEMENT) return openPost(Number(item.key.replace('post:', '')), item.courseName);
+    openById(item.courseId, item.cmid, item.courseName); // inside noodle: file, link sheet, page…
   };
 
   const groups = useMemo(() => {
@@ -97,15 +97,6 @@ export function MaterialScreen({ courseId }: { courseId?: number }) {
           <AppText variant="title" accessibilityRole="header" style={styles.title}>
             {course?.name ?? t.title}
           </AppText>
-          {courseId !== undefined && (
-            <Button
-              label={strings.courses.openInMoodle}
-              icon={ExternalLink}
-              variant="secondary"
-              size="sm"
-              onPress={() => Linking.openURL(`${MOODLE_URL}/course/view.php?id=${courseId}`).catch(() => {})}
-            />
-          )}
         </View>
 
         {firstLoad ? (
