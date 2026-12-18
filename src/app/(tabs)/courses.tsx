@@ -3,23 +3,22 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, ChevronRight } from 'lucide-react-native';
-import { useAuth } from '../auth/AuthContext';
-import { AppText } from '../components/AppText';
-import { courseStatus, NewMarker } from '../components/CourseStrip';
-import { IconButton } from '../components/IconButton';
-import { PressableScale } from '../components/PressableScale';
-import { SkeletonBlock } from '../components/Skeleton';
-import { StateMessage } from '../components/StateMessage';
-import { strings } from '../data/en/strings';
-import { courseCards, type CourseCard } from '../material/inbox';
-import { checkMaterial, useMaterial } from '../material/store';
-import { MoodleError } from '../moodle/api';
-import { border, minTap, motion, radius, space, useColors } from '../theme';
-import { haptic } from '../utils/haptics';
-import { useRtlIcon } from '../utils/rtl';
+import { ChevronRight } from 'lucide-react-native';
+import { useAuth } from '../../auth/AuthContext';
+import { AppText } from '../../components/AppText';
+import { courseStatus, NewMarker } from '../../components/CourseStrip';
+import { PressableScale } from '../../components/PressableScale';
+import { SkeletonBlock } from '../../components/Skeleton';
+import { StateMessage } from '../../components/StateMessage';
+import { strings } from '../../data/en/strings';
+import { courseCards, type CourseCard } from '../../material/inbox';
+import { checkMaterial, useMaterial } from '../../material/store';
+import { MoodleError } from '../../moodle/api';
+import { border, minTap, motion, radius, space, useColors } from '../../theme';
+import { haptic } from '../../utils/haptics';
+import { useRtlIcon } from '../../utils/rtl';
 
-/** Every course you're in, with or without updates. Courses with something new come first. */
+/** The Courses tab: every course you're in, with or without updates. New ones come first. */
 export default function Courses() {
   const t = strings.courses;
   const c = useColors();
@@ -28,7 +27,6 @@ export default function Courses() {
   const cards = useMemo(() => courseCards(m), [m]);
   const [refreshing, setRefreshing] = useState(false);
   const [now] = useState(() => Date.now());
-  const back = useRtlIcon();
 
   const check = useCallback(async () => {
     if (!token || !user) return;
@@ -55,12 +53,6 @@ export default function Courses() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
-      <View style={styles.bar}>
-        <View style={back}>
-          <IconButton icon={ArrowLeft} label={strings.material.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-        </View>
-      </View>
-
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.text} colors={[c.accent]} />}
@@ -122,9 +114,8 @@ function CourseRow({ card, now, onOpen }: { card: CourseCard; now: number; onOpe
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  bar: { paddingHorizontal: space.sm, paddingTop: space.xs },
   content: { paddingHorizontal: space.lg, paddingBottom: 80, flexGrow: 1, gap: space.xl },
-  title: { marginTop: space.xs },
+  title: { marginTop: space.lg },
   list: { gap: space.sm },
   row: {
     flexDirection: 'row',

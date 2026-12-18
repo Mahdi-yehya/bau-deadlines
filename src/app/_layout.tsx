@@ -102,11 +102,9 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
       >
         {/* Only reachable when signed in */}
         <Stack.Protected guard={signedIn}>
-          <Stack.Screen name="index" options={{ animation: 'fade' }} />
+          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="new" />
-          <Stack.Screen name="courses" />
           <Stack.Screen name="course/[id]" />
-          <Stack.Screen name="account" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="reminders" options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: false }} />
         </Stack.Protected>
         {/* Only reachable when signed out */}

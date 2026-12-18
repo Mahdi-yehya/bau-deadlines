@@ -160,8 +160,9 @@ export const strings = {
       pm: 'PM',
     },
   },
+  tabs: { due: 'Due', courses: 'Courses', settings: 'Settings' },
   account: {
-    title: 'Your account',
+    title: 'Settings',
     signedInAs: 'Signed in as',
     unknownName: 'Your BAU account',
     logout: 'Log out and delete my data',

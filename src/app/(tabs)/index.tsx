@@ -3,25 +3,25 @@ import { Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-nat
 import { router } from 'expo-router';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAuth } from '../auth/AuthContext';
-import { AppText } from '../components/AppText';
-import { CourseChip } from '../components/CourseChip';
-import { CourseStrip } from '../components/CourseStrip';
-import { DeadlineCard, type DeadlineCardData } from '../components/DeadlineCard';
-import { ScreenHeader } from '../components/ScreenHeader';
-import { DeadlinesSkeleton } from '../components/Skeleton';
-import { StateMessage } from '../components/StateMessage';
-import { UndoBar } from '../components/UndoBar';
-import { strings } from '../data/en/strings';
-import { useDeadlines } from '../hooks/useDeadlines';
-import { courseCards } from '../material/inbox';
-import { checkMaterial, useMaterial } from '../material/store';
-import { startBackgroundRefresh } from '../reminders/backgroundRefresh';
-import { getPermission } from '../reminders/notifications';
-import { loadPrefs } from '../reminders/prefs';
-import { motion, space, useColors } from '../theme';
-import { haptic } from '../utils/haptics';
-import { describeDue, type DueGroup } from '../utils/dueText';
+import { useAuth } from '../../auth/AuthContext';
+import { AppText } from '../../components/AppText';
+import { CourseChip } from '../../components/CourseChip';
+import { CourseStrip } from '../../components/CourseStrip';
+import { DeadlineCard, type DeadlineCardData } from '../../components/DeadlineCard';
+import { ScreenHeader } from '../../components/ScreenHeader';
+import { DeadlinesSkeleton } from '../../components/Skeleton';
+import { StateMessage } from '../../components/StateMessage';
+import { UndoBar } from '../../components/UndoBar';
+import { strings } from '../../data/en/strings';
+import { useDeadlines } from '../../hooks/useDeadlines';
+import { courseCards } from '../../material/inbox';
+import { checkMaterial, useMaterial } from '../../material/store';
+import { startBackgroundRefresh } from '../../reminders/backgroundRefresh';
+import { getPermission } from '../../reminders/notifications';
+import { loadPrefs } from '../../reminders/prefs';
+import { motion, space, useColors } from '../../theme';
+import { haptic } from '../../utils/haptics';
+import { describeDue, type DueGroup } from '../../utils/dueText';
 
 type Row = DeadlineCardData & { group: DueGroup; isMidnight: boolean; courseId: number };
 
@@ -133,7 +133,7 @@ export default function Home() {
         loading={!material.loaded || (material.checkedAt === null && material.checking)}
         now={now.getTime()}
         onOpen={(id) => router.push({ pathname: '/course/[id]', params: { id: String(id) } })}
-        onSeeAll={() => router.push('/courses')}
+        onSeeAll={() => router.navigate('/courses')}
       />
     </Animated.View>
   );
@@ -163,7 +163,7 @@ export default function Home() {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
       <View style={styles.header}>
-        <ScreenHeader onAccount={() => router.push('/account')} onCourses={() => router.push('/courses')} />
+        <ScreenHeader />
       </View>
 
       <ScrollView
