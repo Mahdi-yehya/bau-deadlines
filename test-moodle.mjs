@@ -3,7 +3,9 @@
 //   MOODLE_URL=https://your-moodle-site MOODLE_USER=yourusername MOODLE_PASS='yourpassword' node test-moodle.mjs
 // Your password is only sent to your own Moodle site, and never saved.
 
-const { MOODLE_URL, MOODLE_USER, MOODLE_PASS, MOODLE_TOKEN } = process.env;
+import { readToken } from "./moodle-token.mjs";
+const { MOODLE_URL, MOODLE_USER, MOODLE_PASS } = process.env;
+const MOODLE_TOKEN = process.env.MOODLE_TOKEN && readToken(process.env.MOODLE_TOKEN);
 if (!MOODLE_URL || (!MOODLE_TOKEN && (!MOODLE_USER || !MOODLE_PASS))) {
   console.error("Set MOODLE_URL and MOODLE_TOKEN (or MOODLE_USER + MOODLE_PASS) first.");
   process.exit(1);

@@ -4,7 +4,9 @@
 //   node check-updates.mjs            (last 14 days)
 //   DAYS=60 node check-updates.mjs    (last 60 days)
 
-const { MOODLE_URL, MOODLE_TOKEN } = process.env;
+import { readToken } from "./moodle-token.mjs";
+const { MOODLE_URL } = process.env;
+const MOODLE_TOKEN = process.env.MOODLE_TOKEN && readToken(process.env.MOODLE_TOKEN);
 const DAYS = Number(process.env.DAYS ?? 14);
 if (!MOODLE_URL || !MOODLE_TOKEN) {
   console.error("Set MOODLE_URL and MOODLE_TOKEN first.");
