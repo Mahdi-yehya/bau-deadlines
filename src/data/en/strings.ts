@@ -147,6 +147,14 @@ export const strings = {
       other: 'Activity',
     } as Record<string, string>,
     setting: { label: 'New material', detail: 'One alert when doctors post' },
+    gradeSetting: { label: 'Grades', detail: 'Its own alert when grades are posted' },
+    gradeBadge: 'Grades',
+    gradeNotification: {
+      oneCourseTitle: (course: string) => `Grades posted in ${course}`,
+      manyCoursesTitle: (_count: number, courses: number) => `Grades posted in ${courses} courses`,
+      andMore: (names: string, more: number) => `${names} and ${more} more`,
+      list: (names: string[]) => names.join(', '),
+    },
     notification: {
       oneCourseTitle: (course: string) => `New in ${course}`,
       manyCoursesTitle: (count: number, courses: number) => `${count} new items in ${courses} courses`,

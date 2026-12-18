@@ -49,6 +49,7 @@ export function demoMaterial(): MaterialState {
   const items = [
     post(901, 1, 'General Physics', 'Final Exam: Tuesday 22/12 at 8h30', 'Dr. Physics', 'Dear students, the final exam covers chapters 1 to 9. Bring your calculator and student ID.', 1),
     post(902, 3, 'Calculus & Analytical geometry', 'Make-up Exams', 'Dr. Calculus', 'The make-up exams will be held next week in room B204. Check the list of students below.', 26, true),
+    item(107, 1, 'General Physics', 'Midterm 2 Grades', 'url', 0.5),
     item(101, 1, 'General Physics', 'Recorded Lecture 5: Exercises Part 2', 'url', 2),
     item(102, 1, 'General Physics', 'Solution Assignment Mirrors and Lens', 'url', 3),
     item(103, 4, 'General English Advanced', 'ENGL001 Final Exam Reminder', 'page', 20),

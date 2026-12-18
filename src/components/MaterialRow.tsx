@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
-import { ClipboardList, File, FileText, Folder, Link2, ListChecks, Megaphone, Shapes, type LucideIcon } from 'lucide-react-native';
+import { ClipboardList, File, FileText, Folder, GraduationCap, Link2, ListChecks, Megaphone, Shapes, type LucideIcon } from 'lucide-react-native';
 import { strings } from '../data/en/strings';
-import { ANNOUNCEMENT, type MaterialItem } from '../material/inbox';
+import { ANNOUNCEMENT, isGrade, type MaterialItem } from '../material/inbox';
 import { brand, minTap, radius, space, useColors } from '../theme';
 import { AppText } from './AppText';
 import { PressableScale } from './PressableScale';
@@ -31,14 +31,19 @@ export function timeAgo(at: number, now: number): string {
 export function MaterialRow({ item, now, onOpen }: { item: MaterialItem; now: number; onOpen: (item: MaterialItem) => void }) {
   const t = strings.material;
   const c = useColors();
-  const Icon = ICONS[item.modname] ?? Shapes;
+  const grade = isGrade(item);
+  const Icon = grade ? GraduationCap : (ICONS[item.modname] ?? Shapes);
   const kindLabel = t.kinds[item.modname] ?? t.kinds.other;
   const isPost = item.modname === ANNOUNCEMENT;
   const badge = item.kind === 'new' ? t.newBadge : t.updatedBadge;
   // Announcements: "Announcement · Dr. Name · 2 h ago". Files and links: "Link · New 2 h ago".
-  const meta = isPost
-    ? [kindLabel, item.author, timeAgo(item.at, now)].filter(Boolean).join(' · ')
-    : `${kindLabel} · ${badge} ${timeAgo(item.at, now)}`;
+  // Grade posts lead with "Grades": "Grades · Link · New 2 h ago".
+  const meta = [
+    grade ? t.gradeBadge : null,
+    ...(isPost ? [kindLabel, item.author, timeAgo(item.at, now)] : [kindLabel, `${badge} ${timeAgo(item.at, now)}`]),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <PressableScale

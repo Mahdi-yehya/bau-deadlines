@@ -163,6 +163,22 @@ export function unreadCount(state: MaterialState): number {
   return state.items.filter((i) => !i.read).length;
 }
 
+// Grades. BAU doctors post midterm marks as a file or link named like "Grades Over 60",
+// "Midterm 2 Grades" or "Grade /60", never in Moodle's gradebook. Only the name counts:
+// an announcement's text often says "grades will be posted next week".
+const GRADE_WORDS = /(^|[^a-z])(grades?|graded|marks|results|scores)([^a-z]|$)|علامات|العلامات|نتائج|النتائج|درجات/i;
+
+/** True when a new item looks like posted grades. */
+export function isGrade(item: { name: string }): boolean {
+  return GRADE_WORDS.test(item.name);
+}
+
+/** Splits what a check found into grade posts (their own alert) and everything else. */
+export function splitGrades(added: MaterialItem[]): { grades: MaterialItem[]; rest: MaterialItem[] } {
+  const grades = added.filter(isGrade);
+  return { grades, rest: added.filter((i) => !isGrade(i)) };
+}
+
 export type SummaryWords = {
   oneCourseTitle: (course: string) => string;
   manyCoursesTitle: (count: number, courses: number) => string;

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { type Announcement, courseCards, emptyMaterial, markRead, mergeSnapshot, summarize, unreadCount, type CourseModule, type SummaryWords } from './inbox.ts';
+import { type Announcement, courseCards, emptyMaterial, isGrade, splitGrades, markRead, mergeSnapshot, summarize, unreadCount, type CourseModule, type SummaryWords } from './inbox.ts';
 
 const mod = (cmid: number, courseId = 1, name = `Item ${cmid}`, modname = 'url'): CourseModule => ({
   cmid,
@@ -122,4 +122,20 @@ test('announcements: kept when the latest fetch no longer includes them, or when
   const s4 = mergeSnapshot(s3, [mod(1)], none, T0 + 3 * DAY).state; // fetch failed
   assert.deepEqual(s4.items.map((i) => i.key), ['post:5']);
   assert.deepEqual(s4.seenPosts, [5]);
+});
+
+test('grades: spots BAU-style grade posts by name only', () => {
+  const yes = ['Grades Over 60', 'Midterm 2 Grades', 'Grade /60', 'Quiz results', 'Final marks', 'علامات المذاكرة', 'Lab Grade'];
+  const no = ['Make-up Exams', 'Upgrade your app', 'Chapter 9: Electric Field', 'Recorded Lecture 5', 'Undergraduate guide', 'Remarks on HW'];
+  for (const name of yes) assert.equal(isGrade({ name }), true, name);
+  for (const name of no) assert.equal(isGrade({ name }), false, name);
+});
+
+test('grades: a check is split into grade posts and the rest', () => {
+  const s1 = mergeSnapshot(emptyMaterial, [mod(1)], none, T0);
+  const grade = { ...mod(2), name: 'Midterm 2 Grades' };
+  const { added } = mergeSnapshot(s1.state, [mod(1), grade, mod(3)], none, T0 + DAY);
+  const { grades, rest } = splitGrades(added);
+  assert.deepEqual(grades.map((i) => i.cmid), [2]);
+  assert.deepEqual(rest.map((i) => i.cmid), [3]);
 });

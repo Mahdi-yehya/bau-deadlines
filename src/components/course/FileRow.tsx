@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { File as FileIcon, FileImage, FileSpreadsheet, FileText, Presentation } from 'lucide-react-native';
+import { File as FileIcon, FileImage, FileSpreadsheet, FileText, GraduationCap, Presentation } from 'lucide-react-native';
 import { useAuth } from '../../auth/AuthContext';
 import { strings } from '../../data/en/strings';
 import { openCourseFile, useFileState } from '../../files/files';
+import { isGrade } from '../../material/inbox';
 import { fileMeta, type CourseFile } from '../../moodle/course';
 import { haptic } from '../../utils/haptics';
 import { ItemRow } from './ItemRow';
@@ -36,16 +37,18 @@ export function FileRow({ file, title, isNew, onOpened }: { file: CourseFile; ti
     }
   };
 
+  const name = title ?? file.name;
+  const grade = isGrade({ name });
   const meta = failed
     ? t.downloadFailed
     : state === 'downloading'
       ? t.downloading
-      : [fileMeta(file), state === 'saved' ? t.saved : null].filter(Boolean).join(' · ');
+      : [grade ? strings.material.gradeBadge : null, fileMeta(file), state === 'saved' ? t.saved : null].filter(Boolean).join(' · ');
 
   return (
     <ItemRow
-      icon={iconFor(file)}
-      title={title ?? file.name}
+      icon={grade ? GraduationCap : iconFor(file)}
+      title={name}
       meta={meta}
       metaStrong={failed || state === 'downloading'}
       isNew={isNew}

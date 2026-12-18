@@ -4,7 +4,7 @@ import { Linking, Platform } from 'react-native';
 /* eslint-disable import/namespace */
 import * as Notifications from 'expo-notifications';
 import { strings } from '../data/en/strings';
-import { summarize, type MaterialItem } from '../material/inbox';
+import { splitGrades, summarize, type MaterialItem, type SummaryWords } from '../material/inbox';
 import { loadCachedDeadlines } from '../storage/deadlinesCache';
 import { loadDone } from '../storage/done';
 import { planReminders } from './plan';
@@ -110,7 +110,7 @@ async function cancelPlannedReminders() {
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     scheduled
-      .filter((n) => n.identifier !== TEST_ID && n.identifier !== MATERIAL_ID)
+      .filter((n) => n.identifier !== TEST_ID && n.identifier !== MATERIAL_ID && n.identifier !== GRADES_ID)
       .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
   );
 }
@@ -150,21 +150,31 @@ export async function sendTestReminder(): Promise<boolean> {
 }
 
 const MATERIAL_ID = 'noodle-new-material';
+const GRADES_ID = 'noodle-grades';
 
 /**
- * One alert for everything a background check found, e.g. "New in General Physics".
- * Replaces the previous alert instead of stacking up.
+ * Alerts for what a background check found. Grade posts get their own alert
+ * ("Grades posted in General Physics"); everything else is one summary
+ * ("New in General Physics"). Each replaces its previous alert instead of stacking up.
  */
 export async function notifyNewMaterial(added: MaterialItem[]): Promise<void> {
   if (!supported || !added.length) return;
   const [permission, prefs] = await Promise.all([getPermission(), loadPrefs()]);
-  if (!permission.granted || !prefs.newMaterial) return;
-  const summary = summarize(added, strings.material.notification);
-  if (!summary) return;
-  const courseIds = [...new Set(added.map((i) => i.courseId))];
+  if (!permission.granted) return;
+  const { grades, rest } = splitGrades(added);
+  const separateGrades = prefs.grades && grades.length > 0;
+  const general = prefs.newMaterial ? (separateGrades ? rest : added) : [];
   await ensureChannel();
+  if (separateGrades) await send(GRADES_ID, grades, strings.material.gradeNotification);
+  if (general.length) await send(MATERIAL_ID, general, strings.material.notification);
+}
+
+async function send(identifier: string, items: MaterialItem[], words: SummaryWords) {
+  const summary = summarize(items, words);
+  if (!summary) return;
+  const courseIds = [...new Set(items.map((i) => i.courseId))];
   await Notifications.scheduleNotificationAsync({
-    identifier: MATERIAL_ID,
+    identifier,
     content: { ...summary, data: { screen: 'new', courseId: courseIds.length === 1 ? courseIds[0] : null }, sound: true },
     trigger: null, // now
   });

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import { ClipboardList, Folder, FileText, Link2, MessagesSquare, Shapes, type LucideIcon } from 'lucide-react-native';
+import { ClipboardList, Folder, FileText, GraduationCap, Link2, MessagesSquare, Shapes, type LucideIcon } from 'lucide-react-native';
 import { useAuth } from '../../auth/AuthContext';
 import { AppText } from '../../components/AppText';
 import { FileRow } from '../../components/course/FileRow';
@@ -15,7 +15,7 @@ import { DEMO } from '../../config';
 import { strings } from '../../data/en/strings';
 import { demoCourse } from '../../dev/demoData';
 import { useOpenItem } from '../../hooks/useOpenItem';
-import { ANNOUNCEMENT, type MaterialItem } from '../../material/inbox';
+import { ANNOUNCEMENT, isGrade, type MaterialItem } from '../../material/inbox';
 import { markMaterialRead, useMaterial } from '../../material/store';
 import { MoodleError } from '../../moodle/api';
 import { linkSource, type CourseContent, type CourseItem } from '../../moodle/course';
@@ -105,6 +105,10 @@ export default function CourseScreen() {
   };
 
   const metaFor = (item: CourseItem): string | undefined => {
+    const kind = kindMeta(item);
+    return isGrade(item) ? [strings.material.gradeBadge, kind].filter(Boolean).join(' · ') : kind;
+  };
+  const kindMeta = (item: CourseItem): string | undefined => {
     switch (item.kind) {
       case 'link':
         return [t.kinds.link, linkSource(item.link)].filter(Boolean).join(' · ');
@@ -184,7 +188,7 @@ export default function CourseScreen() {
                     <FileRow file={item.files[0]} title={item.name} isNew={newCmids.has(item.cmid)} />
                   ) : (
                     <ItemRow
-                      icon={ICONS[item.kind]}
+                      icon={isGrade(item) ? GraduationCap : ICONS[item.kind]}
                       title={item.name}
                       meta={metaFor(item)}
                       isNew={newCmids.has(item.cmid)}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, StyleSheet, Switch, View } from 'react-native';
-import { BellOff, Inbox, Send } from 'lucide-react-native';
+import { BellOff, GraduationCap, Inbox, Send } from 'lucide-react-native';
 import { strings } from '../data/en/strings';
 import { startBackgroundRefresh } from '../reminders/backgroundRefresh';
 import {
@@ -46,10 +46,10 @@ export function RemindersSettings() {
     return () => sub.remove();
   }, [refreshPermission]);
 
-  const toggleMaterial = async (value: boolean) => {
+  const toggleAlert = async (key: 'newMaterial' | 'grades', value: boolean) => {
     haptic.select();
-    setPrefs((p) => (p ? { ...p, newMaterial: value } : p));
-    await savePrefs({ newMaterial: value });
+    setPrefs((p) => (p ? { ...p, [key]: value } : p));
+    await savePrefs({ [key]: value });
   };
 
   const toggle = async (kind: ReminderKind, value: boolean) => {
@@ -123,24 +123,31 @@ export function RemindersSettings() {
             />
           </View>
         ))}
-        <View style={[styles.row, { borderTopWidth: 1, borderColor: c.skeleton }]}>
-          <Inbox size={22} color={c.text} strokeWidth={2} />
-          <View style={styles.rowText}>
-            <AppText variant="bodyStrong">{strings.material.setting.label}</AppText>
-            <AppText variant="small" tone="muted">
-              {strings.material.setting.detail}
-            </AppText>
+        {(
+          [
+            { key: 'newMaterial', Icon: Inbox, words: strings.material.setting },
+            { key: 'grades', Icon: GraduationCap, words: strings.material.gradeSetting },
+          ] as const
+        ).map(({ key, Icon, words }) => (
+          <View key={key} style={[styles.row, { borderTopWidth: 1, borderColor: c.skeleton }]}>
+            <Icon size={22} color={c.text} strokeWidth={2} />
+            <View style={styles.rowText}>
+              <AppText variant="bodyStrong">{words.label}</AppText>
+              <AppText variant="small" tone="muted">
+                {words.detail}
+              </AppText>
+            </View>
+            <Switch
+              value={prefs[key]}
+              onValueChange={(v) => toggleAlert(key, v)}
+              disabled={off}
+              accessibilityLabel={`${words.label}, ${words.detail}`}
+              trackColor={{ false: c.skeleton, true: c.accent }}
+              thumbColor="#FFFFFF"
+              ios_backgroundColor={c.skeleton}
+            />
           </View>
-          <Switch
-            value={prefs.newMaterial}
-            onValueChange={toggleMaterial}
-            disabled={off}
-            accessibilityLabel={`${strings.material.setting.label}, ${strings.material.setting.detail}`}
-            trackColor={{ false: c.skeleton, true: c.accent }}
-            thumbColor="#FFFFFF"
-            ios_backgroundColor={c.skeleton}
-          />
-        </View>
+        ))}
       </View>
 
       {/* Temporary: only in development builds, never in a store release */}
