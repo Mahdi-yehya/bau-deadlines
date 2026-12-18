@@ -5,10 +5,11 @@ import { loadToken } from '../auth/storage';
 import { getSiteInfo, MoodleError } from '../moodle/api';
 import { fetchDeadlines } from '../moodle/deadlines';
 import { saveCachedDeadlines } from '../storage/deadlinesCache';
-import { clearReminders, syncReminders } from './notifications';
+import { checkMaterial } from '../material/store';
+import { clearReminders, notifyNewMaterial, syncReminders } from './notifications';
 
 // Every few hours (when the phone allows it), fetch deadlines and reschedule reminders,
-// so a new assignment gets reminders even if noodle isn't opened.
+// so a new assignment gets reminders even if noodle isn't opened. Also checks for new material.
 const TASK_NAME = 'noodle-refresh-deadlines';
 const EVERY_MINUTES = 180; // a request: iOS and Android decide the real timing
 const supported = Platform.OS === 'ios' || Platform.OS === 'android';
@@ -22,6 +23,8 @@ if (supported) {
       const info = await getSiteInfo(token);
       await saveCachedDeadlines(await fetchDeadlines(token, info.userid));
       await syncReminders();
+      // New material: one summary alert for whatever appeared since the last check.
+      await notifyNewMaterial(await checkMaterial(token, info.userid));
       return BackgroundTask.BackgroundTaskResult.Success;
     } catch (e) {
       // Token reset in Moodle: stop reminding. The app asks to log in again next time it opens.

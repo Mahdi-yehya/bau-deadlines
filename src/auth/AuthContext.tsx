@@ -2,15 +2,17 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { DEMO } from '../config';
 import { demoUser } from '../dev/demoData';
 import { getSiteInfo, MoodleError, type SiteInfo } from '../moodle/api';
+import { forgetMaterial } from '../material/store';
 import { stopBackgroundRefresh } from '../reminders/backgroundRefresh';
 import { clearReminders } from '../reminders/notifications';
 import { deleteAllData, loadToken, saveToken } from './storage';
 
-/** "Log out and delete my data": scheduled reminders, the background check, the token and everything saved. */
+/** "Log out and delete my data": reminders and alerts, the background check, the token and everything saved. */
 async function wipeEverything() {
   await clearReminders();
   await stopBackgroundRefresh();
   await deleteAllData();
+  forgetMaterial();
 }
 
 type Auth = {

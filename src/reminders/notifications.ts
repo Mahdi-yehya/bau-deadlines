@@ -1,6 +1,10 @@
 import { Linking, Platform } from 'react-native';
+// The enums used below come through `export *` in expo-notifications, which this lint rule
+// can't follow. TypeScript checks them, and they exist at runtime.
+/* eslint-disable import/namespace */
 import * as Notifications from 'expo-notifications';
 import { strings } from '../data/en/strings';
+import { summarize, type MaterialItem } from '../material/inbox';
 import { loadCachedDeadlines } from '../storage/deadlinesCache';
 import { loadDone } from '../storage/done';
 import { planReminders } from './plan';
@@ -106,7 +110,7 @@ async function cancelPlannedReminders() {
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     scheduled
-      .filter((n) => n.identifier !== TEST_ID)
+      .filter((n) => n.identifier !== TEST_ID && n.identifier !== MATERIAL_ID)
       .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
   );
 }
@@ -145,9 +149,41 @@ export async function sendTestReminder(): Promise<boolean> {
   return true;
 }
 
+const MATERIAL_ID = 'noodle-new-material';
+
+/**
+ * One alert for everything a background check found, e.g. "New in General Physics".
+ * Replaces the previous alert instead of stacking up.
+ */
+export async function notifyNewMaterial(added: MaterialItem[]): Promise<void> {
+  if (!supported || !added.length) return;
+  const [permission, prefs] = await Promise.all([getPermission(), loadPrefs()]);
+  if (!permission.granted || !prefs.newMaterial) return;
+  const summary = summarize(added, strings.material.notification);
+  if (!summary) return;
+  await ensureChannel();
+  await Notifications.scheduleNotificationAsync({
+    identifier: MATERIAL_ID,
+    content: { ...summary, data: { screen: 'new' }, sound: true },
+    trigger: null, // now
+  });
+}
+
+/** Tapping a "new material" alert opens the New screen (also when it started the app). */
+export function onMaterialAlertOpened(open: () => void): () => void {
+  if (!supported) return () => {};
+  const handle = (r: Notifications.NotificationResponse | null) => {
+    if (r?.notification.request.content.data?.screen === 'new') open();
+  };
+  Notifications.getLastNotificationResponseAsync().then(handle).catch(() => {});
+  const sub = Notifications.addNotificationResponseReceivedListener(handle);
+  return () => sub.remove();
+}
+
 /** Part of "Log out and delete my data". */
 export async function clearReminders(): Promise<void> {
   if (!supported) return;
   await queue.catch(() => {});
   await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+  await Notifications.dismissAllNotificationsAsync().catch(() => {}); // nothing left on the lock screen
 }

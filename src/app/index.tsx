@@ -13,6 +13,8 @@ import { StateMessage } from '../components/StateMessage';
 import { UndoBar } from '../components/UndoBar';
 import { strings } from '../data/en/strings';
 import { useDeadlines } from '../hooks/useDeadlines';
+import { unreadCount } from '../material/inbox';
+import { checkMaterial, useMaterial } from '../material/store';
 import { startBackgroundRefresh } from '../reminders/backgroundRefresh';
 import { getPermission } from '../reminders/notifications';
 import { loadPrefs } from '../reminders/prefs';
@@ -29,6 +31,15 @@ export default function Home() {
   const c = useColors();
   const { token, user, signOut } = useAuth();
   const data = useDeadlines(token, user?.userid ?? null, signOut);
+  const material = useMaterial();
+  const newCount = unreadCount(material);
+
+  // Look for new material quietly in the background of the home screen (the badge updates).
+  const userId = user?.userid ?? null;
+  const lookForMaterial = useCallback(() => {
+    if (token && userId !== null) checkMaterial(token, userId).catch(() => {});
+  }, [token, userId]);
+  useEffect(lookForMaterial, [lookForMaterial]);
   const [course, setCourse] = useState<number | null>(null);
   const [lastDone, setLastDone] = useState<string | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -109,6 +120,7 @@ export default function Home() {
   const onRefresh = () => {
     haptic.tap();
     data.refresh();
+    lookForMaterial();
   };
 
   const minutesAgo = data.updatedAt ? Math.floor((now.getTime() - data.updatedAt) / 60000) : null;
@@ -138,7 +150,7 @@ export default function Home() {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
       <View style={styles.header}>
-        <ScreenHeader onAccount={() => router.push('/account')} />
+        <ScreenHeader onAccount={() => router.push('/account')} onNew={() => router.push('/new')} newCount={newCount} />
       </View>
 
       <ScrollView

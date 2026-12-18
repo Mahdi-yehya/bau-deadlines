@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, StyleSheet, Switch, View } from 'react-native';
-import { BellOff, Send } from 'lucide-react-native';
+import { BellOff, Inbox, Send } from 'lucide-react-native';
 import { strings } from '../data/en/strings';
 import { startBackgroundRefresh } from '../reminders/backgroundRefresh';
 import {
@@ -11,8 +11,8 @@ import {
   syncReminders,
   type PermissionState,
 } from '../reminders/notifications';
-import type { ReminderKind, ReminderPrefs } from '../reminders/plan';
-import { loadPrefs, savePrefs } from '../reminders/prefs';
+import type { ReminderKind } from '../reminders/plan';
+import { loadPrefs, savePrefs, type StoredReminderPrefs } from '../reminders/prefs';
 import { border, radius, space, useColors } from '../theme';
 import { haptic } from '../utils/haptics';
 import { AppText } from './AppText';
@@ -25,7 +25,7 @@ const KINDS: ReminderKind[] = ['dayBefore', 'dueDay', 'threeHours'];
 export function RemindersSettings() {
   const t = strings.reminders;
   const c = useColors();
-  const [prefs, setPrefs] = useState<ReminderPrefs | null>(null);
+  const [prefs, setPrefs] = useState<StoredReminderPrefs | null>(null);
   const [permission, setPermission] = useState<PermissionState | null>(null);
   const [testMessage, setTestMessage] = useState<string | null>(null);
 
@@ -45,6 +45,12 @@ export function RemindersSettings() {
     });
     return () => sub.remove();
   }, [refreshPermission]);
+
+  const toggleMaterial = async (value: boolean) => {
+    haptic.select();
+    setPrefs((p) => (p ? { ...p, newMaterial: value } : p));
+    await savePrefs({ newMaterial: value });
+  };
 
   const toggle = async (kind: ReminderKind, value: boolean) => {
     haptic.select();
@@ -117,6 +123,24 @@ export function RemindersSettings() {
             />
           </View>
         ))}
+        <View style={[styles.row, { borderTopWidth: 1, borderColor: c.skeleton }]}>
+          <Inbox size={22} color={c.text} strokeWidth={2} />
+          <View style={styles.rowText}>
+            <AppText variant="bodyStrong">{strings.material.setting.label}</AppText>
+            <AppText variant="small" tone="muted">
+              {strings.material.setting.detail}
+            </AppText>
+          </View>
+          <Switch
+            value={prefs.newMaterial}
+            onValueChange={toggleMaterial}
+            disabled={off}
+            accessibilityLabel={`${strings.material.setting.label}, ${strings.material.setting.detail}`}
+            trackColor={{ false: c.skeleton, true: c.accent }}
+            thumbColor="#FFFFFF"
+            ios_backgroundColor={c.skeleton}
+          />
+        </View>
       </View>
 
       {/* Temporary: only in development builds, never in a store release */}

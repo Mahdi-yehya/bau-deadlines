@@ -3,6 +3,7 @@
 import { MOODLE_URL } from '../config';
 import type { Deadline } from '../moodle/deadlines';
 import type { SiteInfo } from '../moodle/api';
+import type { MaterialItem, MaterialState } from '../material/inbox';
 
 export const demoUser: SiteInfo = { userid: 0, fullname: 'Demo Student', sitename: 'Beirut Arab University Moodle' };
 
@@ -30,4 +31,21 @@ export function demoDeadlines(): Deadline[] {
     { key: 'demo:4', courseId: 1, courseName: 'General Physics', title: 'Chapter 8: Mirrors and Lens', dueAt: midnightIn(6), url },
     { key: 'demo:5', courseId: 4, courseName: 'General English Advanced', title: 'Essay draft', dueAt: midnightIn(12), url },
   ];
+}
+
+/** Sample "New material" for screenshots: a few unread, a few already seen. */
+export function demoMaterial(): MaterialState {
+  const ago = (hours: number) => Date.now() - hours * 60 * 60 * 1000;
+  const item = (cmid: number, courseId: number, courseName: string, name: string, modname: string, hours: number, read = false, kind: MaterialItem['kind'] = 'new'): MaterialItem => ({
+    key: String(cmid), cmid, courseId, courseName, name, modname, url: `${MOODLE_URL}/mod/${modname}/view.php?id=${cmid}`, kind, at: ago(hours), read,
+  });
+  const items = [
+    item(101, 1, 'General Physics', 'Recorded Lecture 5: Exercises Part 2', 'url', 2),
+    item(102, 1, 'General Physics', 'Solution Assignment Mirrors and Lens', 'url', 3),
+    item(103, 4, 'General English Advanced', 'ENGL001 Final Exam Reminder', 'page', 20),
+    item(104, 3, 'Calculus & Analytical geometry', 'Chapter 6 slides', 'resource', 30, false, 'updated'),
+    item(105, 1, 'General Physics', 'Extra Exercises: Optics Problems', 'url', 52, true),
+    item(106, 2, 'Principles of Chemistry Lab.', 'Lab manual', 'folder', 80, true),
+  ];
+  return { checkedAt: ago(0.2), seenCourses: [1, 2, 3, 4], seenModules: items.map((i) => i.cmid), items };
 }

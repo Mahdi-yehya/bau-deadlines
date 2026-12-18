@@ -56,6 +56,8 @@ export function useDeadlines(token: string | null, userId: number | null, onAuth
   );
 
   useEffect(() => {
+    // Fetching data when the screen opens is what this effect is for.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load('initial');
   }, [load]);
 

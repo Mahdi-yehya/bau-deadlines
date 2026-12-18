@@ -17,7 +17,7 @@ import { AuthProvider, useAuth } from '../auth/AuthContext';
 import { IntroAnimation } from '../components/IntroAnimation';
 // Defines the background deadline check; must load with the app, before any screen.
 import '../reminders/backgroundRefresh';
-import { configureNotifications } from '../reminders/notifications';
+import { configureNotifications, onMaterialAlertOpened } from '../reminders/notifications';
 import { useColors, useIsDark } from '../theme';
 
 // Keep the splash screen up until fonts and sign-in state are ready, so nothing flashes.
@@ -78,6 +78,13 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
     prevStatus.current = status;
   }, [status]);
 
+  // Tapping a "new material" alert opens the New screen.
+  const signedInNow = status === 'signedIn';
+  useEffect(() => {
+    if (!ready || !signedInNow) return;
+    return onMaterialAlertOpened(() => router.push('/new'));
+  }, [ready, signedInNow]);
+
   if (!ready) return null;
 
   const signedIn = status === 'signedIn';
@@ -94,6 +101,7 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
         {/* Only reachable when signed in */}
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="index" options={{ animation: 'fade' }} />
+          <Stack.Screen name="new" />
           <Stack.Screen name="account" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="reminders" options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: false }} />
         </Stack.Protected>

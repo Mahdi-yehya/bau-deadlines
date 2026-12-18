@@ -60,6 +60,51 @@ export const strings = {
     am: 'AM',
     pm: 'PM',
   },
+  material: {
+    title: 'New in your courses',
+    headerButton: (count: number) => (count ? `New material, ${count} new` : 'New material'),
+    back: 'Back',
+    newBadge: 'New',
+    updatedBadge: 'Updated',
+    unread: 'Not opened yet',
+    opens: 'Opens in Moodle',
+    firstCheck: {
+      title: 'Watching your courses',
+      body: 'From now on, anything a doctor posts shows up here.',
+    },
+    empty: {
+      title: 'Nothing new yet',
+      body: 'When a doctor posts something in your courses, it shows up here.',
+    },
+    error: {
+      title: "Can't reach Moodle",
+      body: 'Check your connection and pull down to try again.',
+      retry: 'Try again',
+    },
+    ago: {
+      justNow: 'just now',
+      minutes: (n: number) => `${n} min ago`,
+      hours: (n: number) => `${n} h ago`,
+      yesterday: 'yesterday',
+      days: (n: number) => `${n} days ago`,
+    },
+    kinds: {
+      resource: 'File',
+      url: 'Link',
+      page: 'Page',
+      folder: 'Folder',
+      assign: 'Assignment',
+      quiz: 'Quiz',
+      other: 'Activity',
+    } as Record<string, string>,
+    setting: { label: 'New material', detail: 'One alert when doctors post' },
+    notification: {
+      oneCourseTitle: (course: string) => `New in ${course}`,
+      manyCoursesTitle: (count: number, courses: number) => `${count} new items in ${courses} courses`,
+      andMore: (names: string, more: number) => `${names} and ${more} more`,
+      list: (names: string[]) => names.join(', '),
+    },
+  },
   reminders: {
     channelName: 'Deadline reminders',
     intro: {

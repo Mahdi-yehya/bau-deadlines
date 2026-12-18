@@ -7,9 +7,11 @@ const KEY = 'noodle.reminders';
 export type StoredReminderPrefs = ReminderPrefs & {
   /** The "turn on reminders" screen after first login has been shown. */
   introSeen: boolean;
+  /** One alert when the background check finds new material. */
+  newMaterial: boolean;
 };
 
-export const defaultPrefs: StoredReminderPrefs = { dayBefore: true, dueDay: true, threeHours: true, introSeen: false };
+export const defaultPrefs: StoredReminderPrefs = { dayBefore: true, dueDay: true, threeHours: true, introSeen: false, newMaterial: true };
 
 export async function loadPrefs(): Promise<StoredReminderPrefs> {
   try {

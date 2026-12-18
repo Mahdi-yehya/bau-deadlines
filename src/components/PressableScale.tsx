@@ -21,11 +21,11 @@ export function PressableScale({ style, pressedScale = 0.97, haptics = 'tap', on
     <AnimatedPressable
       {...rest}
       onPressIn={(e) => {
-        if (!reduceMotion) scale.value = withTiming(pressedScale, { duration: motion.fast });
+        if (!reduceMotion) scale.set(withTiming(pressedScale, { duration: motion.fast }));
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        if (!reduceMotion) scale.value = withSpring(1, motion.spring);
+        if (!reduceMotion) scale.set(withSpring(1, motion.spring));
         onPressOut?.(e);
       }}
       onPress={(e) => {
