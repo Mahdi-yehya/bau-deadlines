@@ -2,7 +2,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { DEMO } from '../config';
 import { demoUser } from '../dev/demoData';
 import { getSiteInfo, MoodleError, type SiteInfo } from '../moodle/api';
+import { stopBackgroundRefresh } from '../reminders/backgroundRefresh';
+import { clearReminders } from '../reminders/notifications';
 import { deleteAllData, loadToken, saveToken } from './storage';
+
+/** "Log out and delete my data": scheduled reminders, the background check, the token and everything saved. */
+async function wipeEverything() {
+  await clearReminders();
+  await stopBackgroundRefresh();
+  await deleteAllData();
+}
 
 type Auth = {
   status: 'loading' | 'signedOut' | 'signedIn';
@@ -37,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (e) {
         if (e instanceof MoodleError && e.isAuthError) {
           // Token was reset or expired: wipe everything and ask to log in again.
-          await deleteAllData();
+          await wipeEverything();
           if (!cancelled) {
             setToken(null);
             setStatus('signedOut');
@@ -59,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    if (!DEMO) await deleteAllData();
+    if (!DEMO) await wipeEverything();
     setToken(null);
     setUser(null);
     setStatus('signedOut');

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Platform, StyleSheet, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LogOut, X } from 'lucide-react-native';
@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { IconButton } from '../components/IconButton';
+import { RemindersSettings } from '../components/RemindersSettings';
 import { strings } from '../data/en/strings';
 import { space, useColors } from '../theme';
 
@@ -42,17 +43,21 @@ export default function Account() {
         <IconButton icon={X} label={t.close} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </View>
 
-      <View style={styles.who}>
-        <AppText variant="body" tone="muted">
-          {t.signedInAs}
-        </AppText>
-        <AppText variant="title">{user?.fullname ?? t.unknownName}</AppText>
-        {user?.sitename ? (
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <View style={styles.who}>
           <AppText variant="body" tone="muted">
-            {user.sitename}
+            {t.signedInAs}
           </AppText>
-        ) : null}
-      </View>
+          <AppText variant="title">{user?.fullname ?? t.unknownName}</AppText>
+          {user?.sitename ? (
+            <AppText variant="body" tone="muted">
+              {user.sitename}
+            </AppText>
+          ) : null}
+        </View>
+
+        <RemindersSettings />
+      </ScrollView>
 
       {/* Bottom of the screen, within thumb reach */}
       <View style={styles.footer}>
@@ -68,6 +73,7 @@ export default function Account() {
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: space.lg },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: space.md, marginEnd: -space.sm },
-  who: { flex: 1, justifyContent: 'center', gap: space.xs },
-  footer: { gap: space.sm, paddingBottom: space.lg },
+  scroll: { paddingVertical: space.xl, gap: space.xxl },
+  who: { gap: space.xs },
+  footer: { gap: space.sm, paddingTop: space.md, paddingBottom: space.lg },
 });

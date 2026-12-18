@@ -13,6 +13,9 @@ import { StateMessage } from '../components/StateMessage';
 import { UndoBar } from '../components/UndoBar';
 import { strings } from '../data/en/strings';
 import { useDeadlines } from '../hooks/useDeadlines';
+import { startBackgroundRefresh } from '../reminders/backgroundRefresh';
+import { getPermission } from '../reminders/notifications';
+import { loadPrefs } from '../reminders/prefs';
 import { motion, space, useColors } from '../theme';
 import { haptic } from '../utils/haptics';
 import { describeDue, type DueGroup } from '../utils/dueText';
@@ -30,6 +33,23 @@ export default function Home() {
   const [lastDone, setLastDone] = useState<string | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [now, setNow] = useState(() => new Date());
+
+  // First time on home after logging in: offer reminders. Otherwise keep the background check running.
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const prefs = await loadPrefs();
+      if (!active) return;
+      if (!prefs.introSeen) {
+        router.push('/reminders');
+      } else if ((await getPermission()).granted) {
+        startBackgroundRefresh();
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Keep "tonight" / "tomorrow" correct if the app stays open past midnight.
   useEffect(() => {

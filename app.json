@@ -37,7 +37,15 @@
       ],
       "expo-router",
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-background-task",
+      [
+        "expo-notifications",
+        {
+          "color": "#FFC43D",
+          "enableRemoteNotifications": false
+        }
+      ]
     ],
     "scheme": "noodle",
     "experiments": {

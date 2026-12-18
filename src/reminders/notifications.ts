@@ -1,0 +1,109 @@
+import { Linking, Platform } from 'react-native';
+import * as Notifications from 'expo-notifications';
+import { strings } from '../data/en/strings';
+import { loadCachedDeadlines } from '../storage/deadlinesCache';
+import { loadDone } from '../storage/done';
+import { planReminders } from './plan';
+import { loadPrefs } from './prefs';
+
+// Local reminders only: scheduled on this phone, no server, no push.
+const CHANNEL_ID = 'deadlines';
+const supported = Platform.OS === 'ios' || Platform.OS === 'android';
+
+export type PermissionState = { granted: boolean; canAskAgain: boolean };
+
+/** Show reminders as a banner even while noodle is open. Called once at startup. */
+export function configureNotifications() {
+  if (!supported) return;
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+      shouldShowBanner: true,
+      shouldShowList: true,
+    }),
+  });
+}
+
+/** Android 13+ shows the permission prompt only once a channel exists. */
+async function ensureChannel() {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+    name: strings.reminders.channelName,
+    importance: Notifications.AndroidImportance.HIGH,
+    lightColor: '#FFC43D',
+  });
+}
+
+function toState(p: Notifications.NotificationPermissionsStatus): PermissionState {
+  const iosStatus = p.ios?.status;
+  const granted =
+    p.granted ||
+    iosStatus === Notifications.IosAuthorizationStatus.AUTHORIZED ||
+    iosStatus === Notifications.IosAuthorizationStatus.PROVISIONAL;
+  return { granted, canAskAgain: p.canAskAgain };
+}
+
+export async function getPermission(): Promise<PermissionState> {
+  if (!supported) return { granted: false, canAskAgain: false };
+  return toState(await Notifications.getPermissionsAsync());
+}
+
+/** Shows the system prompt if it can still be shown; otherwise returns the current state. */
+export async function requestPermission(): Promise<PermissionState> {
+  if (!supported) return { granted: false, canAskAgain: false };
+  await ensureChannel();
+  const current = toState(await Notifications.getPermissionsAsync());
+  if (current.granted || !current.canAskAgain) return current;
+  return toState(await Notifications.requestPermissionsAsync());
+}
+
+/** When the prompt can't be shown again, the phone's Settings is the only way back. */
+export function openPhoneSettings() {
+  Linking.openSettings().catch(() => {});
+}
+
+// One sync at a time: each one replaces every scheduled reminder, so overlapping runs could double up.
+let queue: Promise<void> = Promise.resolve();
+
+/**
+ * Replace all scheduled reminders with a fresh plan from the saved deadlines, done list and settings.
+ * Safe to call often: after each refresh, tick, undo or settings change.
+ */
+export function syncReminders(): Promise<void> {
+  queue = queue.then(doSync, doSync);
+  return queue;
+}
+
+async function doSync() {
+  if (!supported) return;
+  try {
+    const [permission, prefs, deadlines, done] = await Promise.all([
+      getPermission(),
+      loadPrefs(),
+      loadCachedDeadlines(),
+      loadDone(),
+    ]);
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    if (!permission.granted) return;
+    await ensureChannel();
+
+    const plan = planReminders(deadlines, done, prefs, Date.now(), strings.reminders.notification);
+    for (const r of plan) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: r.id,
+        content: { title: r.title, body: r.body, data: r.data, sound: true },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.fireAt, channelId: CHANNEL_ID },
+      });
+    }
+  } catch {
+    // A failed sync leaves no stale reminders behind (they were cancelled first); the next sync retries.
+  }
+}
+
+/** Part of "Log out and delete my data". */
+export async function clearReminders(): Promise<void> {
+  if (!supported) return;
+  await queue.catch(() => {});
+  await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+}

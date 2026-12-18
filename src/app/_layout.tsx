@@ -15,10 +15,15 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../auth/AuthContext';
 import { IntroAnimation } from '../components/IntroAnimation';
+// Defines the background deadline check; must load with the app, before any screen.
+import '../reminders/backgroundRefresh';
+import { configureNotifications } from '../reminders/notifications';
 import { useColors, useIsDark } from '../theme';
 
 // Keep the splash screen up until fonts and sign-in state are ready, so nothing flashes.
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+configureNotifications();
 
 // The intro plays once per app start, not every time this layout re-renders.
 let introPlayed = false;
@@ -90,6 +95,7 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="index" options={{ animation: 'fade' }} />
           <Stack.Screen name="account" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="reminders" options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: false }} />
         </Stack.Protected>
         {/* Only reachable when signed out */}
         <Stack.Protected guard={!signedIn}>

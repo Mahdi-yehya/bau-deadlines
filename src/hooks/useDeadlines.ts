@@ -3,6 +3,8 @@ import { DEMO } from '../config';
 import { demoDeadlines } from '../dev/demoData';
 import { getSiteInfo, MoodleError } from '../moodle/api';
 import { fetchDeadlines, type Deadline } from '../moodle/deadlines';
+import { syncReminders } from '../reminders/notifications';
+import { saveCachedDeadlines } from '../storage/deadlinesCache';
 import { loadDone, saveDone } from '../storage/done';
 
 type State = {
@@ -40,6 +42,8 @@ export function useDeadlines(token: string | null, userId: number | null, onAuth
           items = await fetchDeadlines(token, uid);
         }
         setState({ status: 'ready', items, updatedAt: Date.now(), refreshing: false });
+        // Keep a copy for reminders, then reschedule them from the fresh list.
+        saveCachedDeadlines(items).then(syncReminders).catch(() => {});
       } catch (e) {
         if (e instanceof MoodleError && e.isAuthError) return onAuthError();
         // Keep showing the last list if we have one; only show the error screen when empty.
@@ -58,7 +62,7 @@ export function useDeadlines(token: string | null, userId: number | null, onAuth
   const markDone = useCallback((key: string) => {
     setDone((prev) => {
       const next = new Set(prev).add(key);
-      saveDone(next);
+      saveDone(next).then(syncReminders).catch(() => {}); // no reminders for ticked-off work
       return next;
     });
   }, []);
@@ -67,7 +71,7 @@ export function useDeadlines(token: string | null, userId: number | null, onAuth
     setDone((prev) => {
       const next = new Set(prev);
       next.delete(key);
-      saveDone(next);
+      saveDone(next).then(syncReminders).catch(() => {}); // no reminders for ticked-off work
       return next;
     });
   }, []);
