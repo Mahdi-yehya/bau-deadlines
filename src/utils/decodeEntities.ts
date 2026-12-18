@@ -17,3 +17,12 @@ export function decodeEntities(text: string = ''): string {
     return NAMED[code.toLowerCase()] ?? whole;
   });
 }
+
+/** Announcement messages arrive as HTML. This keeps only the readable text, on one line. */
+export function htmlToText(html: string = ''): string {
+  const text = html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<br\s*\/?>|<\/(p|div|li|h[1-6])>/gi, ' ')
+    .replace(/<[^>]*>/g, '');
+  return decodeEntities(text).replace(/\s+/g, ' ').trim();
+}

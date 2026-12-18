@@ -109,6 +109,7 @@ export const strings = {
       folder: 'Folder',
       assign: 'Assignment',
       quiz: 'Quiz',
+      announcement: 'Announcement',
       other: 'Activity',
     } as Record<string, string>,
     setting: { label: 'New material', detail: 'One alert when doctors post' },

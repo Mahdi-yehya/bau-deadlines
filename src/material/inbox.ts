@@ -14,8 +14,22 @@ export type CourseModule = {
   url: string;
 };
 
+/** A post in a course's Announcements forum (only staff can post there). */
+export type Announcement = {
+  id: number; // discussion id
+  courseId: number;
+  courseName: string;
+  title: string;
+  author: string;
+  excerpt: string; // plain text, short
+  postedAt: number; // ms
+  url: string;
+};
+
 export type MaterialItem = CourseModule & {
   key: string;
+  author?: string; // announcements only
+  excerpt?: string; // announcements only
   kind: 'new' | 'updated';
   at: number; // ms: when it appeared or was last changed
   read: boolean;
@@ -26,14 +40,18 @@ export type MaterialState = {
   courses: { id: number; name: string }[]; // every course you're in, from the last check
   seenCourses: number[];
   seenModules: number[];
+  /** Announcement ids already seen. Missing on phones that checked before announcements existed. */
+  seenPosts?: number[];
   items: MaterialItem[];
 };
 
-export const emptyMaterial: MaterialState = { checkedAt: null, courses: [], seenCourses: [], seenModules: [], items: [] };
+export const emptyMaterial: MaterialState = { checkedAt: null, courses: [], seenCourses: [], seenModules: [], seenPosts: [], items: [] };
+
+export const ANNOUNCEMENT = 'announcement';
 
 /**
- * Not "material": labels are headings on the course page, and forums are handled
- * separately (Moodle only says "new posts", not what they say).
+ * Not "material": labels are headings on the course page, and forum activities themselves
+ * are skipped (their Announcements posts come in separately, see `posts`).
  */
 const SKIP = new Set(['label', 'forum']);
 
@@ -52,6 +70,8 @@ export function mergeSnapshot(
   now: number,
   /** Every course you're in, including ones with nothing posted yet. Defaults to the modules' courses. */
   courses?: { id: number; name: string }[],
+  /** Latest announcements. Undefined when they couldn't be fetched: keep what we had. */
+  posts?: Announcement[],
 ): { state: MaterialState; added: MaterialItem[] } {
   const firstCheck = prev.checkedAt === null;
   const knownCourses = new Set(prev.seenCourses);
@@ -86,10 +106,38 @@ export function mergeSnapshot(
     }
   }
 
-  // Activities that were removed from Moodle disappear from the list too.
+  // Announcements. Ones that were already there (first check, a course you just joined, or the
+  // first check after announcements were added to noodle) are listed as already read.
+  const knownPosts = new Set(prev.seenPosts ?? []);
+  for (const p of posts ?? []) {
+    const key = `post:${p.id}`;
+    const fields = {
+      cmid: 0,
+      courseId: p.courseId,
+      courseName: p.courseName,
+      name: p.title,
+      modname: ANNOUNCEMENT,
+      url: p.url,
+      author: p.author,
+      excerpt: p.excerpt,
+    };
+    if (knownPosts.has(p.id)) {
+      const existing = byKey.get(key);
+      if (existing) byKey.set(key, { ...existing, ...fields }); // edited title or text
+      continue;
+    }
+    knownPosts.add(p.id);
+    const quiet = firstCheck || prev.seenPosts === undefined || !knownCourses.has(p.courseId);
+    const item: MaterialItem = { ...fields, key, kind: 'new', at: p.postedAt, read: quiet };
+    byKey.set(key, item);
+    if (!quiet) added.push(item);
+  }
+
+  // Activities removed from Moodle disappear from the list too. (Announcements only come
+  // as "the latest few", so they stay until they're 30 days old.)
   const stillThere = new Set(modules.map((m) => String(m.cmid)));
   const items = [...byKey.values()]
-    .filter((i) => stillThere.has(i.key) && now - i.at < KEEP_MS)
+    .filter((i) => (i.modname === ANNOUNCEMENT || stillThere.has(i.key)) && now - i.at < KEEP_MS)
     .sort((a, b) => b.at - a.at)
     .slice(0, MAX_ITEMS);
 
@@ -99,6 +147,7 @@ export function mergeSnapshot(
       courses: courses ?? [...new Map(modules.map((m) => [m.courseId, { id: m.courseId, name: m.courseName }])).values()],
       seenCourses: [...new Set([...prev.seenCourses, ...modules.map((m) => m.courseId), ...(courses ?? []).map((c) => c.id)])],
       seenModules: [...knownModules],
+      seenPosts: posts === undefined ? prev.seenPosts : [...knownPosts],
       items,
     },
     added: added.sort((a, b) => b.at - a.at),

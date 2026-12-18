@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { courseCards, emptyMaterial, markRead, mergeSnapshot, summarize, unreadCount, type CourseModule, type SummaryWords } from './inbox.ts';
+import { type Announcement, courseCards, emptyMaterial, markRead, mergeSnapshot, summarize, unreadCount, type CourseModule, type SummaryWords } from './inbox.ts';
 
 const mod = (cmid: number, courseId = 1, name = `Item ${cmid}`, modname = 'url'): CourseModule => ({
   cmid,
@@ -85,4 +85,41 @@ test('course strip: unread courses first, latest update first, quiet courses las
     courseCards(read).map((c) => [c.id, c.unread]),
     [[2, 1], [1, 0], [4, 0], [3, 0]],
   );
+});
+
+const post = (id: number, courseId = 1, postedAt = T0, title = `Post ${id}`): Announcement => ({
+  id,
+  courseId,
+  courseName: courseId === 1 ? 'General Physics' : 'Calculus',
+  title,
+  author: 'Dr. Example',
+  excerpt: 'Final exam on Tuesday',
+  postedAt,
+  url: `https://moodle.bau.edu.lb/mod/forum/discuss.php?d=${id}`,
+});
+
+test('announcements: existing ones are listed as read, a new one is new and alerts', () => {
+  const s1 = mergeSnapshot(emptyMaterial, [mod(1)], none, T0, undefined, [post(1, 1, T0 - DAY)]);
+  assert.equal(s1.added.length, 0);
+  assert.deepEqual(s1.state.items.map((i) => [i.key, i.read]), [['post:1', true]]);
+  const s2 = mergeSnapshot(s1.state, [mod(1)], none, T0 + DAY, undefined, [post(2, 1, T0 + DAY / 2, 'Final Exam'), post(1, 1, T0 - DAY)]);
+  assert.deepEqual(s2.added.map((a) => [a.name, a.modname, a.author]), [['Final Exam', 'announcement', 'Dr. Example']]);
+  assert.equal(courseCards(s2.state)[0].unread, 1);
+});
+
+test('announcements: an update of noodle that adds them does not flood old posts as new', () => {
+  const old = mergeSnapshot(emptyMaterial, [mod(1)], none, T0).state;
+  delete old.seenPosts; // a phone that checked before announcements existed
+  const r = mergeSnapshot(old, [mod(1)], none, T0 + DAY, undefined, [post(1), post(2)]);
+  assert.equal(r.added.length, 0);
+  assert.equal(r.state.items.length, 2);
+});
+
+test('announcements: kept when the latest fetch no longer includes them, or when fetching failed', () => {
+  const s1 = mergeSnapshot(emptyMaterial, [mod(1)], none, T0, undefined, []).state;
+  const s2 = mergeSnapshot(s1, [mod(1)], none, T0 + DAY, undefined, [post(5, 1, T0 + DAY / 2)]).state;
+  const s3 = mergeSnapshot(s2, [mod(1)], none, T0 + 2 * DAY, undefined, []).state;
+  const s4 = mergeSnapshot(s3, [mod(1)], none, T0 + 3 * DAY).state; // fetch failed
+  assert.deepEqual(s4.items.map((i) => i.key), ['post:5']);
+  assert.deepEqual(s4.seenPosts, [5]);
 });

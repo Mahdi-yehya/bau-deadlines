@@ -29,7 +29,8 @@ async function readSaved(): Promise<MaterialState> {
   if (DEMO) return demoMaterial();
   try {
     const raw = await AsyncStorage.getItem(KEY);
-    return raw ? { ...emptyMaterial, ...JSON.parse(raw) } : emptyMaterial;
+    // Spread over emptyMaterial, but keep seenPosts missing on phones saved before announcements.
+    return raw ? { ...emptyMaterial, seenPosts: undefined, ...JSON.parse(raw) } : emptyMaterial;
   } catch {
     return emptyMaterial;
   }
@@ -69,8 +70,8 @@ export function checkMaterial(token: string, userId: number): Promise<MaterialIt
     set({ checking: true });
     try {
       const prev = await readSaved(); // the background check may have saved something newer
-      const { courses, modules, changedFiles } = await fetchCourseSnapshot(token, userId, prev.checkedAt);
-      const { state, added } = mergeSnapshot(prev, modules, changedFiles, Date.now(), courses);
+      const { courses, modules, changedFiles, posts } = await fetchCourseSnapshot(token, userId, prev.checkedAt);
+      const { state, added } = mergeSnapshot(prev, modules, changedFiles, Date.now(), courses, posts);
       if (gen !== generation) return []; // logged out meanwhile
       await write(state);
       set({ failed: false, justStarted: snapshot.justStarted || prev.checkedAt === null });

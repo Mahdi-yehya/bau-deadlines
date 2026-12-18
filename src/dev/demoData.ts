@@ -39,7 +39,16 @@ export function demoMaterial(): MaterialState {
   const item = (cmid: number, courseId: number, courseName: string, name: string, modname: string, hours: number, read = false, kind: MaterialItem['kind'] = 'new'): MaterialItem => ({
     key: String(cmid), cmid, courseId, courseName, name, modname, url: `${MOODLE_URL}/mod/${modname}/view.php?id=${cmid}`, kind, at: ago(hours), read,
   });
+  const post = (id: number, courseId: number, courseName: string, name: string, author: string, excerpt: string, hours: number, read = false): MaterialItem => ({
+    ...item(0, courseId, courseName, name, 'announcement', hours, read),
+    key: `post:${id}`,
+    author,
+    excerpt,
+    url: `${MOODLE_URL}/mod/forum/discuss.php?d=${id}`,
+  });
   const items = [
+    post(901, 1, 'General Physics', 'Final Exam: Tuesday 22/12 at 8h30', 'Dr. Physics', 'Dear students, the final exam covers chapters 1 to 9. Bring your calculator and student ID.', 1),
+    post(902, 3, 'Calculus & Analytical geometry', 'Make-up Exams', 'Dr. Calculus', 'The make-up exams will be held next week in room B204. Check the list of students below.', 26, true),
     item(101, 1, 'General Physics', 'Recorded Lecture 5: Exercises Part 2', 'url', 2),
     item(102, 1, 'General Physics', 'Solution Assignment Mirrors and Lens', 'url', 3),
     item(103, 4, 'General English Advanced', 'ENGL001 Final Exam Reminder', 'page', 20),
