@@ -56,9 +56,17 @@ export function recentGrades(items: MaterialItem[], now: number): MaterialItem[]
     .sort((a, b) => Number(a.read) - Number(b.read) || b.at - a.at);
 }
 
+/** How the walking n feels. 'thinking' is only used in the chat. */
+export type Mood = 'hello' | 'thinking' | 'happy' | 'worried' | 'asleep';
+
 export type NoodleWords = {
   exams: (n: number) => string;
   due: (n: number) => string;
+  moreDue: (n: number) => string;
+  tonight: (due: string) => string;
+  today: (due: string) => string;
+  then: (first: string, things: string[]) => string;
+  only: (first: string) => string;
   week: (things: string[]) => string;
   grades: (courses: string[]) => string;
   clear: string;
@@ -66,18 +74,35 @@ export type NoodleWords = {
   offerAhead: string;
 };
 
+export type NoodleWeek = {
+  exams: Exam[];
+  grades: MaterialItem[];
+  /** Deadlines in the next week, today's included. */
+  dueThisWeek: number;
+  dueToday: number;
+  /** Everything due today is due at midnight. */
+  allAtMidnight: boolean;
+};
+
 /**
- * What noodle AI says on the Today screen: "You have 1 exam and 2 deadlines this week.
- * New grades in General Physics. Want me to plan your study days?" Only what's there.
+ * What noodle says on the Today screen, and the mood that goes with it. The most pressing thing
+ * wins: something due today (worried), then new grades (happy), then nothing at all (asleep).
  */
-export function noodleLine(exams: Exam[], dueThisWeek: number, grades: MaterialItem[], now: number, w: NoodleWords): string {
-  const things: string[] = [];
-  const examsThisWeek = exams.filter((e) => daysUntil(e.at, now) < 7).length;
-  if (examsThisWeek) things.push(w.exams(examsThisWeek));
-  if (dueThisWeek) things.push(w.due(dueThisWeek));
-  const unreadGradeCourses = [...new Set(grades.filter((g) => !g.read).map((g) => g.courseName))];
-  const said = [things.length ? w.week(things) : w.clear];
-  if (unreadGradeCourses.length) said.push(w.grades(unreadGradeCourses));
-  said.push(things.length ? w.offerPlan : w.offerAhead);
-  return said.join(' ');
+export function noodleSays(week: NoodleWeek, now: number, w: NoodleWords): { mood: Mood; line: string } {
+  const { dueToday, dueThisWeek } = week;
+  const exams = week.exams.filter((e) => daysUntil(e.at, now) < 7).length;
+  const gradeCourses = [...new Set(week.grades.filter((g) => !g.read).map((g) => g.courseName))];
+
+  if (dueToday > 0) {
+    const first = (week.allAtMidnight ? w.tonight : w.today)(w.due(dueToday));
+    const rest = dueThisWeek - dueToday;
+    const things = [...(exams ? [w.exams(exams)] : []), ...(rest > 0 ? [w.moreDue(rest)] : [])];
+    return { mood: 'worried', line: things.length ? w.then(first, things) : w.only(first) };
+  }
+
+  const things = [...(exams ? [w.exams(exams)] : []), ...(dueThisWeek ? [w.due(dueThisWeek)] : [])];
+  const thisWeek = things.length ? w.week(things) : w.clear;
+  if (gradeCourses.length) return { mood: 'happy', line: `${w.grades(gradeCourses)} ${thisWeek}` };
+  if (things.length) return { mood: 'hello', line: `${thisWeek} ${w.offerPlan}` };
+  return { mood: 'asleep', line: `${thisWeek} ${w.offerAhead}` };
 }

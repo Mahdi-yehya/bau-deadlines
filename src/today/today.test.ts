@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { MaterialItem } from '../material/inbox.ts';
-import { daysUntil, recentGrades, noodleLine, upcomingExams } from './today.ts';
+import { daysUntil, recentGrades, noodleSays, upcomingExams, type NoodleWeek } from './today.ts';
 
 const now = new Date(2026, 11, 18, 10, 0).getTime(); // Friday 18 Dec 2026, 10:00
 const day = (d: number, h = 0, m = 0) => new Date(2026, 11, d, h, m).getTime();
@@ -35,6 +35,11 @@ const link = (cmid: number, name: string, at: number, read = false): MaterialIte
 const words = {
   exams: (n: number) => `${n} exam${n === 1 ? '' : 's'}`,
   due: (n: number) => `${n} due`,
+  moreDue: (n: number) => `${n} more due`,
+  tonight: (due: string) => `${due} tonight`,
+  today: (due: string) => `${due} today`,
+  then: (first: string, things: string[]) => `${first}, then ${things.join(' and ')}.`,
+  only: (first: string) => `${first}. That's all.`,
   week: (things: string[]) => `${things.join(' and ')} this week.`,
   grades: (c: string[]) => `Grades in ${c.join(', ')}.`,
   clear: 'Nothing urgent.',
@@ -65,11 +70,23 @@ test('today: recent grades, unread first', () => {
   assert.deepEqual(recentGrades(items, now).map((i) => i.cmid), [2, 1]);
 });
 
-test('today: noodle only says what is there', () => {
-  const exams = upcomingExams([post(1, 1, 'Final', day(9), day(22, 8, 30)), post(2, 3, 'Final', day(9), day(30))], now);
-  const grades = [link(2, 'Grades Over 60', day(16))];
-  assert.equal(noodleLine(exams, 2, grades, now, words), '1 exam and 2 due this week. Grades in General Physics. Plan?');
-  assert.equal(noodleLine([], 1, [], now, words), '1 due this week. Plan?');
-  assert.equal(noodleLine([], 0, grades, now, words), 'Nothing urgent. Grades in General Physics. Get ahead?');
-  assert.equal(noodleLine([], 0, [], now, words), 'Nothing urgent. Get ahead?');
+const exams = upcomingExams([post(1, 1, 'Final', day(9), day(22, 8, 30)), post(2, 3, 'Final', day(9), day(30))], now);
+const grades = [link(2, 'Grades Over 60', day(16))];
+const says = (week: Partial<NoodleWeek>) =>
+  noodleSays({ exams: [], grades: [], dueThisWeek: 0, dueToday: 0, allAtMidnight: true, ...week }, now, words);
+
+test('today: noodle is worried when something is due today, and says that first', () => {
+  assert.deepEqual(says({ exams, grades, dueThisWeek: 3, dueToday: 1 }), { mood: 'worried', line: '1 due tonight, then 1 exam and 2 more due.' });
+  assert.deepEqual(says({ dueThisWeek: 2, dueToday: 2, allAtMidnight: false }), { mood: 'worried', line: "2 due today. That's all." });
+});
+
+test('today: noodle is happy about new grades, but not ones already opened', () => {
+  assert.deepEqual(says({ exams, grades, dueThisWeek: 2 }), { mood: 'happy', line: 'Grades in General Physics. 1 exam and 2 due this week.' });
+  assert.deepEqual(says({ grades }), { mood: 'happy', line: 'Grades in General Physics. Nothing urgent.' });
+  assert.equal(says({ grades: [link(2, 'Grades Over 60', day(16), true)] }).mood, 'asleep');
+});
+
+test('today: noodle says hello on a normal week and sleeps on an empty one', () => {
+  assert.deepEqual(says({ dueThisWeek: 1 }), { mood: 'hello', line: '1 due this week. Plan?' });
+  assert.deepEqual(says({}), { mood: 'asleep', line: 'Nothing urgent. Get ahead?' });
 });

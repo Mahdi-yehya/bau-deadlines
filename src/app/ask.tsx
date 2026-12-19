@@ -11,7 +11,8 @@ import { useAuth } from '../auth/AuthContext';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { IconButton } from '../components/IconButton';
-import { NoodleName } from '../components/NoodleName';
+import { AskTitle } from '../components/AskTitle';
+import { NoodleGuy } from '../components/NoodleGuy';
 import { PressableScale } from '../components/PressableScale';
 import { TypedText } from '../components/TypedText';
 import { strings } from '../data/en/strings';
@@ -94,7 +95,7 @@ export default function AskScreen() {
           <IconButton icon={ArrowLeft} label={strings.course.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </View>
         <View style={styles.title}>
-          <NoodleName tag />
+          <AskTitle />
         </View>
         {messages.length > 0 && <IconButton icon={SquarePen} label={t.newChat} onPress={newChat} />}
       </View>
@@ -108,6 +109,15 @@ export default function AskScreen() {
           keyboardDismissMode="interactive"
           onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
         >
+          {consent !== null && messages.length === 0 && (
+            <View style={styles.hello}>
+              <NoodleGuy mood="hello" size={84} />
+              <AppText variant="lead" style={styles.helloText}>
+                {t.hello}
+              </AppText>
+            </View>
+          )}
+
           {consent === false && (
             <Animated.View entering={FadeIn.duration(motion.base)} style={[styles.card, { backgroundColor: c.surface, borderColor: c.line }]}>
               <AppText variant="card">{t.consentTitle}</AppText>
@@ -118,7 +128,7 @@ export default function AskScreen() {
 
           {consent && messages.length === 0 && (
             <Animated.View entering={FadeIn.duration(motion.base)} style={styles.empty}>
-              <AppText variant="lead">{t.intro}</AppText>
+              <AppText variant="body" tone="muted">{t.intro}</AppText>
               <View style={styles.suggestions}>
                 {t.suggestions.map((s, i) => (
                   <Animated.View key={s} entering={FadeInDown.delay(i * motion.stagger).duration(motion.enter)}>
@@ -145,15 +155,20 @@ export default function AskScreen() {
               </Animated.View>
             ) : (
               <View key={i} style={styles.answer}>
-                <NoodleName />
-                <TypedText text={m.content} color={c.text} cursorColor={c.text} selectable />
+                <NoodleGuy mood="hello" size={42} />
+                <View style={styles.answerText}>
+                  <TypedText text={m.content} color={c.text} cursorColor={c.text} selectable />
+                </View>
               </View>
             ),
           )}
 
           {waiting && (
-            <Animated.View entering={FadeIn.duration(motion.fast)} style={styles.answer}>
-              <NoodleName thinking />
+            <Animated.View entering={FadeIn.duration(motion.fast)} style={styles.answer} accessible accessibilityLabel={t.thinkingA11y} accessibilityLiveRegion="polite">
+              <NoodleGuy mood="thinking" size={42} />
+              <AppText variant="bodyStrong" style={styles.answerText}>
+                {t.thinking}
+              </AppText>
             </Animated.View>
           )}
 
@@ -211,11 +226,14 @@ const styles = StyleSheet.create({
   title: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.lg, gap: space.sm, flexGrow: 1 },
   card: { gap: space.sm, padding: space.lg, borderWidth: border.card, borderRadius: radius.card },
-  empty: { gap: space.lg, paddingTop: space.md },
+  empty: { gap: space.md },
   suggestions: { gap: space.xs },
   suggestion: { minHeight: minTap, justifyContent: 'center', paddingHorizontal: space.md, paddingVertical: space.sm, borderWidth: border.card, borderRadius: radius.tile },
   mine: { alignSelf: 'flex-end', maxWidth: '88%', paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.tile },
-  answer: { gap: space.xs, paddingVertical: space.sm },
+  answer: { flexDirection: 'row', gap: space.sm, paddingVertical: space.sm },
+  answerText: { flex: 1, paddingTop: space.sm },
+  hello: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs },
+  helloText: { flex: 1 },
   error: { gap: space.xs, alignItems: 'flex-start', paddingVertical: space.xs },
   composer: { paddingHorizontal: space.md, paddingTop: space.xs, paddingBottom: space.xs, gap: space.xxs },
   field: {

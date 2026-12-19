@@ -10,7 +10,7 @@ import { CourseStrip } from '../../components/CourseStrip';
 import { DeadlineCard, type DeadlineCardData } from '../../components/DeadlineCard';
 import { ExamCard } from '../../components/ExamCard';
 import { MaterialRow } from '../../components/MaterialRow';
-import { NoodleAICard } from '../../components/NoodleAICard';
+import { AskCard } from '../../components/AskCard';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { DeadlinesSkeleton } from '../../components/Skeleton';
 import { StateMessage } from '../../components/StateMessage';
@@ -20,7 +20,7 @@ import { strings } from '../../data/en/strings';
 import { useDeadlines } from '../../hooks/useDeadlines';
 import { courseCards } from '../../material/inbox';
 import { checkMaterial, markMaterialRead, useMaterial } from '../../material/store';
-import { noodleLine, recentGrades, upcomingExams, type Exam } from '../../today/today';
+import { noodleSays, recentGrades, upcomingExams, type Exam } from '../../today/today';
 import type { MaterialItem } from '../../material/inbox';
 import { startBackgroundRefresh } from '../../reminders/backgroundRefresh';
 import { getPermission } from '../../reminders/notifications';
@@ -96,7 +96,18 @@ export default function Home() {
   const inCourse = <T extends { courseId: number }>(list: T[]) => (course === null ? list : list.filter((x) => x.courseId === course));
   const exams = useMemo(() => upcomingExams(material.items, now.getTime()), [material.items, now]);
   const grades = useMemo(() => recentGrades(material.items, now.getTime()), [material.items, now]);
-  const line = noodleLine(exams, rows.filter((r) => r.group !== 'later').length, grades, now.getTime(), strings.today.says);
+  const dueToday = rows.filter((r) => r.group === 'today');
+  const says = noodleSays(
+    {
+      exams,
+      grades,
+      dueThisWeek: rows.filter((r) => r.group !== 'later').length,
+      dueToday: dueToday.length,
+      allAtMidnight: dueToday.every((r) => r.isMidnight),
+    },
+    now.getTime(),
+    strings.today.says,
+  );
   const dateLine = `${strings.due.weekdays[now.getDay()]} ${now.getDate()} ${strings.due.months[now.getMonth()]}`;
 
   const today = visible.filter((r) => r.group === 'today');
@@ -236,7 +247,7 @@ export default function Home() {
             <AppText variant="label" tone="muted" style={styles.date}>
               {dateLine.toUpperCase()}
             </AppText>
-            <NoodleAICard line={line} ready={material.loaded} />
+            <AskCard line={says.line} mood={says.mood} ready={material.loaded} />
             {courses.length > 1 && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipRow}>
                 <CourseChip label={t.allCourses} selected={course === null} onPress={() => setCourse(null)} />
