@@ -1,5 +1,9 @@
 // All English text lives here, so Arabic (src/data/ar/strings.ts) can be added later.
+/** Shown before you log in, in Settings and on the data page. */
+const unofficial = 'noodle is made by a student. It isn’t an official BAU or Moodle app.';
+
 export const strings = {
+  unofficial,
   appName: 'noodle',
   welcome: {
     tagline: 'Moodle, but it actually tells you things.',
@@ -538,7 +542,7 @@ export const strings = {
     title: 'Your data',
     detail: 'What noodle reads, keeps and sends',
     link: 'How noodle uses your data',
-    intro: 'noodle is made by a student. It isn’t an official BAU app.',
+    intro: unofficial,
     sections: [
       {
         title: 'Your password',

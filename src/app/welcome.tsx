@@ -41,6 +41,9 @@ export default function Welcome() {
             stands out from the yellow at 3.3:1 (shapes need 3:1) */}
         <Button label={t.button} onPress={() => router.push('/sign-in')} fullWidth scheme="light" />
         <Button label={strings.privacy.link} variant="ghost" onPress={() => router.push('/privacy')} fullWidth scheme="light" />
+        <AppText variant="small" tone="onBrand" style={styles.unofficial}>
+          {strings.unofficial}
+        </AppText>
       </Animated.View>
     </SafeAreaView>
   );
@@ -52,4 +55,5 @@ const styles = StyleSheet.create({
   bottom: { gap: space.lg, paddingBottom: space.lg },
   trust: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' },
   trustText: { flex: 1 },
+  unofficial: { textAlign: 'center' },
 });

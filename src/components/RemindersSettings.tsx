@@ -120,6 +120,7 @@ export function RemindersSettings() {
               trackColor={{ false: c.skeleton, true: c.accent }}
               thumbColor="#FFFFFF"
               ios_backgroundColor={c.skeleton}
+              style={styles.switch}
             />
           </View>
         ))}
@@ -145,6 +146,7 @@ export function RemindersSettings() {
               trackColor={{ false: c.skeleton, true: c.accent }}
               thumbColor="#FFFFFF"
               ios_backgroundColor={c.skeleton}
+              style={styles.switch}
             />
           </View>
         ))}
@@ -169,7 +171,8 @@ const styles = StyleSheet.create({
   offHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   list: { borderWidth: border.card, borderRadius: radius.card, overflow: 'hidden' },
   dimmed: { opacity: 0.55 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, minHeight: 64 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm, minHeight: 64 },
+  switch: { alignSelf: 'center' }, // iOS puts it at the top of the row otherwise
   rowText: { flex: 1, gap: 2 },
   test: { gap: space.xs, alignItems: 'flex-start' },
 });

@@ -97,9 +97,14 @@ export default function Settings() {
           </AppText>
           <Button label={t.logout} icon={LogOut} variant="secondary" onPress={confirm} loading={busy} fullWidth />
         </View>
-        <AppText variant="small" tone="muted">
-          {t.version(appVersion)}
-        </AppText>
+        <View style={styles.who}>
+          <AppText variant="small" tone="muted">
+            {strings.unofficial}
+          </AppText>
+          <AppText variant="small" tone="muted">
+            {t.version(appVersion)}
+          </AppText>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
