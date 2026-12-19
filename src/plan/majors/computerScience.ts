@@ -1,4 +1,6 @@
 import type { Major } from '../types';
+import { scienceElectives } from './scienceElectives.ts';
+import { universityRequirements } from './universityRequirements.ts';
 
 /**
  * B.Sc. in Computer Science, 100 credits.
@@ -84,6 +86,9 @@ export const computerScience: Major = {
     { code: 'CMPS 451', title: 'Software Design and Quality', credits: 3, pre: ['CMPS 344'] },
     { code: 'CMPS 454', title: 'Logic and Automated Reasoning', credits: 3, pre: ['CMPS 445', 'CMPS 248'] },
     { code: 'CMPS 456', title: 'Topics in Computer Science', credits: 3 },
+
+    ...universityRequirements,
+    ...scienceElectives,
   ],
   blocks: [
     { kind: 'university', semester: 1, credits: 2 },
@@ -96,5 +101,14 @@ export const computerScience: Major = {
     { kind: 'university', semester: 6, credits: 4 },
     { kind: 'elective', semester: 6, credits: 3 },
     { kind: 'science', semester: 6, credits: 2 },
+  ],
+  // "5 credits from the University Mandatory courses list, 4 from social sciences, 4 from humanities
+  // and 3 from other lists of the university elective courses" (the program page), and 5 of MATH, PHYS, CHEM.
+  groups: [
+    { id: 'mandatory', kind: 'university', credits: 5 },
+    { id: 'social', kind: 'university', credits: 4 },
+    { id: 'humanities', kind: 'university', credits: 4 },
+    { id: 'other', kind: 'university', credits: 3 },
+    { id: 'science', kind: 'science', credits: 5 },
   ],
 };

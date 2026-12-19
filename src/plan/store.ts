@@ -2,7 +2,7 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMaterial } from '../material/store';
 import { majorById } from './majors';
-import { syncWithMoodle } from './rules';
+import { syncWithMoodle, withYourCredits } from './rules';
 import { emptyPlan, type PlanState } from './types';
 
 // Your major, the courses you passed and your choice for next semester. On this phone only;
@@ -53,7 +53,10 @@ const subscribe = (l: () => void) => {
 export function usePlan() {
   const { state, loaded } = useSyncExternalStore(subscribe, () => snapshot, () => snapshot);
   const material = useMaterial();
-  const major = majorById(state.major);
+  const major = useMemo(() => {
+    const found = majorById(state.major);
+    return found && withYourCredits(found, state);
+  }, [state]);
   const moodleNames = useMemo(() => (material.loaded ? material.courses.map((c) => c.name) : []), [material.loaded, material.courses]);
 
   useEffect(() => {

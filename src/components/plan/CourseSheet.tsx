@@ -1,7 +1,7 @@
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { strings } from '../../data/en/strings';
-import { courseOf, mark, statusOf, unlocks } from '../../plan/rules';
+import { courseOf, mark, setCredits, statusOf, unlocks } from '../../plan/rules';
 import { updatePlan } from '../../plan/store';
 import type { Major, PlanCourse, PlanState } from '../../plan/types';
 import { border, brand, minTap, radius, space, useColors } from '../../theme';
@@ -14,6 +14,7 @@ import { StatusIcon } from './StatusIcon';
 type Props = { major: Major; state: PlanState; course: PlanCourse | null; onClose: () => void; onOpen: (course: PlanCourse) => void };
 
 const CHOICES = ['none', 'taking', 'passed'] as const;
+const CREDITS = [1, 2, 3];
 
 /** One course: what it needs, what waits for it, and whether you passed it. */
 export function CourseSheet({ major, state, course, onClose, onOpen }: Props) {
@@ -25,6 +26,9 @@ export function CourseSheet({ major, state, course, onClose, onOpen }: Props) {
   const co = find(course?.co);
   const after = course ? unlocks(major, course.code) : [];
   const status = course ? statusOf(major, state, course) : 'open';
+  const unsure = course?.unsure || (course?.group && course.group !== 'science');
+  // BAU's list has no credits for it: you can fill them in, and change them later.
+  const askCredits = course && (course.credits === 0 || state.credits[course.code] !== undefined);
   const choice = status === 'passed' || status === 'taking' ? status : 'none';
 
   const lines = (courses: PlanCourse[]) =>
@@ -59,47 +63,45 @@ export function CourseSheet({ major, state, course, onClose, onOpen }: Props) {
           <ScrollView key={course.code} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <View style={styles.head}>
               <AppText variant="label" tone="muted">
-                {`${course.code} · ${t.next.credits(course.credits)}`}
+                {`${course.code} · ${course.credits ? t.next.credits(course.credits) : t.noCredits}`}
               </AppText>
               <AppText variant="section" accessibilityRole="header">
                 {course.title}
               </AppText>
             </View>
 
+            {askCredits && (
+              <View style={styles.group}>
+                <AppText variant="label" tone="muted">
+                  {t.sheet.credits}
+                </AppText>
+                <Choices
+                  options={CREDITS.map((n) => ({ key: n, label: String(n), spoken: t.next.credits(n) }))}
+                  selected={course.credits}
+                  onSelect={(n) => updatePlan((s) => setCredits(s, course.code, n))}
+                />
+                <AppText variant="small" tone="muted">
+                  {t.sheet.creditsBody}
+                </AppText>
+              </View>
+            )}
+
             <View style={styles.group}>
               <AppText variant="label" tone="muted">
                 {t.sheet.mark}
               </AppText>
-              <View style={styles.choices} accessibilityRole="radiogroup">
-                {CHOICES.map((key) => {
-                  const selected = key === choice;
-                  return (
-                    <PressableScale
-                      key={key}
-                      haptics="none"
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected, checked: selected }}
-                      accessibilityLabel={t.status[key]}
-                      onPress={() => {
-                        haptic.select();
-                        updatePlan((s) => mark(s, [course.code], key));
-                      }}
-                      style={[styles.choice, { borderColor: selected ? c.line : c.skeleton, backgroundColor: selected ? brand.noodle : c.surface }]}
-                    >
-                      <AppText variant="label" tone={selected ? 'onBrand' : 'default'} style={styles.center}>
-                        {t.status[key]}
-                      </AppText>
-                    </PressableScale>
-                  );
-                })}
-              </View>
+              <Choices
+                options={CHOICES.map((key) => ({ key, label: t.status[key] }))}
+                selected={choice}
+                onSelect={(key) => updatePlan((s) => mark(s, [course.code], key))}
+              />
             </View>
 
             <View style={styles.group}>
               <AppText variant="label" tone="muted">
                 {t.sheet.needs}
               </AppText>
-              {pre.length ? lines(pre) : co.length ? null : <AppText variant="body">{t.sheet.needsNothing}</AppText>}
+              {pre.length ? lines(pre) : co.length ? null : <AppText variant="body">{unsure ? t.sheet.needsUnsure : t.sheet.needsNothing}</AppText>}
               {co.length > 0 && (
                 <>
                   <AppText variant="body">{t.sheet.together}</AppText>
@@ -120,6 +122,37 @@ export function CourseSheet({ major, state, course, onClose, onOpen }: Props) {
         )}
       </View>
     </Modal>
+  );
+}
+
+type ChoicesProps<K> = { options: { key: K; label: string; spoken?: string }[]; selected: K; onSelect: (key: K) => void };
+
+function Choices<K extends string | number>({ options, selected, onSelect }: ChoicesProps<K>) {
+  const c = useColors();
+  return (
+    <View style={styles.choices} accessibilityRole="radiogroup">
+      {options.map(({ key, label, spoken }) => {
+        const on = key === selected;
+        return (
+          <PressableScale
+            key={key}
+            haptics="none"
+            accessibilityRole="radio"
+            accessibilityState={{ selected: on, checked: on }}
+            accessibilityLabel={spoken ?? label}
+            onPress={() => {
+              haptic.select();
+              onSelect(key);
+            }}
+            style={[styles.choice, { borderColor: on ? c.line : c.skeleton, backgroundColor: on ? brand.noodle : c.surface }]}
+          >
+            <AppText variant="label" tone={on ? 'onBrand' : 'default'} style={styles.center}>
+              {label}
+            </AppText>
+          </PressableScale>
+        );
+      })}
+    </View>
   );
 }
 

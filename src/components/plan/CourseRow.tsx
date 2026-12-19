@@ -23,11 +23,12 @@ type Props = {
 export function CourseRow({ course, note, statusLabel, leading, trailing, onPress, strong }: Props) {
   const c = useColors();
   const t = strings.plan;
+  const credits = course.credits ? t.next.credits(course.credits) : t.noCredits;
   return (
     <View style={[styles.row, { backgroundColor: strong ? c.surface : undefined, borderColor: strong ? c.line : c.skeleton }]}>
       <PressableScale
         accessibilityRole="button"
-        accessibilityLabel={[`${course.code}, ${course.title}`, t.next.credits(course.credits), statusLabel, note].filter(Boolean).join('. ')}
+        accessibilityLabel={[`${course.code}, ${course.title}`, credits, statusLabel, note].filter(Boolean).join('. ')}
         onPress={onPress}
         pressedScale={0.98}
         style={styles.main}
@@ -35,7 +36,7 @@ export function CourseRow({ course, note, statusLabel, leading, trailing, onPres
         {leading}
         <View style={styles.text}>
           <AppText variant="label" tone="muted">
-            {`${course.code} · ${t.next.credits(course.credits)}`}
+            {`${course.code} · ${credits}`}
           </AppText>
           <AppText variant="bodyStrong">{course.title}</AppText>
           {note ? (

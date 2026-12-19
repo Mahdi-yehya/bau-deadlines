@@ -13,12 +13,14 @@ import {
   matchCourse,
   missingPre,
   nextSemester,
+  groupCount,
   progress,
-  setNextExtra,
+  setCredits,
   statusOf,
   suggestNext,
   syncWithMoodle,
   toggleNext,
+  withYourCredits,
 } from './rules.ts';
 import { emptyPlan, type PlanState } from './types.ts';
 
@@ -31,6 +33,12 @@ test('data: credits add up to what BAU says, per part and in total', () => {
   assert.equal(core, 17 + 53); // faculty core + major core
   assert.deepEqual([blockTotal(cs, 'university'), blockTotal(cs, 'elective'), blockTotal(cs, 'science')], [16, 9, 5]);
   assert.equal(core + 16 + 9 + 5, cs.credits);
+  for (const kind of ['university', 'science'] as const) {
+    assert.equal(cs.groups.filter((g) => g.kind === kind).reduce((n, g) => n + g.credits, 0), blockTotal(cs, kind));
+  }
+  assert.equal(cs.courses.filter((c) => c.group === 'mandatory').reduce((n, c) => n + c.credits, 0), 5); // all three are needed
+  // Only BAU's social science and humanities lists leave credits out.
+  for (const c of cs.courses) assert.ok(c.credits > 0 || c.group === 'social' || c.group === 'humanities', c.code);
 });
 
 test('data: codes are unique, every prerequisite exists, and comes in an earlier semester', () => {
@@ -76,12 +84,12 @@ test('failing a course: everything that waits for it, however far', () => {
 });
 
 test("suggestion: a first-semester student gets BAU's second semester", () => {
-  const s = { ...mark(start, sem(1), 'taking'), extra: { university: 2, science: 0 } };
+  const s = mark(start, [...sem(1), 'ENGL 001'], 'taking');
   const n = suggestNext(cs, s);
-  assert.deepEqual([...n.codes].sort(), sem(2).sort());
+  assert.deepEqual([...n.codes].sort(), [...sem(2), 'ARAB 001', 'BLAW 001'].sort());
   assert.deepEqual(n.codes[0], 'CMPS 242'); // holds up the most
-  assert.equal(n.extra.university, 6);
-  assert.equal(nextSemester(cs, s).credits, 18);
+  assert.deepEqual(n.room, { university: 3, science: 0, elective: 0 });
+  assert.equal(nextSemester(cs, s).credits, 15);
 });
 
 test('suggestion: a failed course comes back first, with nothing that needs it', () => {
@@ -98,18 +106,49 @@ test('suggestion: always allowed, inside the limit, and never years ahead', () =
     for (const missing of [null, ...finished]) {
       const s = mark(start, finished.filter((c) => c !== missing), 'passed');
       const n = nextSemester(cs, s);
-      assert.ok(n.credits + n.electiveRoom <= cs.maxCredits, `${done} semesters, missing ${missing}: ${n.credits}`);
+      assert.ok(n.credits + n.room.university + n.room.science + n.room.elective <= cs.maxCredits, `${done} semesters, missing ${missing}: ${n.credits}`);
       for (const code of n.codes) assert.equal(status(s, code), 'open');
     }
   }
   assert.ok(!suggestNext(cs, mark(start, sem(1), 'passed')).codes.includes('CMPS 443')); // Senior Project I has no prerequisite
 });
 
+// One way to fill every list: 5 + 4 + 4 + 3 university credits and 5 of science (3 + 3, one too many).
+const FREE = ['ENGL 001', 'ARAB 001', 'BLAW 001', 'SOCI 001', 'PSYC 001', 'FREN 001', 'MCOM 003', 'ARCH 001', 'BLAW 008', 'MATH 248', 'MATH 345'];
+
 test('suggestion: nothing left once everything is passed', () => {
-  const s: PlanState = { ...mark(start, [...sem(1, 2, 3, 4, 5, 6), 'CMPS 352', 'CMPS 461', 'CMPS 463'], 'passed'), extra: { university: 16, science: 5 } };
-  assert.equal(nextSemester(cs, s).credits, 0);
-  assert.equal(nextSemester(cs, s).electiveRoom, 0);
-  assert.deepEqual(progress(cs, s), { passed: 100, taking: 0, total: 100 });
+  const s: PlanState = { ...mark({ ...start, credits: { 'PSYC 001': 2 } }, [...sem(1, 2, 3, 4, 5, 6), 'CMPS 352', 'CMPS 461', 'CMPS 463', ...FREE], 'passed') };
+  const major = withYourCredits(cs, s);
+  assert.equal(nextSemester(major, s).credits, 0);
+  assert.deepEqual(nextSemester(major, s).room, { university: 0, science: 0, elective: 0 });
+  assert.deepEqual(progress(major, s), { passed: 100, taking: 0, total: 100 });
+});
+
+test('lists: each one counts up to its own limit, and one never fills another', () => {
+  const s = mark(start, ['FREN 001', 'FREN 002', 'MCOM 003'], 'passed'); // 6 credits of humanities
+  assert.deepEqual(groupCount(cs, s, 'humanities'), { passed: 4, taking: 0, total: 4 });
+  assert.equal(progress(cs, s).passed, 4);
+  // Credits counted by hand in an older version still count, but never past BAU's 16.
+  assert.equal(progress(cs, { ...s, extra: { university: 6, science: 0 } }).passed, 10);
+  assert.equal(progress(cs, { ...s, extra: { university: 16, science: 0 } }).passed, 16);
+});
+
+test("lists: a course without credits can't be added until you fill them in", () => {
+  let s: PlanState = { ...start, next: { codes: [] } };
+  assert.equal(toggleNext(cs, s, 'PSYC 002'), s);
+  s = setCredits(s, 'PSYC 002', 2);
+  const major = withYourCredits(cs, s);
+  assert.equal(nextSemester(major, toggleNext(major, s, 'PSYC 002')).credits, 2);
+  assert.equal(withYourCredits(cs, setCredits(s, 'MATH 241', 1)).courses.find((c) => c.code === 'MATH 241')!.credits, 3); // BAU's own number stays
+});
+
+test('next semester: what you pick fills the room that was left for it', () => {
+  let s = mark(start, [...sem(1), 'ENGL 001'], 'taking');
+  s = toggleNext(cs, s, 'SOCI 001');
+  const n = nextSemester(cs, s);
+  assert.equal(n.credits, 17);
+  assert.equal(n.room.university, 1);
+  assert.ok(n.codes.includes('ARAB 001')); // the suggestion stays, with your course added
 });
 
 test('progress: electives beyond 9 credits do not count', () => {
@@ -118,19 +157,17 @@ test('progress: electives beyond 9 credits do not count', () => {
 });
 
 test('next semester: add, remove, and labs follow their course', () => {
-  let s: PlanState = { ...start, next: { codes: [], extra: { university: 0, science: 0 } } };
+  let s: PlanState = { ...start, next: { codes: [] } };
   s = toggleNext(cs, s, 'CHEM 241L');
   assert.deepEqual(nextSemester(cs, s).codes, ['CHEM 241', 'CHEM 241L']);
   s = toggleNext(cs, s, 'CHEM 241');
   assert.deepEqual(nextSemester(cs, s).codes, []);
   assert.equal(toggleNext(cs, s, 'CMPS 347'), s); // locked: refused
-  s = setNextExtra(cs, s, 'university', 40);
-  assert.equal(nextSemester(cs, s).extra.university, 16);
 });
 
 test('next semester: a choice drops out when its prerequisite is no longer met', () => {
   let s = mark(start, ['CMPS 241'], 'taking');
-  s = toggleNext(cs, { ...s, next: { codes: [], extra: { university: 0, science: 0 } } }, 'CMPS 242');
+  s = toggleNext(cs, { ...s, next: { codes: [] } }, 'CMPS 242');
   assert.deepEqual(nextSemester(cs, s).codes, ['CMPS 242']);
   assert.deepEqual(nextSemester(cs, finish(s, 'CMPS 241', false)).codes, []);
 });
@@ -147,15 +184,18 @@ const MOODLE = [
 ];
 
 test("moodle: BAU's course names are recognised", () => {
-  assert.deepEqual(MOODLE.map((n) => matchCourse(cs, n)), ['CHEM 241', 'CHEM 241L', 'CMPS 241', 'PHYS 243L', 'PHYS 243', null, 'MATH 241']);
+  assert.deepEqual(MOODLE.map((n) => matchCourse(cs, n)), ['CHEM 241', 'CHEM 241L', 'CMPS 241', 'PHYS 243L', 'PHYS 243', 'ENGL 001', 'MATH 241']);
   assert.equal(matchCourse(cs, 'CHEM241L - Beirut'), 'CHEM 241L');
   assert.equal(matchCourse(cs, 'BIOL 241 General Biology'), null);
   assert.equal(matchCourse(cs, 'Advanced General Physics'), null); // close is not enough
+  assert.equal(matchCourse(cs, 'Introduction to Data Science'), 'CMPS 356'); // not the elective CMPS 004
+  assert.equal(matchCourse(cs, 'CMPS004 Introduction to Data Science'), 'CMPS 004');
+  assert.equal(matchCourse(cs, 'Materials Science'), null); // PHYS 450 or CHEM 453
 });
 
 test('moodle: current courses are picked up once, and your own changes stay', () => {
   const s = syncWithMoodle(cs, start, MOODLE);
-  assert.deepEqual([...s.taking].sort(), sem(1).sort());
+  assert.deepEqual([...s.taking].sort(), [...sem(1), 'ENGL 001'].sort());
   assert.equal(syncWithMoodle(cs, s, MOODLE), s);
   const dropped = mark(s, ['CHEM 241'], 'none');
   assert.equal(syncWithMoodle(cs, dropped, MOODLE), dropped);
@@ -169,7 +209,7 @@ test('moodle: when a course disappears, noodle asks; a failed one can come back'
   assert.deepEqual(finishedCourses(cs, s, []), []); // nothing loaded: no question
   const spring = ['CMPS242 - Beirut', 'Digital Circuits'];
   s = syncWithMoodle(cs, s, spring);
-  assert.deepEqual(finishedCourses(cs, s, spring).map((c) => c.code).sort(), sem(1).sort());
+  assert.deepEqual(finishedCourses(cs, s, spring).map((c) => c.code).sort(), [...sem(1), 'ENGL 001'].sort());
   s = finish(s, 'MATH 241', true);
   s = finish(s, 'CHEM 241', false);
   assert.ok(s.passed.includes('MATH 241') && !s.taking.includes('CHEM 241'));
@@ -182,5 +222,7 @@ test('ask noodle: the plan in words carries conditions, locks and consequences',
   assert.match(text, /CMPS 441 Fundamentals of Algorithms \(3 cr\), needs CMPS 347 and CMPS 345 first/);
   assert.match(text, /CMPS 241 Introduction to Programming \(3 cr\); if failed, these required courses wait: .*CMPS 242/);
   assert.match(text, /12 to 18 credits/);
-  assert.ok(text.length < 8000, `${text.length} characters`);
+  assert.match(text, /Social sciences, 4 of 4 credits still to choose.*SOCI 001 [^;]*\(2 cr\).*SOCI 003 Medical Sociology \(credits not listed by BAU\)/);
+  assert.match(text, /MATH 248 Multivariable Calculus \(3 cr\), only if they pass MATH 241/);
+  assert.ok(text.length < 17_000, `${text.length} characters`); // the server takes 24,000 with everything else
 });

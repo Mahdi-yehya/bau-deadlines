@@ -9,9 +9,9 @@ import { Button } from '../components/Button';
 import { CourseChip } from '../components/CourseChip';
 import { IconButton } from '../components/IconButton';
 import { NoodleGuy } from '../components/NoodleGuy';
+import { CourseGroup } from '../components/plan/CourseGroup';
 import { CourseRow } from '../components/plan/CourseRow';
 import { CourseSheet } from '../components/plan/CourseSheet';
-import { CreditStepper } from '../components/plan/CreditStepper';
 import { PlanProgress } from '../components/plan/PlanProgress';
 import { StatusIcon } from '../components/plan/StatusIcon';
 import { PressableScale } from '../components/PressableScale';
@@ -19,30 +19,35 @@ import { strings } from '../data/en/strings';
 import { MAJORS } from '../plan/majors';
 import {
   blockedWithout,
-  blockTotal,
   courseOf,
+  electiveCount,
   finish,
   finishedCourses,
+  groupCount,
   ifYouPass,
+  kindOf,
   mark,
   missingPre,
   nextSemester,
   progress,
-  setExtra,
-  setNextExtra,
   statusOf,
   toggleNext,
 } from '../plan/rules';
 import { updatePlan, usePlan } from '../plan/store';
-import type { Extra, Major, PlanCourse, PlanState, Track } from '../plan/types';
+import type { Major, PlanCourse, PlanState } from '../plan/types';
 import { border, minTap, motion, radius, space, useColors } from '../theme';
 import { haptic } from '../utils/haptics';
 import { useRtlIcon } from '../utils/rtl';
 
 type ViewProps = { major: Major; state: PlanState; open: (course: PlanCourse) => void };
 
-const KINDS: (keyof Extra)[] = ['university', 'science'];
-const TRACKS: (Track | undefined)[] = ['software', 'security', 'ai', undefined];
+const ROOMS = ['university', 'science', 'elective'] as const;
+
+/** Every list you choose from: the departmental electives, then BAU's university and science lists. */
+const listsOf = (major: Major, state: PlanState) => [
+  { id: 'elective' as const, count: electiveCount(major, state), courses: major.courses.filter((x) => kindOf(major, x) === 'elective') },
+  ...major.groups.map((g) => ({ id: g.id, count: groupCount(major, state, g.id), courses: major.courses.filter((x) => x.group === g.id) })),
+];
 
 /** My plan: what to take next semester, and every course of the degree with what it needs. */
 export default function PlanScreen() {
@@ -172,6 +177,7 @@ function Finished({ courses }: { courses: PlanCourse[] }) {
 
 function NextSemester({ major, state, open }: ViewProps) {
   const t = strings.plan;
+  const c = useColors();
   const n = nextSemester(major, state);
   const picked = n.codes.map((code) => courseOf(major, code)!);
   const others = major.courses.filter((x) => !n.codes.includes(x.code) && statusOf(major, state, x) === 'open');
@@ -185,10 +191,14 @@ function NextSemester({ major, state, open }: ViewProps) {
   };
   const toggle = (x: PlanCourse) => updatePlan((s) => toggleNext(major, s, x.code));
   const addRow = (x: PlanCourse) => (
-    <CourseRow key={x.code} course={x} note={[x.semester ? t.next.later(x.semester) : null, note(x)].filter(Boolean).join(' · ')} onPress={() => open(x)} trailing={<IconButton icon={Plus} label={t.next.addCourse(x.title)} onPress={() => toggle(x)} />} />
+    <CourseRow key={x.code} course={x} note={[x.semester ? t.next.later(x.semester) : null, note(x)].filter(Boolean).join(' · ')} onPress={() => open(x)} trailing={<IconButton icon={Plus} label={x.credits ? t.next.addCourse(x.title) : t.next.setCredits(x.title)} onPress={() => (x.credits ? toggle(x) : open(x))} />} />
   );
   const required = others.filter((x) => x.semester !== undefined);
-  const electives = others.filter((x) => x.semester === undefined);
+  const rooms = ROOMS.filter((kind) => n.room[kind] > 0);
+  // Full lists have nothing left to offer.
+  const lists = listsOf(major, state)
+    .map((l) => ({ ...l, courses: l.courses.filter((x) => others.includes(x)) }))
+    .filter((l) => l.courses.length > 0 && l.count.passed + l.count.taking < l.count.total);
 
   return (
     <>
@@ -204,7 +214,7 @@ function NextSemester({ major, state, open }: ViewProps) {
         </AppText>
       </View>
 
-      {state.passed.length === 0 && state.extra.university === 0 && (
+      {state.passed.length === 0 && (
         <AppText variant="body">{t.next.earlier}</AppText>
       )}
 
@@ -214,23 +224,19 @@ function NextSemester({ major, state, open }: ViewProps) {
             <CourseRow strong course={x} note={note(x)} onPress={() => open(x)} trailing={<IconButton icon={X} label={t.next.removeCourse(x.title)} onPress={() => toggle(x)} />} />
           </Animated.View>
         ))}
-        {KINDS.map((kind) => {
-          const left = blockTotal(major, kind) - state.extra[kind];
-          if (left <= 0) return null;
-          return (
-            <CreditStepper
-              key={kind}
-              name={t.blocks[kind]}
-              detail={t.blocks[`${kind}Body`]}
-              value={t.blocks.planned(n.extra[kind])}
-              canLess={n.extra[kind] > 0}
-              canMore={n.extra[kind] < left}
-              onLess={() => updatePlan((s) => setNextExtra(major, s, kind, n.extra[kind] - 1))}
-              onMore={() => updatePlan((s) => setNextExtra(major, s, kind, n.extra[kind] + 1))}
-            />
-          );
-        })}
-        {n.electiveRoom > 0 && <AppText variant="body">{t.next.elective(n.electiveRoom)}</AppText>}
+        {rooms.length > 0 && (
+          <View style={[styles.room, { borderColor: c.skeleton }]}>
+            <AppText variant="bodyStrong">{t.next.room}</AppText>
+            {rooms.map((kind) => (
+              <AppText key={kind} variant="body">
+                {t.next.roomFor[kind](n.room[kind])}
+              </AppText>
+            ))}
+            <AppText variant="small" tone="muted">
+              {t.next.roomBody}
+            </AppText>
+          </View>
+        )}
       </View>
 
       <View style={styles.actions}>
@@ -246,12 +252,14 @@ function NextSemester({ major, state, open }: ViewProps) {
           {required.map(addRow)}
         </View>
       )}
-      {electives.length > 0 && (
+      {lists.length > 0 && (
         <View style={styles.list}>
           <AppText variant="card" accessibilityRole="header">
-            {t.next.electives}
+            {t.next.lists}
           </AppText>
-          {electives.map(addRow)}
+          {lists.map((l) => (
+            <CourseGroup key={l.id} {...l} row={addRow} />
+          ))}
         </View>
       )}
     </>
@@ -266,6 +274,7 @@ function AllCourses({ major, state, open }: ViewProps) {
     const note = status === 'locked' ? t.needs((missing.length ? missing : (x.co ?? [])).join(t.and)) : status === 'open' ? undefined : t.status[status];
     return <CourseRow key={x.code} course={x} note={note} statusLabel={status === 'open' || status === 'locked' ? t.status[status] : undefined} leading={<StatusIcon status={status} />} onPress={() => open(x)} />;
   };
+  const byHand = state.extra.university + state.extra.science;
   const semesters = Array.from({ length: major.semesters }, (_, i) => i + 1);
 
   return (
@@ -301,40 +310,19 @@ function AllCourses({ major, state, open }: ViewProps) {
       })}
 
       <View style={styles.list}>
-        {KINDS.map((kind) => {
-          const total = blockTotal(major, kind);
-          const had = state.extra[kind];
-          return (
-            <CreditStepper
-              key={kind}
-              name={t.blocks[kind]}
-              detail={t.blocks[`${kind}Body`]}
-              value={t.blocks.passedOf(had, total)}
-              canLess={had > 0}
-              canMore={had < total}
-              onLess={() => updatePlan((s) => setExtra(major, s, kind, had - 1))}
-              onMore={() => updatePlan((s) => setExtra(major, s, kind, had + 1))}
-            />
-          );
-        })}
-      </View>
-
-      <View style={styles.head}>
         <AppText variant="card" accessibilityRole="header">
-          {t.all.electives}
+          {t.all.lists}
         </AppText>
-        <AppText variant="body" tone="muted">
-          {t.all.electivesBody(blockTotal(major, 'elective'))}
-        </AppText>
+        {byHand > 0 && (
+          <View style={styles.group}>
+            <AppText variant="body">{t.byHand.body(byHand)}</AppText>
+            <Button label={t.byHand.remove} variant="ghost" size="sm" onPress={() => updatePlan((st) => ({ ...st, extra: { university: 0, science: 0 } }))} />
+          </View>
+        )}
+        {listsOf(major, state).map((l) => (
+          <CourseGroup key={l.id} {...l} row={row} />
+        ))}
       </View>
-      {TRACKS.map((track) => (
-        <View key={track ?? 'none'} style={styles.list}>
-          <AppText variant="label" tone="muted">
-            {t.all.tracks[track ?? 'none']}
-          </AppText>
-          {major.courses.filter((x) => x.semester === undefined && x.track === track).map(row)}
-        </View>
-      ))}
     </>
   );
 }
@@ -349,6 +337,7 @@ const styles = StyleSheet.create({
   group: { gap: space.xxs },
   list: { gap: space.sm },
   actions: { gap: space.xs },
+  room: { gap: 2, padding: space.md, borderWidth: 2, borderStyle: 'dashed', borderRadius: radius.tile },
   semester: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   link: { minHeight: minTap, justifyContent: 'center' },
   underline: { textDecorationLine: 'underline' },

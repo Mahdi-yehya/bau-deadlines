@@ -1,7 +1,7 @@
 // What you can take, what's locked and why. Pure logic, so it can be unit-tested.
 // The AI never decides this: it only gets to explain what these rules worked out.
 
-import type { BlockKind, Extra, Major, PlanCourse, PlanState } from './types';
+import type { BlockKind, GroupId, Major, PlanCourse, PlanState } from './types';
 
 /** open: can be taken next semester, as long as you pass what you're taking now. */
 export type Status = 'passed' | 'taking' | 'open' | 'locked';
@@ -49,33 +49,64 @@ export function blockedWithout(major: Major, code: string): PlanCourse[] {
 
 // --- Credits ---------------------------------------------------------------------------------
 
+const sum = (n: number[]) => n.reduce((a, b) => a + b, 0);
+const total = (courses: PlanCourse[]) => sum(courses.map((c) => c.credits));
+
+/** required: BAU gives it a semester. The others are yours to choose. */
+export const kindOf = (major: Major, c: PlanCourse): BlockKind | 'required' =>
+  c.semester !== undefined ? 'required' : (major.groups.find((g) => g.id === c.group)?.kind ?? 'elective');
+
 export const blockTotal = (major: Major, kind: BlockKind) => sum(major.blocks.filter((b) => b.kind === kind).map((b) => b.credits));
 
-const sum = (n: number[]) => n.reduce((a, b) => a + b, 0);
-const creditsOf = (major: Major, codes: string[], elective: boolean) =>
-  sum(major.courses.filter((c) => codes.includes(c.code) && (c.semester === undefined) === elective).map((c) => c.credits));
+/** The major with the credits you filled in, where BAU's list has none. Use this one everywhere else. */
+export function withYourCredits(major: Major, state: PlanState): Major {
+  if (!Object.keys(state.credits).length) return major;
+  return { ...major, courses: major.courses.map((c) => (c.credits === 0 && state.credits[c.code] ? { ...c, credits: state.credits[c.code] } : c)) };
+}
 
-/** Credits that count towards the degree. Extra electives beyond the 9 don't. */
-export function progress(major: Major, state: PlanState): { passed: number; taking: number; total: number } {
-  const cap = blockTotal(major, 'elective');
-  const electives = Math.min(cap, creditsOf(major, state.passed, true));
-  const passed =
-    creditsOf(major, state.passed, false) +
-    electives +
-    Math.min(state.extra.university, blockTotal(major, 'university')) +
-    Math.min(state.extra.science, blockTotal(major, 'science'));
-  const taking = creditsOf(major, state.taking, false) + Math.min(cap - electives, creditsOf(major, state.taking, true));
-  return { passed, taking, total: major.credits };
+export function setCredits(state: PlanState, code: string, credits: number): PlanState {
+  return { ...state, credits: { ...state.credits, [code]: credits } };
+}
+
+export type Count = { passed: number; taking: number; total: number };
+
+/** Credits that count, up to `cap`: more than BAU asks for in one list doesn't help another. */
+function count(state: PlanState, courses: PlanCourse[], cap: number): Count {
+  const passed = Math.min(cap, total(courses.filter((c) => state.passed.includes(c.code))));
+  const taking = Math.min(cap - passed, total(courses.filter((c) => state.taking.includes(c.code))));
+  return { passed, taking, total: cap };
+}
+
+/** How far you are with one list, e.g. 2 of 4 credits of social sciences. */
+export const groupCount = (major: Major, state: PlanState, id: GroupId): Count =>
+  count(state, major.courses.filter((c) => c.group === id), major.groups.find((g) => g.id === id)?.credits ?? 0);
+
+export const electiveCount = (major: Major, state: PlanState): Count =>
+  count(state, major.courses.filter((c) => kindOf(major, c) === 'elective'), blockTotal(major, 'elective'));
+
+/** One kind of credits over all its lists, with what was counted by hand before. */
+function kindCount(major: Major, state: PlanState, kind: BlockKind): Count {
+  if (kind === 'elective') return electiveCount(major, state);
+  const groups = major.groups.filter((g) => g.kind === kind).map((g) => groupCount(major, state, g.id));
+  const cap = blockTotal(major, kind);
+  const passed = Math.min(cap, sum(groups.map((g) => g.passed)) + state.extra[kind]);
+  return { passed, taking: Math.min(cap - passed, sum(groups.map((g) => g.taking))), total: cap };
+}
+
+const KINDS: BlockKind[] = ['university', 'science', 'elective'];
+
+/** Credits that count towards the degree. */
+export function progress(major: Major, state: PlanState): Count {
+  const required = major.courses.filter((c) => c.semester !== undefined);
+  const parts = [count(state, required, total(required)), ...KINDS.map((k) => kindCount(major, state, k))];
+  return { passed: sum(parts.map((p) => p.passed)), taking: sum(parts.map((p) => p.taking)), total: major.credits };
 }
 
 // --- Next semester ---------------------------------------------------------------------------
 
-export type Next = {
-  codes: string[];
-  extra: Extra;
-  /** Elective credits BAU's plan expects around now and you haven't picked yet. */
-  electiveRoom: number;
-};
+/** Credits BAU's plan expects around now, for you to pick courses for. */
+export type Room = Record<BlockKind, number>;
+export type Next = { codes: string[]; room: Room };
 
 /** Suggestions stop at a semester's end once there are this many credits: a normal, full load. */
 const FULL = 15;
@@ -84,12 +115,19 @@ const LOOK_AHEAD = 1;
 
 /**
  * noodle's suggestion: follow BAU's order, starting with whatever is still missing from earlier
- * semesters. Inside a semester, the courses that hold up the most others come first.
+ * semesters. Inside a semester, the courses that hold up the most others come first. Where you can
+ * choose, it only says how many credits there's room for: picking is up to you.
  */
 export function suggestNext(major: Major, state: PlanState): Next {
-  const out: Next = { codes: [], extra: { university: 0, science: 0 }, electiveRoom: 0 };
+  const out: Next = { codes: [], room: { university: 0, science: 0, elective: 0 } };
   const open = major.courses.filter((c) => c.semester !== undefined && statusOf(major, state, c) === 'open');
-  const electivesHad = creditsOf(major, [...state.passed, ...state.taking], true);
+  const mandatory = major.courses.filter((c) => c.group === 'mandatory' && statusOf(major, state, c) === 'open');
+  const covered = Object.fromEntries(
+    KINDS.map((k) => {
+      const n = kindCount(major, state, k);
+      return [k, n.passed + n.taking];
+    }),
+  ) as Room;
   let credits = 0;
   let start = 0; // the first semester with something left to take
 
@@ -97,35 +135,41 @@ export function suggestNext(major: Major, state: PlanState): Next {
     const courses = open
       .filter((c) => c.semester === s)
       .sort((a, b) => blockedWithout(major, b.code).length - blockedWithout(major, a.code).length);
-    // Block credits BAU expects by the end of this semester, minus what you have.
-    const due = (kind: BlockKind, had: number) =>
-      Math.max(0, sum(major.blocks.filter((b) => b.kind === kind && b.semester <= s).map((b) => b.credits)) - had);
-    const university = due('university', state.extra.university + out.extra.university);
-    const science = due('science', state.extra.science + out.extra.science);
-    const elective = due('elective', electivesHad + out.electiveRoom);
-    if (!courses.length && !university && !science && !elective) continue;
+    // Credits BAU expects by the end of this semester, minus what you have.
+    const due = (kind: BlockKind) =>
+      Math.max(0, sum(major.blocks.filter((b) => b.kind === kind && b.semester <= s).map((b) => b.credits)) - covered[kind]);
+    if (!courses.length && !KINDS.some((k) => due(k) > 0)) continue;
 
     if (!start) start = s;
     if (credits >= FULL || s > start + LOOK_AHEAD) break;
 
-    const room = () => major.maxCredits - credits;
+    const left = () => major.maxCredits - credits;
     for (const c of courses) {
-      if (c.credits > room()) continue;
+      if (c.credits > left()) continue;
       // A lab needs its course passed, under way, or in the same semester.
       if ((c.co ?? []).some((x) => !has(state, x) && !out.codes.includes(x))) continue;
       out.codes.push(c.code);
       credits += c.credits;
     }
-    if (elective && elective <= room()) {
-      out.electiveRoom += elective;
+    const elective = due('elective');
+    if (elective <= left()) {
+      out.room.elective += elective;
+      covered.elective += elective;
       credits += elective;
     }
-    const u = Math.min(university, room());
-    out.extra.university += u;
-    credits += u;
-    const g = Math.min(science, room());
-    out.extra.science += g;
-    credits += g;
+    // Everyone takes the mandatory courses, so those can be suggested by name.
+    for (const c of mandatory) {
+      if (out.codes.includes(c.code) || c.credits > Math.min(due('university'), left())) continue;
+      out.codes.push(c.code);
+      covered.university += c.credits;
+      credits += c.credits;
+    }
+    for (const kind of ['university', 'science'] as const) {
+      const n = Math.min(due(kind), left());
+      out.room[kind] += n;
+      covered[kind] += n;
+      credits += n;
+    }
   }
   return out;
 }
@@ -134,14 +178,24 @@ const has = (state: PlanState, code: string) => state.passed.includes(code) || s
 
 /** Your choice if you made one, else noodle's suggestion. Drops anything you can't take (any more). */
 export function nextSemester(major: Major, state: PlanState): Next & { credits: number; yours: boolean } {
-  const base: Next = state.next ? { ...state.next, electiveRoom: 0 } : suggestNext(major, state);
-  let codes = base.codes.filter((code) => {
+  const suggested = suggestNext(major, state);
+  let codes = (state.next?.codes ?? suggested.codes).filter((code) => {
     const c = courseOf(major, code);
     return c && statusOf(major, state, c) === 'open';
   });
   codes = codes.filter((code) => (courseOf(major, code)!.co ?? []).every((x) => has(state, x) || codes.includes(x)));
-  const credits = sum(codes.map((code) => courseOf(major, code)!.credits)) + base.extra.university + base.extra.science;
-  return { ...base, codes, credits, yours: state.next !== null };
+  const picked = codes.map((code) => courseOf(major, code)!);
+  const credits = total(picked);
+
+  // What you picked yourself fills the room the suggestion left.
+  const room = { ...suggested.room };
+  let left = Math.max(0, major.maxCredits - credits);
+  for (const kind of KINDS) {
+    const filled = total(picked.filter((c) => kindOf(major, c) === kind && !suggested.codes.includes(c.code)));
+    room[kind] = Math.min(left, Math.max(0, room[kind] - filled));
+    left -= room[kind];
+  }
+  return { codes, room, credits, yours: state.next !== null };
 }
 
 /** Adds a course (with the course a lab goes with) or removes it (with its lab). */
@@ -153,20 +207,12 @@ export function toggleNext(major: Major, state: PlanState, code: string): PlanSt
   if (now.codes.includes(code)) {
     codes = now.codes.filter((x) => x !== code && !courseOf(major, x)?.co?.includes(code));
   } else {
-    if (statusOf(major, state, course) !== 'open') return state;
+    if (statusOf(major, state, course) !== 'open' || course.credits === 0) return state; // no credits: ask for them first
     const together = (course.co ?? []).filter((x) => !has(state, x) && !now.codes.includes(x));
     codes = [...now.codes, ...together, code];
   }
-  return { ...state, next: { codes, extra: now.extra } };
+  return { ...state, next: { codes } };
 }
-
-export function setNextExtra(major: Major, state: PlanState, kind: keyof Extra, credits: number): PlanState {
-  const now = nextSemester(major, state);
-  const left = blockTotal(major, kind) - state.extra[kind];
-  return { ...state, next: { codes: now.codes, extra: { ...now.extra, [kind]: clamp(credits, 0, left) } } };
-}
-
-const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(Math.max(min, max), n));
 
 // --- What you tell noodle ----------------------------------------------------------------------
 
@@ -178,10 +224,6 @@ export function mark(state: PlanState, codes: string[], as: 'passed' | 'taking' 
     passed: as === 'passed' ? [...without(state.passed), ...codes] : without(state.passed),
     taking: as === 'taking' ? [...without(state.taking), ...codes] : without(state.taking),
   };
-}
-
-export function setExtra(major: Major, state: PlanState, kind: keyof Extra, credits: number): PlanState {
-  return { ...state, extra: { ...state.extra, [kind]: clamp(credits, 0, blockTotal(major, kind)) } };
 }
 
 // --- Moodle ------------------------------------------------------------------------------------
@@ -209,7 +251,11 @@ export function matchCourse(major: Major, moodleName: string): string | null {
     return !m[3] && courseOf(major, code) ? code : null;
   }
   const name = words(moodleName);
-  return major.courses.find((c) => words(c.title) === name)?.code ?? null;
+  const same = major.courses.filter((c) => [c.title, ...(c.aka ?? [])].some((t) => words(t) === name));
+  // Two courses can share a title: your major's own comes first, and otherwise noodle doesn't guess.
+  const own = same.filter((c) => !c.group);
+  const best = own.length ? own : same;
+  return best.length === 1 ? best[0].code : null;
 }
 
 /**
@@ -246,14 +292,24 @@ export function finish(state: PlanState, code: string, passed: boolean): PlanSta
 // --- For Ask noodle -----------------------------------------------------------------------------
 
 const list = (codes: string[]) => codes.join(' and ');
+const creditText = (c: PlanCourse) => (c.credits ? `${c.credits} cr` : 'credits not listed by BAU');
+
+const GROUP_NAMES: Record<GroupId, string> = {
+  mandatory: 'University mandatory courses',
+  social: 'Social sciences',
+  humanities: 'Humanities',
+  other: 'Other university electives',
+  science: 'General science electives (MATH, PHYS, CHEM)',
+};
 
 /** The plan in words, for the AI. Everything in it was worked out by the rules above. */
 export function describePlan(major: Major, state: PlanState): string {
   const p = progress(major, state);
   const next = nextSemester(major, state);
-  const label = (c: PlanCourse) => `${c.code} ${c.title} (${c.credits} cr)`;
-  const by = (s: Status, elective: boolean) =>
-    major.courses.filter((c) => (c.semester === undefined) === elective && statusOf(major, state, c) === s);
+  const label = (c: PlanCourse) => `${c.code} ${c.title} (${creditText(c)})`;
+  const by = (s: Status, kind: 'required' | 'elective') =>
+    major.courses.filter((c) => kindOf(major, c) === kind && statusOf(major, state, c) === s);
+  const all = (s: Status) => major.courses.filter((c) => statusOf(major, state, c) === s);
   const lines = (title: string, courses: PlanCourse[], extra: (c: PlanCourse) => string) => [
     '',
     `${title}:`,
@@ -267,29 +323,50 @@ export function describePlan(major: Major, state: PlanState): string {
     const missing = missingPre(state, c);
     return missing.length ? `, needs ${list(missing)} first` : `, goes with ${list(c.co ?? [])}`;
   };
-  const left = (kind: keyof Extra) => Math.max(0, blockTotal(major, kind) - state.extra[kind]);
-  const electivesHad = creditsOf(major, [...state.passed, ...state.taking], true);
+  const left = (n: Count) => n.total - n.passed - n.taking;
+  // Long lists, so one line each and only while there are credits left to take from them.
+  const choices = major.groups.flatMap((g) => {
+    const n = groupCount(major, state, g.id);
+    const courses = major.courses.filter((c) => c.group === g.id);
+    const open = courses.filter((c) => statusOf(major, state, c) === 'open');
+    const locked = courses.filter((c) => statusOf(major, state, c) === 'locked');
+    if (left(n) <= 0) return ['', `${GROUP_NAMES[g.id]}: all ${n.total} credits passed or being taken.`];
+    return [
+      '',
+      `${GROUP_NAMES[g.id]}, ${left(n)} of ${n.total} credits still to choose. They can take: ${open.map((c) => `${label(c)}${condition(c)}${c.unsure ? ' [prerequisites not listed]' : ''}`).join('; ') || 'nothing now'}.`,
+      ...(locked.length ? [`Locked: ${locked.map((c) => `${c.code} ${c.title}${needs(c)}`).join('; ')}.`] : []),
+    ];
+  });
+  const room = [
+    next.room.university && `${next.room.university} cr of university requirements`,
+    next.room.science && `${next.room.science} cr of general science electives`,
+    next.room.elective && `${next.room.elective} cr of departmental electives`,
+  ].filter(Boolean);
 
   return [
     `Semester plan, ${major.name} at BAU (from BAU's website, ${major.checked}; the app checked every prerequisite):`,
     `Credits: ${p.passed} of ${p.total} passed, ${p.taking} more from this semester's courses in the plan.`,
-    `Still to take: ${left('university')} university requirement credits, ${left('science')} general science elective credits (MATH, PHYS or CHEM), ${Math.max(0, blockTotal(major, 'elective') - electivesHad)} departmental elective credits.`,
+    `Still to take, after this semester: ${left(kindCount(major, state, 'university'))} university requirement credits, ${left(kindCount(major, state, 'science'))} general science elective credits (MATH, PHYS or CHEM), ${left(electiveCount(major, state))} departmental elective credits.`,
     `BAU's limits: ${major.minCredits} to ${major.maxCredits} credits a semester, 9 in summer. 21 is possible only with approval (CGPA 3.33 or more and 34 credits earned, or the graduation year).`,
-    ...lines('Passed', [...by('passed', false), ...by('passed', true)], () => ''),
-    ...lines('Taking now', [...by('taking', false), ...by('taking', true)], (c) => {
+    ...lines('Passed', all('passed'), () => ''),
+    ...(state.extra.university || state.extra.science
+      ? [`- also counted by hand, without course names: ${state.extra.university} university and ${state.extra.science} science credits`]
+      : []),
+    ...lines('Taking now', all('taking'), (c) => {
       const blocked = blockedWithout(major, c.code);
       return blocked.length ? `; if failed, these required courses wait: ${blocked.map((b) => b.code).join(', ')}` : '; no required course waits for it';
     }),
     '',
     `Planned for next semester (${next.yours ? "the student's own choice" : "noodle's suggestion"}, ${next.credits} credits):`,
     ...next.codes.map((code) => `- ${label(courseOf(major, code)!)}${condition(courseOf(major, code)!)}`),
-    ...(next.extra.university ? [`- University requirements (${next.extra.university} cr)`] : []),
-    ...(next.extra.science ? [`- General science elective (${next.extra.science} cr)`] : []),
-    ...(next.electiveRoom ? [`- Room for a departmental elective (${next.electiveRoom} cr, not counted above)`] : []),
     ...(next.credits ? [] : ['- nothing']),
-    ...lines('Required courses they can take next semester', by('open', false), (c) => `, BAU puts it in semester ${c.semester}${condition(c)}`),
-    ...lines('Required courses still locked', by('locked', false), needs),
-    ...lines('Departmental electives they can take', by('open', true), condition),
-    ...lines('Departmental electives still locked', by('locked', true), needs),
+    ...(room.length ? [`Room left to choose, not counted above: ${room.join(', ')}. The lists are below.`] : []),
+    ...lines('Required courses they can take next semester', by('open', 'required'), (c) => `, BAU puts it in semester ${c.semester}${condition(c)}`),
+    ...lines('Required courses still locked', by('locked', 'required'), needs),
+    ...lines('Departmental electives they can take', by('open', 'elective'), condition),
+    ...lines('Departmental electives still locked', by('locked', 'elective'), needs),
+    ...choices,
+    '',
+    "Where credits or prerequisites aren't listed, BAU's pages don't give them: say so and don't guess.",
   ].join('\n');
 }
