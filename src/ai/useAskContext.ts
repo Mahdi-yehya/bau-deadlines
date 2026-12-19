@@ -23,7 +23,7 @@ export function useAskContext(): string | null {
 
   useEffect(() => {
     let active = true;
-    Promise.all([DEMO ? demoDeadlines() : loadCachedDeadlines(), loadDone()]).then(
+    Promise.all([DEMO ? (DEMO === 'new' ? [] : demoDeadlines()) : loadCachedDeadlines(), loadDone()]).then(
       ([deadlines, done]) => active && setSaved({ deadlines, done }),
       () => active && setSaved({ deadlines: [], done: new Set() }),
     );
@@ -37,7 +37,7 @@ export function useAskContext(): string | null {
   const kinds = strings.material.kinds;
   const week = buildContext({
     now,
-    courses: material.courses.map((c) => c.name),
+    courses: material.courses.filter((c) => !c.ended).map((c) => c.name),
     deadlines: saved.deadlines.map((d) => ({
       title: d.title,
       courseName: d.courseName,

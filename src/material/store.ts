@@ -2,6 +2,7 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DEMO } from '../config';
 import { demoMaterial } from '../dev/demoData';
+import { getSiteInfo } from '../moodle/api';
 import { fetchCourseSnapshot } from '../moodle/material';
 import { emptyMaterial, markRead, mergeSnapshot, type MaterialItem, type MaterialState } from './inbox';
 
@@ -61,8 +62,9 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
 /**
  * Look at your courses and record what's new. Returns the items that just appeared.
  * Throws on network or token errors (the caller decides what to show).
+ * `userId` is null when the app opened offline: then Moodle is asked who this is first.
  */
-export function checkMaterial(token: string, userId: number): Promise<MaterialItem[]> {
+export function checkMaterial(token: string, userId: number | null): Promise<MaterialItem[]> {
   return serial(async () => {
     await ensureLoaded();
     if (DEMO) return [];
@@ -70,8 +72,9 @@ export function checkMaterial(token: string, userId: number): Promise<MaterialIt
     set({ checking: true });
     try {
       const prev = await readSaved(); // the background check may have saved something newer
-      const { courses, modules, changedFiles, posts } = await fetchCourseSnapshot(token, userId, prev.checkedAt);
-      const { state, added } = mergeSnapshot(prev, modules, changedFiles, Date.now(), courses, posts);
+      const uid = userId ?? (await getSiteInfo(token)).userid;
+      const { courses, modules, changedFiles, posts, unchecked } = await fetchCourseSnapshot(token, uid, prev.checkedAt);
+      const { state, added } = mergeSnapshot(prev, modules, changedFiles, Date.now(), courses, posts, unchecked);
       if (gen !== generation) return []; // logged out meanwhile
       await write(state);
       set({ failed: false, justStarted: snapshot.justStarted || prev.checkedAt === null });

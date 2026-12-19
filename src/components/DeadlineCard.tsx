@@ -24,8 +24,8 @@ type Props = {
   /** Show the due line in the accent colour (only the most urgent one). */
   urgent?: boolean;
   onDone: (key: string) => void;
-  /** Opens the assignment inside noodle. */
-  onOpen: (key: string) => void;
+  /** Opens the assignment inside noodle. Left out when there's nothing to open (a date with no course). */
+  onOpen?: (key: string) => void;
 };
 
 // Time for the tick to finish drawing before the card folds away.
@@ -50,17 +50,20 @@ export function DeadlineCard({ item, hero, urgent, onDone, onOpen }: Props) {
     <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.line }, hero && styles.heroCard]}>
       <View style={styles.top}>
         <PressableScale
-          accessibilityRole="link"
-          accessibilityLabel={`${item.courseName}. ${item.title}. ${item.dueLine}`}
-          accessibilityHint={t.viewAssignment}
-          onPress={() => onOpen(item.key)}
+          accessibilityRole={onOpen ? 'link' : 'text'}
+          accessibilityLabel={[item.courseName, item.title, item.dueLine].filter(Boolean).join('. ')}
+          accessibilityHint={onOpen && t.viewAssignment}
+          disabled={!onOpen}
+          onPress={() => onOpen?.(item.key)}
           pressedScale={0.98}
           haptics="none"
           style={styles.texts}
         >
-          <AppText variant="label" numberOfLines={1} style={styles.course}>
-            {item.courseName}
-          </AppText>
+          {!!item.courseName && (
+            <AppText variant="label" numberOfLines={1} style={styles.course}>
+              {item.courseName}
+            </AppText>
+          )}
           <AppText variant={hero ? 'cardHero' : 'card'} numberOfLines={3}>
             {item.title}
           </AppText>
@@ -70,7 +73,7 @@ export function DeadlineCard({ item, hero, urgent, onDone, onOpen }: Props) {
         </PressableScale>
         <DoneCheck checked={checked} onPress={complete} label={`${t.markDone}: ${item.title}`} />
       </View>
-      {hero && (
+      {hero && onOpen && (
         <View style={styles.actions}>
           <Button label={t.viewAssignment} icon={FileText} size="sm" onPress={() => onOpen(item.key)} />
         </View>

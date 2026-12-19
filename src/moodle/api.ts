@@ -1,5 +1,6 @@
 import { MOODLE_URL } from '../config';
 import { decodeEntities } from '../utils/decodeEntities';
+import { isLoginGone } from './errors';
 
 /** A Moodle error. `isAuthError` means the token is no longer valid: log in again. */
 export class MoodleError extends Error {
@@ -12,8 +13,6 @@ export class MoodleError extends Error {
     this.name = 'MoodleError';
   }
 }
-
-const AUTH_ERROR_CODES = new Set(['invalidtoken', 'accessexception', 'invalidtokensession']);
 
 /** Calls one Moodle web service function, the same way test-moodle.mjs does. */
 export async function callMoodle<T>(
@@ -31,10 +30,12 @@ export async function callMoodle<T>(
   });
   if (!res.ok) throw new MoodleError(`Moodle answered with HTTP ${res.status}.`);
 
-  const data = await res.json();
+  const data = await res.json().catch(() => {
+    throw new MoodleError('Moodle did not answer with data.', 'notjson'); // e.g. a maintenance page
+  });
   if (data && typeof data === 'object' && 'exception' in data) {
     const code: string | undefined = data.errorcode;
-    throw new MoodleError(data.message ?? 'Moodle returned an error.', code, !!code && AUTH_ERROR_CODES.has(code));
+    throw new MoodleError(data.message ?? 'Moodle returned an error.', code, isLoginGone(wsfunction, code));
   }
   return data as T;
 }

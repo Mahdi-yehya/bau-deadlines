@@ -2,9 +2,13 @@ import { MOODLE_URL } from '../config';
 import type { Announcement, CourseModule } from '../material/inbox';
 import { findExam } from '../today/exams';
 import { decodeEntities, htmlToText } from '../utils/decodeEntities';
+import { mapLimit } from '../utils/pool';
 import { callMoodle, MoodleError } from './api';
+import { courseNameOf, toCourseRef, worthChecking, type CourseRef, type RawCourse } from './courseList';
 
-type Course = { id: number; fullname: string };
+/** Courses (or forums) asked about at the same time. */
+const AT_ONCE = 4;
+
 type Section = {
   modules?: { id: number; name: string; modname: string; url?: string; uservisible?: boolean }[];
 };
@@ -29,25 +33,34 @@ type Updates = {
  * Everything visible in your courses right now, plus which activities had their files changed.
  * Uses core_course_get_contents and core_course_get_updates_since (both checked on BAU with
  * check-activities.mjs and check-updates.mjs). `sinceMs` is null on the first check.
+ * One course that can't be read (locked, hidden, broken) never hides the others: its id comes
+ * back in `unchecked`.
  */
 export async function fetchCourseSnapshot(
   token: string,
   userId: number,
   sinceMs: number | null,
 ): Promise<{
-  courses: { id: number; name: string }[];
+  courses: CourseRef[];
   modules: CourseModule[];
   changedFiles: Map<number, number>;
   posts: Announcement[] | undefined;
+  unchecked: Set<number>;
 }> {
-  const courses = await callMoodle<Course[]>(token, 'core_enrol_get_users_courses', { userid: userId });
+  const now = Date.now();
+  const all = await callMoodle<RawCourse[]>(token, 'core_enrol_get_users_courses', { userid: userId });
   const modules: CourseModule[] = [];
   const changedFiles = new Map<number, number>();
-  const postsPromise = fetchAnnouncements(token, courses);
+  const courses = all.filter((c) => worthChecking(c, now));
+  const unchecked = new Set(all.filter((c) => !worthChecking(c, now)).map((c) => c.id));
+  const postsPromise = fetchAnnouncements(token, courses, unchecked);
+  postsPromise.catch(() => {}); // awaited below; a failure there must not go unhandled meanwhile
+  let failures = 0;
+  let lastError: unknown;
 
-  await Promise.all(
-    courses.map(async (course) => {
-      const courseName = decodeEntities(course.fullname);
+  await mapLimit(courses, AT_ONCE, async (course) => {
+    try {
+      const courseName = courseNameOf(course);
       const [sections, updates] = await Promise.all([
         callMoodle<Section[]>(token, 'core_course_get_contents', {
           courseid: course.id,
@@ -84,14 +97,22 @@ export async function fetchCourseSnapshot(
         const files = (inst.updates ?? []).filter((u) => u.name === 'contentfiles' && u.timeupdated);
         if (files.length) changedFiles.set(inst.id, Math.max(...files.map((u) => u.timeupdated! * 1000)));
       }
-    }),
-  );
+    } catch (e) {
+      if (e instanceof MoodleError && e.isAuthError) throw e;
+      failures++;
+      lastError = e;
+      unchecked.add(course.id);
+    }
+  });
+  // Nothing could be read: that's Moodle or the connection, not one odd course.
+  if (courses.length && failures === courses.length) throw lastError;
 
   return {
-    courses: courses.map((c) => ({ id: c.id, name: decodeEntities(c.fullname) })),
+    courses: all.map((c) => toCourseRef(c, now)),
     modules,
     changedFiles,
     posts: await postsPromise,
+    unchecked,
   };
 }
 
@@ -101,20 +122,22 @@ const EXCERPT_LENGTH = 160;
 /**
  * The latest posts in each course's Announcements forum (forum type "news": only staff can
  * post there, so no student chatter). Checked on BAU with check-announcements.mjs.
- * Returns undefined if BAU refuses, so the rest of the updates still work.
+ * Returns undefined if BAU refuses, so the rest of the updates still work. Courses whose forum
+ * can't be read are added to `unchecked`.
  */
-async function fetchAnnouncements(token: string, courses: Course[]): Promise<Announcement[] | undefined> {
+async function fetchAnnouncements(token: string, courses: RawCourse[], unchecked: Set<number>): Promise<Announcement[] | undefined> {
   if (!courses.length) return [];
   try {
     const params: Record<string, number> = {};
     courses.forEach((c, i) => (params[`courseids[${i}]`] = c.id));
     const forums = await callMoodle<Forum[]>(token, 'mod_forum_get_forums_by_courses', params);
-    const courseName = new Map(courses.map((c) => [c.id, decodeEntities(c.fullname)]));
+    const courseName = new Map(courses.map((c) => [c.id, courseNameOf(c)]));
 
-    const perForum = await Promise.all(
-      forums
-        .filter((f) => f.type === 'news')
-        .map(async (f) => {
+    const perForum = await mapLimit(
+      forums.filter((f) => f.type === 'news'),
+      AT_ONCE,
+      async (f) => {
+        try {
           const data = await callMoodle<Discussions>(token, 'mod_forum_get_forum_discussions', {
             forumid: f.id,
             page: 0,
@@ -137,7 +160,12 @@ async function fetchAnnouncements(token: string, courses: Course[]): Promise<Ann
               url: `${MOODLE_URL}/mod/forum/discuss.php?d=${id}`,
             };
           });
-        }),
+        } catch (e) {
+          if (e instanceof MoodleError && e.isAuthError) throw e;
+          unchecked.add(f.course);
+          return [];
+        }
+      },
     );
     return perForum.flat();
   } catch (e) {

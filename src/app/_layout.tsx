@@ -100,8 +100,9 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
           animation: 'slide_from_right',
         }}
       >
-        {/* Only reachable when signed in */}
-        <Stack.Protected guard={signedIn}>
+        {/* Only reachable when signed in. The redirects matter: without them the router opens any
+            unguarded screen (privacy, report) when the one you were on disappears. */}
+        <Stack.Protected guard={signedIn} redirectTo="/welcome">
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="new" />
           <Stack.Screen name="course/[id]" />
@@ -112,13 +113,16 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
           <Stack.Screen name="search" options={{ animation: 'fade' }} />
           <Stack.Screen name="ask" />
           <Stack.Screen name="plan" />
-          <Stack.Screen name="reminders" options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="start" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
         </Stack.Protected>
         {/* Only reachable when signed out */}
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={!signedIn} redirectTo="/">
           <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
           <Stack.Screen name="sign-in" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
         </Stack.Protected>
+        {/* Reachable either way: a sign-in problem is the first thing worth reporting */}
+        <Stack.Screen name="privacy" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="report" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       </Stack>
       {/* Plays over the first screen, which is already loaded underneath */}
       {showIntro && <IntroAnimation onDone={endIntro} />}

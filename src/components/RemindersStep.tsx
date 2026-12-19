@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { BellRing } from 'lucide-react-native';
-import { AppText } from '../components/AppText';
-import { Button } from '../components/Button';
-import { ReminderKindIcon } from '../components/ReminderKindIcon';
+import { AppText } from './AppText';
+import { Button } from './Button';
+import { ReminderKindIcon } from './ReminderKindIcon';
 import { strings } from '../data/en/strings';
 import { startBackgroundRefresh } from '../reminders/backgroundRefresh';
 import { requestPermission, syncReminders } from '../reminders/notifications';
@@ -18,15 +16,13 @@ import { haptic } from '../utils/haptics';
 const KINDS: ReminderKind[] = ['dayBefore', 'dueDay', 'threeHours'];
 
 /**
- * Shown once, right after the first login: explains the reminders, then shows the system prompt.
+ * The reminders step of the first-time guide: explains them, then shows the system prompt.
  * Asking here (not on launch) means students know why noodle wants to notify them.
  */
-export default function RemindersIntro() {
+export function RemindersStep({ onDone }: { onDone: () => void }) {
   const t = strings.reminders;
   const c = useColors();
   const [busy, setBusy] = useState(false);
-
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const turnOn = async () => {
     setBusy(true);
@@ -40,19 +36,19 @@ export default function RemindersIntro() {
       }
     } finally {
       setBusy(false);
-      close();
+      onDone();
     }
   };
 
   const notNow = async () => {
     await savePrefs({ introSeen: true });
-    close();
+    onDone();
   };
 
   const enter = (i: number) => FadeInDown.delay(80 + i * motion.stagger * 2).duration(motion.enter);
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top', 'bottom']}>
+    <View style={styles.screen}>
       <View style={styles.top}>
         <Animated.View entering={enter(0)} style={[styles.bell, { backgroundColor: c.brand }]}>
           <BellRing size={32} color={c.onBrand} strokeWidth={2.25} />
@@ -89,7 +85,7 @@ export default function RemindersIntro() {
         <Button label={t.intro.turnOn} onPress={turnOn} loading={busy} fullWidth />
         <Button label={t.intro.notNow} variant="ghost" onPress={notNow} fullWidth />
       </Animated.View>
-    </SafeAreaView>
+    </View>
   );
 }
 

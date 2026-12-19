@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { strings } from '../data/en/strings';
 import { getSiteInfo } from '../moodle/api';
+import { signInProblem } from '../moodle/errors';
 import { useAuth } from './AuthContext';
 import { buildLaunchUrl, createPassport, isSignatureValid, parseTokenRedirect } from './token';
 
@@ -41,12 +42,12 @@ export function useTokenSignIn() {
         // 1) Decode "signature:::token:::privatetoken", keep only signature + token.
         const { signature, token } = parseTokenRedirect(url);
         // 2) Make sure Moodle signed it for our passport.
-        if (!(await isSignatureValid(signature, launch.passport))) throw new Error(t.errors.badSignature);
+        if (!(await isSignatureValid(signature, launch.passport))) return fail(t.errors.badSignature);
         // 3) Check the token works, then 4) save it. The app then moves to the home screen by itself.
         const info = await getSiteInfo(token);
         await signIn(token, info);
       } catch (e) {
-        fail(e instanceof Error && e.message ? e.message : t.errors.generic);
+        fail(t.errors[signInProblem(e)]); // plain words, never the raw error
       }
     },
     [launch.passport, signIn, fail, t],

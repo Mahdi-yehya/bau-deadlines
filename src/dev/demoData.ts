@@ -1,6 +1,6 @@
 // Sample data for development screenshots only (see DEMO in src/config.ts).
 // Titles come from the noodle brand canvas mockup.
-import { MOODLE_URL } from '../config';
+import { DEMO, MOODLE_URL } from '../config';
 import type { Deadline } from '../moodle/deadlines';
 import type { SiteInfo } from '../moodle/api';
 import type { MaterialItem, MaterialState } from '../material/inbox';
@@ -24,6 +24,13 @@ function atIn(days: number, hour: number): number {
 
 export function demoDeadlines(): Deadline[] {
   const url = `${MOODLE_URL}/my/`;
+  if (DEMO === 'odd') {
+    return [
+      { key: 'odd:1', courseId: 0, courseName: '', title: 'A date that belongs to no course', dueAt: midnightIn(1), url },
+      { key: 'odd:2', courseId: 11, courseName: ODD_COURSES[0].name, title: 'تسليم البحث النهائي', dueAt: atIn(3, 9), url },
+      { key: 'odd:3', courseId: 12, courseName: ODD_COURSES[1].name, title: 'Case presentation: interprofessional management of a patient with multiple chronic conditions (group 4B, resubmission)', dueAt: atIn(4, 14), url },
+    ];
+  }
   return [
     { key: 'demo:1', courseId: 1, courseName: 'General Physics', title: 'Assignment 6: Sound Waves', dueAt: midnightIn(1), url },
     { key: 'demo:2', courseId: 2, courseName: 'Principles of Chemistry Lab.', title: 'Lab report 4', dueAt: atIn(2, 8), url },
@@ -33,8 +40,19 @@ export function demoDeadlines(): Deadline[] {
   ];
 }
 
+const ODD_COURSES: MaterialState['courses'] = [
+  { id: 11, name: 'القانون المدني - الالتزامات' },
+  { id: 12, name: 'PHTH 418L - Neuromuscular Physical Therapy II Laboratory - Section B3 - Debbieh Campus (Fall 2026/2027, Tuesday 14:00-17:00)' },
+  { id: 13, name: 'Course 13' },
+  { id: 14, name: 'Civilisation française moderne et contemporaine' },
+  { id: 15, name: 'Anatomy & Physiology', ended: true },
+  { id: 16, name: 'General English', ended: true },
+];
+
 /** Sample "New material" for screenshots: a few unread, a few already seen. */
 export function demoMaterial(): MaterialState {
+  if (DEMO === 'new') return { checkedAt: Date.now(), courses: [], seenCourses: [], seenModules: [], items: [] };
+  if (DEMO === 'odd') return { checkedAt: Date.now(), courses: ODD_COURSES, seenCourses: ODD_COURSES.map((c) => c.id), seenModules: [], items: [] };
   const ago = (hours: number) => Date.now() - hours * 60 * 60 * 1000;
   const item = (cmid: number, courseId: number, courseName: string, name: string, modname: string, hours: number, read = false, kind: MaterialItem['kind'] = 'new'): MaterialItem => ({
     key: String(cmid), cmid, courseId, courseName, name, modname, url: `${MOODLE_URL}/mod/${modname}/view.php?id=${cmid}`, kind, at: ago(hours), read,

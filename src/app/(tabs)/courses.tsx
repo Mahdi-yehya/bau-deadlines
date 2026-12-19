@@ -35,9 +35,9 @@ export default function Courses() {
   const [picking, setPicking] = useState<CourseCard | null>(null);
 
   const check = useCallback(async () => {
-    if (!token || !user) return;
+    if (!token) return;
     try {
-      await checkMaterial(token, user.userid);
+      await checkMaterial(token, user?.userid ?? null);
     } catch (e) {
       if (e instanceof MoodleError && e.isAuthError) signOut();
     }
@@ -55,7 +55,23 @@ export default function Courses() {
   };
 
   const open = (id: number) => router.push({ pathname: '/course/[id]', params: { id: String(id) } });
-  const loading = !m.loaded || (m.courses.length === 0 && m.checking);
+  const loading = !m.loaded || (m.courses.length === 0 && (m.checking || (m.checkedAt === null && !m.failed)));
+  const current = cards.filter((x) => !x.ended || x.unread > 0);
+  const earlier = cards.filter((x) => x.ended && x.unread === 0);
+  const tile = (card: CourseCard, i: number) => (
+    <Animated.View key={card.id} entering={FadeInDown.delay(Math.min(i, 8) * motion.stagger).duration(motion.enter)}>
+      <CourseTile
+        card={card}
+        icon={iconFor(card, picks)}
+        now={now}
+        onOpen={open}
+        onLongPress={() => {
+          haptic.select();
+          setPicking(card);
+        }}
+      />
+    </Animated.View>
+  );
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
@@ -89,27 +105,22 @@ export default function Courses() {
               <SkeletonBlock key={i} width="100%" height={150} rounded={radius.card} />
             ))}
           </View>
+        ) : cards.length === 0 && !m.failed ? (
+          <StateMessage scene="folder" title={t.none.title} body={t.none.body} actionLabel={t.none.retry} onAction={onRefresh} />
         ) : cards.length === 0 ? (
-          <StateMessage scene="offline" title={strings.material.error.title} body={strings.material.error.body} actionLabel={strings.material.error.retry} onAction={onRefresh} />
+          <StateMessage scene="offline" title={strings.material.error.title} body={strings.material.error.body} actionLabel={strings.material.error.retry} onAction={onRefresh} report="courses" />
         ) : (
           <View style={styles.list}>
             <AppText variant="small" tone="muted">
               {t.picker.hint}
             </AppText>
-            {cards.map((card, i) => (
-              <Animated.View key={card.id} entering={FadeInDown.delay(Math.min(i, 8) * motion.stagger).duration(motion.enter)}>
-                <CourseTile
-                  card={card}
-                  icon={iconFor(card, picks)}
-                  now={now}
-                  onOpen={open}
-                  onLongPress={() => {
-                    haptic.select();
-                    setPicking(card);
-                  }}
-                />
-              </Animated.View>
-            ))}
+            {current.map(tile)}
+            {earlier.length > 0 && (
+              <AppText variant="section" accessibilityRole="header" style={styles.earlier}>
+                {t.earlier}
+              </AppText>
+            )}
+            {earlier.map((card, i) => tile(card, current.length + i))}
           </View>
         )}
       </ScrollView>
@@ -178,6 +189,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.chip,
   },
   list: { gap: space.md },
+  earlier: { marginTop: space.lg },
   tile: { borderWidth: border.card, borderRadius: radius.card, overflow: 'hidden' },
   body: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, paddingStart: space.lg },
   bodyText: { flex: 1, gap: 2 },

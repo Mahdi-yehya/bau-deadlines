@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { RefreshCw } from 'lucide-react-native';
 import { strings } from '../../data/en/strings';
 import { space } from '../../theme';
@@ -17,6 +18,7 @@ export function SignInError({ message, onRetry }: { message: string | null; onRe
         {message ?? t.errors.generic}
       </AppText>
       <Button label={t.retry} icon={RefreshCw} onPress={onRetry} />
+      <Button label={strings.report.title} variant="ghost" onPress={() => router.push({ pathname: '/report', params: { where: 'signIn' } })} />
     </View>
   );
 }

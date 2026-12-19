@@ -40,6 +40,7 @@ export default function Welcome() {
         {/* Main button in Deadline blue: white text on it is 5.2:1, and the button
             stands out from the yellow at 3.3:1 (shapes need 3:1) */}
         <Button label={t.button} onPress={() => router.push('/sign-in')} fullWidth scheme="light" />
+        <Button label={strings.privacy.link} variant="ghost" onPress={() => router.push('/privacy')} fullWidth scheme="light" />
       </Animated.View>
     </SafeAreaView>
   );

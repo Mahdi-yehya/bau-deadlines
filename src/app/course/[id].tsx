@@ -149,7 +149,7 @@ export default function CourseScreen() {
           ))}
         </View>
       ) : !content ? (
-        <StateMessage scene="offline" title={t.loadError.title} body={t.loadError.body} actionLabel={t.loadError.retry} onAction={onRefresh} />
+        <StateMessage scene="offline" title={t.loadError.title} body={t.loadError.body} actionLabel={t.loadError.retry} onAction={onRefresh} report="course" />
       ) : (
         <Animated.View entering={FadeIn.duration(motion.base)} style={styles.sections}>
           {failed && (

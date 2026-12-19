@@ -35,7 +35,7 @@ export function useDeadlines(token: string | null, userId: number | null, onAuth
           await new Promise((r) => setTimeout(r, 900));
           if (DEMO === 'loading') return; // stay on the skeleton
           if (DEMO === 'error') throw new Error('demo error');
-          items = DEMO === 'empty' ? [] : demoDeadlines();
+          items = DEMO === 'empty' || DEMO === 'new' ? [] : demoDeadlines();
         } else {
           // userId is null when we started offline: ask Moodle who we are first.
           const uid = userId ?? (await getSiteInfo(token)).userid;

@@ -40,7 +40,7 @@ export type MaterialItem = CourseModule & {
 
 export type MaterialState = {
   checkedAt: number | null; // ms; null until the first check
-  courses: { id: number; name: string }[]; // every course you're in, from the last check
+  courses: { id: number; name: string; ended?: true }[]; // every course you're in, from the last check
   seenCourses: number[];
   seenModules: number[];
   /** Announcement ids already seen. Missing on phones that checked before announcements existed. */
@@ -72,9 +72,11 @@ export function mergeSnapshot(
   changedFiles: Map<number, number>,
   now: number,
   /** Every course you're in, including ones with nothing posted yet. Defaults to the modules' courses. */
-  courses?: { id: number; name: string }[],
+  courses?: MaterialState['courses'],
   /** Latest announcements. Undefined when they couldn't be fetched: keep what we had. */
   posts?: Announcement[],
+  /** Courses that couldn't be read this time: keep what we know, and record them quietly later. */
+  unchecked: ReadonlySet<number> = new Set(),
 ): { state: MaterialState; added: MaterialItem[] } {
   const firstCheck = prev.checkedAt === null;
   const knownCourses = new Set(prev.seenCourses);
@@ -141,7 +143,7 @@ export function mergeSnapshot(
   // as "the latest few", so they stay until they're 30 days old.)
   const stillThere = new Set(modules.map((m) => String(m.cmid)));
   const items = [...byKey.values()]
-    .filter((i) => (i.modname === ANNOUNCEMENT || stillThere.has(i.key)) && now - i.at < KEEP_MS)
+    .filter((i) => (i.modname === ANNOUNCEMENT || stillThere.has(i.key) || unchecked.has(i.courseId)) && now - i.at < KEEP_MS)
     .sort((a, b) => b.at - a.at)
     .slice(0, MAX_ITEMS);
 
@@ -149,7 +151,7 @@ export function mergeSnapshot(
     state: {
       checkedAt: now,
       courses: courses ?? [...new Map(modules.map((m) => [m.courseId, { id: m.courseId, name: m.courseName }])).values()],
-      seenCourses: [...new Set([...prev.seenCourses, ...modules.map((m) => m.courseId), ...(courses ?? []).map((c) => c.id)])],
+      seenCourses: [...new Set([...prev.seenCourses, ...modules.map((m) => m.courseId), ...(courses ?? []).map((c) => c.id).filter((id) => !unchecked.has(id))])],
       seenModules: [...knownModules],
       seenPosts: posts === undefined ? prev.seenPosts : [...knownPosts],
       items,
@@ -201,7 +203,7 @@ export function summarize(added: MaterialItem[], words: SummaryWords): { title: 
   return { title, body };
 }
 
-export type CourseCard = { id: number; name: string; unread: number; latestAt: number | null };
+export type CourseCard = { id: number; name: string; unread: number; latestAt: number | null; ended?: true };
 
 /**
  * The home screen's "Your courses" strip: courses with something unread first (latest
@@ -213,6 +215,7 @@ export function courseCards(state: MaterialState): CourseCard[] {
     return {
       id: c.id,
       name: c.name,
+      ended: c.ended,
       unread: items.filter((i) => !i.read).length,
       latestAt: items.length ? Math.max(...items.map((i) => i.at)) : null,
     };
@@ -220,6 +223,7 @@ export function courseCards(state: MaterialState): CourseCard[] {
   return cards.sort(
     (a, b) =>
       Number(b.unread > 0) - Number(a.unread > 0) ||
+      Number(!!a.ended) - Number(!!b.ended) ||
       (b.latestAt ?? 0) - (a.latestAt ?? 0) ||
       a.name.localeCompare(b.name),
   );

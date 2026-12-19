@@ -57,7 +57,7 @@ export function usePlan() {
     const found = majorById(state.major);
     return found && withYourCredits(found, state);
   }, [state]);
-  const moodleNames = useMemo(() => (material.loaded ? material.courses.map((c) => c.name) : []), [material.loaded, material.courses]);
+  const moodleNames = useMemo(() => (material.loaded ? material.courses.filter((c) => !c.ended).map((c) => c.name) : []), [material.loaded, material.courses]);
 
   useEffect(() => {
     load();

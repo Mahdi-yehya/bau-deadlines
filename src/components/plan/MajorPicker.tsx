@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { ChevronDown, ChevronRight, ChevronUp, Search, X } from 'lucide-react-native';
 import { strings } from '../../data/en/strings';
@@ -9,6 +10,7 @@ import type { Faculty, MajorInfo } from '../../plan/types';
 import { border, fonts, minTap, motion, radius, space, useColors } from '../../theme';
 import { useRtlIcon } from '../../utils/rtl';
 import { AppText } from '../AppText';
+import { Button } from '../Button';
 import { IconButton } from '../IconButton';
 import { NoodleGuy } from '../NoodleGuy';
 import { PressableScale } from '../PressableScale';
@@ -113,6 +115,7 @@ export function MajorPicker({ onPick }: Props) {
       <AppText variant="small" tone="muted" accessibilityLiveRegion="polite">
         {found.length ? t.missing : t.none(query.trim())}
       </AppText>
+      <Button label={t.tell} variant="secondary" size="sm" onPress={() => router.push({ pathname: '/report', params: { topic: 'major', where: 'plan' } })} />
     </ScrollView>
   );
 }

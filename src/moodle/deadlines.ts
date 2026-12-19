@@ -1,6 +1,7 @@
 import { MOODLE_URL } from '../config';
 import { decodeEntities } from '../utils/decodeEntities';
 import { callMoodle } from './api';
+import { courseNameOf, type RawCourse } from './courseList';
 
 export type Deadline = {
   key: string; // stable id, e.g. "assign:42", used for "mark as done"
@@ -13,7 +14,6 @@ export type Deadline = {
   url: string;
 };
 
-type Course = { id: number; fullname: string };
 type AssignResponse = {
   courses: { id: number; fullname: string; assignments: { id: number; cmid: number; name: string; duedate: number }[] }[];
 };
@@ -38,7 +38,7 @@ type ActionEvents = {
  */
 export async function fetchDeadlines(token: string, userId: number): Promise<Deadline[]> {
   const nowSec = Math.floor(Date.now() / 1000);
-  const courses = await callMoodle<Course[]>(token, 'core_enrol_get_users_courses', { userid: userId });
+  const courses = await callMoodle<RawCourse[]>(token, 'core_enrol_get_users_courses', { userid: userId });
 
   const courseParams: Record<string, number> = {};
   courses.forEach((c, i) => (courseParams[`courseids[${i}]`] = c.id));
@@ -53,13 +53,13 @@ export async function fetchDeadlines(token: string, userId: number): Promise<Dea
 
   const byKey = new Map<string, Deadline>();
 
-  for (const course of assignData.courses) {
-    for (const a of course.assignments) {
+  for (const course of assignData.courses ?? []) {
+    for (const a of course.assignments ?? []) {
       if (!a.duedate || a.duedate <= nowSec) continue;
       byKey.set(`assign:${a.id}`, {
         key: `assign:${a.id}`,
         courseId: course.id,
-        courseName: decodeEntities(course.fullname),
+        courseName: courseNameOf(course),
         title: decodeEntities(a.name),
         dueAt: a.duedate,
         cmid: a.cmid,
@@ -68,14 +68,14 @@ export async function fetchDeadlines(token: string, userId: number): Promise<Dea
     }
   }
 
-  for (const e of eventData.events) {
+  for (const e of eventData.events ?? []) {
     if (e.timesort <= nowSec) continue;
     const key = e.modulename && e.instance ? `${e.modulename}:${e.instance}` : `event:${e.id}`;
     if (byKey.has(key)) continue;
     byKey.set(key, {
       key,
-      courseId: e.course?.id ?? 0,
-      courseName: decodeEntities(e.course?.fullname ?? ''),
+      courseId: e.course?.id ?? 0, // 0: a date that belongs to no course
+      courseName: e.course ? courseNameOf(e.course) : '',
       title: decodeEntities(e.activityname ?? e.name.replace(/ is due$/i, '')),
       dueAt: e.timesort,
       cmid: Number(/[?&]id=(\d+)/.exec(e.url ?? '')?.[1]) || undefined,

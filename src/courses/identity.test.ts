@@ -16,6 +16,17 @@ test('icons: guessed from BAU course names', () => {
     ['Biology Lab', 'dna'],
     ['Research Lab', 'microscope'],
     ['Seminar', 'notebook'],
+    // other faculties
+    ['Islamic Civilization', 'globe'],
+    ['Civil Engineering Drawings', 'building'],
+    ['Medical Sociology', 'stethoscope'],
+    ['Dental Anatomy', 'dna'],
+    ['Oral Surgery I', 'stethoscope'],
+    ['Physical Therapy Practice', 'stethoscope'],
+    ['Pharmacotherapeutics II', 'pill'],
+    ['Wireless Communication Systems', 'cpu'],
+    ['Compiler Construction', 'building'],
+    ['القانون المدني', 'scale'],
   ];
   for (const [name, icon] of cases) assert.equal(guessIcon(name), icon, name);
 });

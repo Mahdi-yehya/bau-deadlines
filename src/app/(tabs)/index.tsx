@@ -44,7 +44,7 @@ export default function Home() {
   // Look for new material quietly in the background of the home screen (the badge updates).
   const userId = user?.userid ?? null;
   const lookForMaterial = useCallback(() => {
-    if (token && userId !== null) checkMaterial(token, userId).catch(() => {});
+    if (token) checkMaterial(token, userId).catch(() => {});
   }, [token, userId]);
   useEffect(lookForMaterial, [lookForMaterial]);
   const [course, setCourse] = useState<number | null>(null);
@@ -52,14 +52,14 @@ export default function Home() {
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [now, setNow] = useState(() => new Date());
 
-  // First time on home after logging in: offer reminders. Otherwise keep the background check running.
+  // First time on home after logging in: the short guide (major, reminders). Otherwise keep the background check running.
   useEffect(() => {
     let active = true;
     (async () => {
       const prefs = await loadPrefs();
       if (!active) return;
       if (!prefs.introSeen) {
-        router.push('/reminders');
+        router.push('/start');
       } else if ((await getPermission()).granted) {
         startBackgroundRefresh();
       }
@@ -89,7 +89,7 @@ export default function Home() {
   // Course chips: only courses that have something due.
   const courses = useMemo(() => {
     const seen = new Map<number, string>();
-    rows.forEach((r) => seen.set(r.courseId, r.courseName));
+    rows.forEach((r) => r.courseId && seen.set(r.courseId, r.courseName));
     return [...seen.entries()];
   }, [rows]);
   const visible = course === null ? rows : rows.filter((r) => r.courseId === course);
@@ -180,7 +180,7 @@ export default function Home() {
       exiting={FadeOut.duration(motion.base)}
       layout={LinearTransition.springify().damping(20)}
     >
-      <DeadlineCard item={r} hero={hero} onDone={onDone} onOpen={onOpen} />
+      <DeadlineCard item={r} hero={hero} onDone={onDone} onOpen={r.courseId ? onOpen : undefined} />
     </Animated.View>
   );
 
@@ -239,7 +239,7 @@ export default function Home() {
         {data.status === 'loading' && <DeadlinesSkeleton />}
 
         {data.status === 'error' && (
-          <StateMessage scene="offline" title={t.error.title} body={t.error.body} actionLabel={t.error.retry} onAction={data.retry} />
+          <StateMessage scene="offline" title={t.error.title} body={t.error.body} actionLabel={t.error.retry} onAction={data.retry} report="today" />
         )}
 
         {data.status === 'ready' && (

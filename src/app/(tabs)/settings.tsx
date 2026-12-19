@@ -1,19 +1,29 @@
 import { useState } from 'react';
 import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LogOut } from 'lucide-react-native';
+import { ChevronRight, LogOut, MessageSquareWarning, ShieldCheck } from 'lucide-react-native';
 import { useAuth } from '../../auth/AuthContext';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import { PressableScale } from '../../components/PressableScale';
 import { RemindersSettings } from '../../components/RemindersSettings';
 import { strings } from '../../data/en/strings';
-import { space, useColors } from '../../theme';
+import { appVersion } from '../../report/about';
+import { border, radius, space, useColors } from '../../theme';
+import { useRtlIcon } from '../../utils/rtl';
+
+const LINKS = [
+  { href: '/report', Icon: MessageSquareWarning, words: strings.report },
+  { href: '/privacy', Icon: ShieldCheck, words: strings.privacy },
+] as const;
 
 /** The Settings tab: who you're signed in as, reminders, and log out. */
 export default function Settings() {
   const t = strings.account;
   const c = useColors();
   const { user, signOut } = useAuth();
+  const forward = useRtlIcon();
   const [busy, setBusy] = useState(false);
 
   const logout = async () => {
@@ -54,12 +64,42 @@ export default function Settings() {
 
         <RemindersSettings />
 
+        <View style={styles.section}>
+          <AppText variant="section" accessibilityRole="header">
+            {t.help}
+          </AppText>
+          <View style={[styles.list, { borderColor: c.line, backgroundColor: c.surface }]}>
+            {LINKS.map(({ href, Icon, words }, i) => (
+              <PressableScale
+                key={href}
+                accessibilityRole="button"
+                accessibilityLabel={`${words.title}. ${words.detail}`}
+                onPress={() => router.push(href)}
+                pressedScale={0.98}
+                style={[styles.row, i > 0 && { borderTopWidth: 1, borderColor: c.skeleton }]}
+              >
+                <Icon size={22} color={c.text} strokeWidth={2} />
+                <View style={styles.rowText}>
+                  <AppText variant="bodyStrong">{words.title}</AppText>
+                  <AppText variant="small" tone="muted">
+                    {words.detail}
+                  </AppText>
+                </View>
+                <ChevronRight size={20} color={c.text} strokeWidth={2.25} style={forward} />
+              </PressableScale>
+            ))}
+          </View>
+        </View>
+
         <View style={styles.footer}>
           <AppText variant="small" tone="muted">
             {t.logoutNote}
           </AppText>
           <Button label={t.logout} icon={LogOut} variant="secondary" onPress={confirm} loading={busy} fullWidth />
         </View>
+        <AppText variant="small" tone="muted">
+          {t.version(appVersion)}
+        </AppText>
       </ScrollView>
     </SafeAreaView>
   );
@@ -70,4 +110,8 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.xxl, gap: space.xxl },
   who: { gap: space.xs },
   footer: { gap: space.sm },
+  section: { gap: space.md },
+  list: { borderWidth: border.card, borderRadius: radius.card, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm, minHeight: 64 },
+  rowText: { flex: 1, gap: 2 },
 });
