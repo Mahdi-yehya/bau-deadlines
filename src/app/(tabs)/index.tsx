@@ -236,7 +236,7 @@ export default function Home() {
             <AppText variant="label" tone="muted" style={styles.date}>
               {dateLine.toUpperCase()}
             </AppText>
-            <NoodleAICard line={line} questions={['plan', exams.length > 0 ? 'exam' : 'news']} ready={material.loaded} />
+            <NoodleAICard line={line} ready={material.loaded} />
             {courses.length > 1 && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipRow}>
                 <CourseChip label={t.allCourses} selected={course === null} onPress={() => setCourse(null)} />

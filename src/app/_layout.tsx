@@ -14,7 +14,7 @@ import {
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../auth/AuthContext';
-import { IntroAnimation } from '../components/IntroAnimation';
+import { IntroAnimation, IntroPlaying } from '../components/IntroAnimation';
 // Defines the background deadline check; must load with the app, before any screen.
 import '../reminders/backgroundRefresh';
 import { configureNotifications, onMaterialAlertOpened } from '../reminders/notifications';
@@ -91,7 +91,7 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
 
   const signedIn = status === 'signedIn';
   return (
-    <>
+    <IntroPlaying.Provider value={showIntro}>
       <StatusBar style={showIntro || !dark ? 'dark' : 'light'} />
       <Stack
         screenOptions={{
@@ -121,6 +121,6 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
       </Stack>
       {/* Plays over the first screen, which is already loaded underneath */}
       {showIntro && <IntroAnimation onDone={endIntro} />}
-    </>
+    </IntroPlaying.Provider>
   );
 }

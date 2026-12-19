@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { createContext, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
@@ -14,6 +14,9 @@ import Animated, {
 import { brand, space } from '../theme';
 import { N_HIDDEN, NoodleN } from './NoodleN';
 import { Wordmark } from './Wordmark';
+
+/** True while the intro covers the app, so things worth seeing can wait for it. */
+export const IntroPlaying = createContext(false);
 
 /** Total length of the intro, in ms. */
 export const INTRO_MS = 2800;

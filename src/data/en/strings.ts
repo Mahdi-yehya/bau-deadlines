@@ -51,7 +51,6 @@ export const strings = {
   ask: {
     ai: 'AI',
     openHint: 'Opens the chat',
-    quick: { plan: 'Plan my study week', exam: 'When is my next exam?', news: 'What did my doctors announce lately?' },
     intro: 'Ask about your deadlines, exams and what your doctors posted.',
     suggestions: ['Plan my study for this week', 'When is my next exam?', 'What did my doctors announce lately?', 'What’s due before Monday?'],
     consentTitle: 'Before you ask',

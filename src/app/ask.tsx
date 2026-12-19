@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,17 +24,13 @@ const HISTORY_SENT = 15; // the server takes at most 16 messages
 
 /**
  * Ask noodle: questions about your deadlines, exams and course updates, answered by Claude
- * through noodle's server. Opened with ?quick=plan (a button on the Today screen), it asks that
- * question straight away; only noodle's own questions work there, never free text from a link. The conversation lives only on this screen; nothing is saved.
+ * through noodle's server. The conversation lives only on this screen; nothing is saved.
  */
 export default function AskScreen() {
   const t = strings.ask;
   const c = useColors();
   const back = useRtlIcon();
   const { token } = useAuth();
-  const { quick } = useLocalSearchParams<{ quick?: string }>();
-  const quickQuestion = Object.entries(t.quick).find(([key]) => key === quick)?.[1];
-  const quickAsked = useRef(false);
   const context = useAskContext();
   const [consent, setConsent] = useState<boolean | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -82,13 +78,6 @@ export default function AskScreen() {
     send(history);
   };
 
-  // A question tapped on the Today screen: ask it once, after the notice and once the data is ready.
-  useEffect(() => {
-    if (!quickQuestion || quickAsked.current || !consent || !token || context === null) return;
-    quickAsked.current = true;
-    ask(quickQuestion);
-  });
-
   // A failed question stays on screen; "Try again" sends it once more.
   const retry = () => send(messages);
 
@@ -96,7 +85,6 @@ export default function AskScreen() {
     haptic.tap();
     setMessages([]);
     setError(null);
-    router.setParams({ quick: undefined }); // back to the suggestions
   };
 
   return (
@@ -128,7 +116,7 @@ export default function AskScreen() {
             </Animated.View>
           )}
 
-          {consent && messages.length === 0 && !quickQuestion && (
+          {consent && messages.length === 0 && (
             <Animated.View entering={FadeIn.duration(motion.base)} style={styles.empty}>
               <AppText variant="lead">{t.intro}</AppText>
               <View style={styles.suggestions}>
