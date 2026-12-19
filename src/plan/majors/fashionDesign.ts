@@ -9,6 +9,9 @@ import { universityRequirements } from './universityRequirements.ts';
  * - 12 to 18 credits a semester: Rules and Regulations, catalogue 2020-2021
  * 
  * Semester 6 has 21 credits in BAU's own plan.
+ *
+ * Where BAU's pages disagree, or ask for something the plan doesn't have in time:
+ * - FASD 402: the catalogue asks for FASD 401 and FASD 403, its own page for FASD 401. Its page is used
  */
 export const fashionDesign = (): Major =>
   compose({
@@ -29,11 +32,11 @@ export const fashionDesign = (): Major =>
     { code: 'ARTD 209', title: 'Freehand Drawing', credits: 3, semester: 1, unsure: true },
     { code: 'ENGL 001', title: 'General English', credits: 2, semester: 1 },
 
-    { code: 'ARTD 206', title: 'History of Arts II', credits: 3, semester: 2, unsure: true },
+    { code: 'ARTD 206', title: 'History of Arts II', credits: 3, semester: 2, pre: ['ARTD 205'] },
     { code: 'FASD 202', title: 'Fashion Design Studio I', credits: 4, semester: 2, pre: ['ARTD 201'] },
     { code: 'FASD 204', title: 'Pattern Making', credits: 3, semester: 2, unsure: true },
     { code: 'FASD 208', title: 'Computer Aided Design for Fashion Design', credits: 3, semester: 2, pre: ['ARTD 207'] },
-    { code: 'FASD 210', title: 'Fashion Illustration', credits: 3, semester: 2, unsure: true },
+    { code: 'FASD 210', title: 'Fashion Illustration', credits: 3, semester: 2, pre: ['ARTD 209'] },
     { code: 'ARAB 001', title: 'Arabic Language', credits: 2, semester: 2 },
 
     { code: 'ARTD 309', title: 'Environmental Psychology', credits: 3, semester: 3, unsure: true },
@@ -55,7 +58,7 @@ export const fashionDesign = (): Major =>
     { code: 'FASD 405', title: 'Fashion Portfolio', credits: 3, semester: 5, pre: ['FASD 208'] },
     { code: 'FASD 407', title: 'Internship in Fashion Design', credits: 1, semester: 5, unsure: true },
 
-    { code: 'FASD 402', title: 'Fashion Design Senior Project', credits: 6, semester: 6, pre: ['FASD 401', 'FASD 403'] },
+    { code: 'FASD 402', title: 'Fashion Design Senior Project', credits: 6, semester: 6, pre: ['FASD 401'] },
     { code: 'FASD 404', title: 'Fashion Design Professional Practice and Ethics', credits: 3, semester: 6, unsure: true },
 
     { code: 'FASD 220', title: 'Semiotics', credits: 3, unsure: true },

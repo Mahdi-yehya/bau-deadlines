@@ -25,12 +25,12 @@ export const computationalPhysics = (): Major =>
     { code: 'CHEM 241', title: 'Principles of Chemistry', credits: 3, semester: 1, unsure: true },
     { code: 'CHEM 241L', title: 'Principles of Chemistry Laboratory', credits: 1, semester: 1, co: ['CHEM 241'] },
     { code: 'CMPS 241', title: 'Introduction to Programming', credits: 3, semester: 1, unsure: true },
-    { code: 'MATH 241', title: 'Calculus and Analytical Geometry', credits: 3, semester: 1, unsure: true },
+    { code: 'MATH 241', title: 'Calculus and Analytical Geometry', credits: 3, semester: 1 },
     { code: 'PHYS 243', title: 'General Physics', credits: 3, semester: 1, unsure: true },
     { code: 'PHYS 243L', title: 'General Physics Laboratory', credits: 1, semester: 1, co: ['PHYS 243'] },
     { code: 'ENGL 001', title: 'General English', credits: 2, semester: 1 },
 
-    { code: 'MATH 242', title: 'Probability and Statistics', credits: 3, semester: 2, unsure: true },
+    { code: 'MATH 242', title: 'Probability and Statistics', credits: 3, semester: 2 },
     { code: 'MATH 244', title: 'Ordinary Differential Equations', credits: 3, semester: 2, pre: ['MATH 241'] },
     { code: 'PHYS 242', title: 'Thermal Physics', credits: 2, semester: 2, unsure: true },
     { code: 'PHYS 242L', title: 'Thermal Physics Laboratory', credits: 1, semester: 2, co: ['PHYS 242'] },
@@ -65,9 +65,9 @@ export const computationalPhysics = (): Major =>
     { code: 'PHYS 444', title: 'Senior Project', credits: 2, semester: 6, unsure: true },
     { code: 'PHYS 446', title: 'Statistical Physics', credits: 3, semester: 6, pre: ['PHYS 242'] },
 
-    { code: 'CMPS 342', title: 'Database Systems', credits: 3, unsure: true },
+    { code: 'CMPS 342', title: 'Database Systems', credits: 3, pre: ['CMPS 242'] },
     { code: 'PHYS 455', title: 'Computational Physics', credits: 3, unsure: true },
-    { code: 'PHYS 458', title: 'Applied Computational Electromagnetic', credits: 3, unsure: true },
+    { code: 'PHYS 458', title: 'Applied Computational Electromagnetic', credits: 3 },
     ...universityRequirements,
   ],
   blocks: [

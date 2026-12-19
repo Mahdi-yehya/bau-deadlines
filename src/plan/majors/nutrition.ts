@@ -42,7 +42,7 @@ export const nutrition = (): Major =>
 
     { code: 'HESC 301', title: 'Psychosocial Aspects of Health and Illness', credits: 2, semester: 3, unsure: true },
     { code: 'NUTR 313', title: 'Food Chemistry', credits: 3, semester: 3, pre: ['CHEM 215'] },
-    { code: 'NUTR 315', title: 'Human Nutrition & Metabolism', credits: 3, semester: 3, pre: ['BCHM 215', 'NUTR 212'] },
+    { code: 'NUTR 315', title: 'Human Nutrition & Metabolism', credits: 3, semester: 3, pre: ['NUTR 212', 'BCHM 215'] },
     { code: 'NUTR 319', title: 'Meal and Diet Planning', credits: 3, semester: 3, pre: ['NUTR 212'] },
     { code: 'NUTR 322', title: 'Assessment of Nutritional Status', credits: 3, semester: 3, pre: ['NUTR 212'] },
     { code: 'MCOM 003', title: 'Communication Skills', credits: 2, semester: 3, unsure: true },

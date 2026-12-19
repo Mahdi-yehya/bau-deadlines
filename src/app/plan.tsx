@@ -45,6 +45,9 @@ import { border, minTap, motion, radius, space, useColors } from '../theme';
 import { haptic } from '../utils/haptics';
 import { useRtlIcon } from '../utils/rtl';
 
+/** "You can also take" starts with this many semesters after the next one. */
+const SOON = 2;
+
 type ViewProps = { major: Major; state: PlanState; open: (course: PlanCourse) => void };
 
 /** Every list you choose from: the major's own electives, then BAU's shared lists. */
@@ -165,6 +168,7 @@ function Finished({ courses }: { courses: PlanCourse[] }) {
 function NextSemester({ major, state, open }: ViewProps) {
   const t = strings.plan;
   const c = useColors();
+  const [showFar, setShowFar] = useState(false);
   const n = nextSemester(major, state);
   const picked = n.codes.map((code) => courseOf(major, code)!);
   const others = major.courses.filter((x) => !n.codes.includes(x.code) && statusOf(major, state, x) === 'open');
@@ -193,6 +197,9 @@ function NextSemester({ major, state, open }: ViewProps) {
     <CourseRow key={x.code} course={x} note={[x.semester ? t.next.later(termName(major, x.semester)) : null, note(x)].filter(Boolean).join(' · ')} onPress={() => open(x)} trailing={<IconButton icon={Plus} label={x.credits ? t.next.addCourse(x.title) : t.next.setCredits(x.title)} onPress={() => (x.credits ? toggle(x) : open(x))} />} />
   );
   const required = others.filter((x) => x.semester !== undefined);
+  // Without prerequisites, even a last-semester course is open on day one. Those stay behind a button.
+  const soon = required.filter((x) => x.semester! <= term + SOON);
+  const far = required.length - soon.length;
   const rooms = KINDS.filter((kind) => n.room[kind] > 0);
   // Full lists have nothing left to offer.
   const lists = listsOf(major, state)
@@ -250,7 +257,8 @@ function NextSemester({ major, state, open }: ViewProps) {
           <AppText variant="card" accessibilityRole="header">
             {t.next.add}
           </AppText>
-          {required.map(addRow)}
+          {(showFar ? required : soon).map(addRow)}
+          {far > 0 && !showFar && <Button label={t.next.far(far)} variant="ghost" size="sm" onPress={() => setShowFar(true)} fullWidth />}
         </View>
       )}
       {lists.length > 0 && (

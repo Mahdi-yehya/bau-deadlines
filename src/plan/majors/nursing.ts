@@ -40,11 +40,11 @@ export const nursing = (): Major =>
     { code: 'NURS 216', title: 'Adult Health Nursing I: Theory', credits: 3, semester: 2, pre: ['NURS 207'] },
     { code: 'NURS 218', title: 'Adult Health Nursing I: Practice', credits: 2, semester: 2, co: ['NURS 216'] },
     { code: 'NURS 220', title: 'Health Assessment Across the Life Span', credits: 2, semester: 2, unsure: true },
-    { code: 'NURS 222', title: 'Emergency Care Nursing: Theory', credits: 3, semester: 2, co: ['NURS 207'] },
+    { code: 'NURS 222', title: 'Emergency Care Nursing: Theory', credits: 3, semester: 2, pre: ['NURS 207'] },
     { code: 'NURS 224', title: 'Pharmacology for Nurses', credits: 3, semester: 2, pre: ['PATH 203'] },
     { code: 'ARAB 001', title: 'Arabic Language', credits: 2, semester: 2 },
 
-    { code: 'NURS 226', title: 'Emergency Care Nursing: Practice', credits: 2, semester: 3, co: ['NURS 222'] },
+    { code: 'NURS 226', title: 'Emergency Care Nursing: Practice', credits: 2, semester: 3, pre: ['NURS 222'] },
 
     { code: 'HESC 301', title: 'Psychosocial Aspects of Health and Illness', credits: 2, semester: 4, unsure: true },
     { code: 'NURS 307', title: 'Adult Health Nursing II: Theory', credits: 3, semester: 4, pre: ['NURS 216'] },
@@ -71,7 +71,7 @@ export const nursing = (): Major =>
     { code: 'NURS 406', title: 'Community and Gerontological Health Nursing: Theory', credits: 3, semester: 8, pre: ['NURS 310', 'NURS 318', 'NURS 405'] },
     { code: 'NURS 408', title: 'Community and Gerontological Health Nursing: Practice', credits: 2, semester: 8, co: ['NURS 406'] },
     { code: 'NURS 410', title: 'Leadership and Management in Nursing', credits: 3, semester: 8, pre: ['NURS 310'] },
-    { code: 'NURS 416', title: 'Practicum II and Independent Project', credits: 4, semester: 8, co: ['NURS 322'] },
+    { code: 'NURS 416', title: 'Practicum II and Independent Project', credits: 4, semester: 8, pre: ['NURS 322'] },
 
     { code: 'NURS 211', title: 'Therapeutic Nutrition', credits: 2, unsure: true },
     { code: 'NURS 212', title: 'Health Concepts', credits: 2, unsure: true },

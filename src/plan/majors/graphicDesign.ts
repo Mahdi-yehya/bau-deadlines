@@ -29,7 +29,7 @@ export const graphicDesign = (): Major =>
     { code: 'ARTD 209', title: 'Freehand Drawing', credits: 3, semester: 1, unsure: true },
     { code: 'ENGL 001', title: 'General English', credits: 2, semester: 1 },
 
-    { code: 'ARTD 206', title: 'History of Arts II', credits: 3, semester: 2, unsure: true },
+    { code: 'ARTD 206', title: 'History of Arts II', credits: 3, semester: 2, pre: ['ARTD 205'] },
     { code: 'GRAD 202', title: 'Graphic Design Studio I', credits: 4, semester: 2, pre: ['ARTD 201'] },
     { code: 'GRAD 204', title: 'Theory and Philosophy of Visual Communication', credits: 3, semester: 2, unsure: true },
     { code: 'GRAD 208', title: 'Computer Graphics', credits: 3, semester: 2, unsure: true },

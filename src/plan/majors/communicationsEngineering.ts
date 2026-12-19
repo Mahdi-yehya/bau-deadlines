@@ -10,6 +10,7 @@ import { universityRequirements } from './universityRequirements.ts';
  * Where BAU's pages disagree, or ask for something the plan doesn't have in time:
  * - COME 221: the plan's table asks for POWE 212 and ENGR 002, its own page for POWE 212. The first is used
  * - COMP 426: the plan's table asks for COMP 321, its own page for COMP 325 or COMP 328. The first is used
+ * - COME 592: the plan's table asks for COME 380, its own page for COME 485. The first is used
  * - COME 501: the plan's table asks for ENGR 500, its own page for nothing. The first is used
  * - COME 502: the plan's table asks for COME 501, its own page for nothing. The first is used
  */

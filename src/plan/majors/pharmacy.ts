@@ -9,7 +9,10 @@ import { universityRequirements } from './universityRequirements.ts';
  * - 12 to 18 credits a semester, 9 in summer: Rules and Regulations, catalogue 2020-2021
  *
  * Where BAU's pages disagree, or ask for something the plan doesn't have in time:
+ * - PHAR 461: the 2020-2021 catalogue asks for PHAR 272, its own page for PHAR 375. Its page is used
+ * - PHAR 471: the 2020-2021 catalogue asks for PHAR 273 and PHAR 360, its own page for PHAR 282. Its page is used
  * - PHAR 564 asks for PHAR 435, not in the plan
+ * - PHAR 591: the 2020-2021 catalogue asks for PHAR 362 and PHAR 584, its own page for PHAR 472 and PHAR 362. Its page is used
  * - PHAR 599: any of PHAR 464, PHAR 474. PHAR 464 is used
  */
 export const pharmacy = (): Major =>
@@ -73,13 +76,13 @@ export const pharmacy = (): Major =>
     { code: 'PHAR 372', title: 'Medicinal Chemistry II', credits: 3, semester: 8, pre: ['PHAR 363'] },
     { code: 'PHAR 373', title: 'Pharmacology I', credits: 1, semester: 8, pre: ['PHAR 365'] },
     { code: 'PHAR 374', title: 'Pharmacotherapeutics I', credits: 2, semester: 8, co: ['PHAR 373'] },
-    { code: 'PHAR 375', title: 'Pharmacy Practice IV', credits: 2, semester: 8, pre: ['PHAR 366'], co: ['PHAR 374'] },
+    { code: 'PHAR 375', title: 'Pharmacy Practice IV', credits: 2, semester: 8, pre: ['PHAR 366'] },
     { code: 'PHAR 376', title: 'Integrated Case-Based Learning I (ICBL I)', credits: 2, semester: 8, pre: ['PHAR 275'], co: ['PHAR 374'] },
 
     { code: 'PHAR 380', title: 'Pharmacy Practice Experience III', credits: 4, semester: 9, pre: ['PHAR 375', 'PHAR 376'] },
 
     { code: 'PHAR 460', title: 'Biopharmaceutics and Pharmacokinetics', credits: 3, semester: 10, pre: ['PHAR 281'] },
-    { code: 'PHAR 461', title: 'Recent Approaches in Phytotherapy', credits: 2, semester: 10, pre: ['PHAR 272'] },
+    { code: 'PHAR 461', title: 'Recent Approaches in Phytotherapy', credits: 2, semester: 10, pre: ['PHAR 375'] },
     { code: 'PHAR 462', title: 'Medicinal Chemistry III', credits: 3, semester: 10, pre: ['PHAR 363'] },
     { code: 'PHAR 463', title: 'Pharmacology II', credits: 1, semester: 10, pre: ['PHAR 365'] },
     { code: 'PHAR 464', title: 'Pharmacotherapeutics II', credits: 2, semester: 10, co: ['PHAR 463'] },
@@ -87,7 +90,7 @@ export const pharmacy = (): Major =>
     { code: 'PHAR 466', title: 'Integrated Case-Based Learning II (ICBL II)', credits: 2, semester: 10, pre: ['PHAR 376'], co: ['PHAR 464'] },
 
     { code: 'PHAR 470', title: 'Pharmaceutical Manufacturing', credits: 3, semester: 11, pre: ['PHAR 361'] },
-    { code: 'PHAR 471', title: 'Phytochemistry', credits: 3, semester: 11, pre: ['PHAR 273', 'PHAR 360'] },
+    { code: 'PHAR 471', title: 'Phytochemistry', credits: 3, semester: 11, pre: ['PHAR 282'] },
     { code: 'PHAR 472', title: 'Pharmacology III', credits: 1, semester: 11, pre: ['PHAR 365'] },
     { code: 'PHAR 473', title: 'Pharmacotherapeutics III', credits: 2, semester: 11, pre: ['PHAR 371'], co: ['PHAR 472'] },
     { code: 'PHAR 474', title: 'Pharmacotherapeutics IV', credits: 2, semester: 11, co: ['PHAR 472'] },
@@ -103,8 +106,8 @@ export const pharmacy = (): Major =>
     { code: 'PHAR 585', title: 'Pharmacotherapeutics VI', credits: 2, semester: 13, co: ['PHAR 584'] },
 
     { code: 'PHAR 549', title: 'Public Health', credits: 1, semester: 14, pre: ['PHAR 371'] },
-    { code: 'PHAR 577', title: 'Pharmacy Practice Experience V', credits: 6, semester: 14, pre: ['PHAR 466', 'PHAR 476', 'PHAR 480'] },
-    { code: 'PHAR 578', title: 'Pharmacy Practice Experience VI', credits: 6, semester: 14, pre: ['PHAR 466', 'PHAR 476', 'PHAR 480'], co: ['PHAR 549', 'PHAR 579'] },
+    { code: 'PHAR 577', title: 'Pharmacy Practice Experience V', credits: 6, semester: 14, pre: ['PHAR 466', 'PHAR 476', 'PHAR 480'], co: ['PHAR 579', 'PHAR 549'] },
+    { code: 'PHAR 578', title: 'Pharmacy Practice Experience VI', credits: 6, semester: 14, pre: ['PHAR 466', 'PHAR 476', 'PHAR 480'], co: ['PHAR 579', 'PHAR 549'] },
     { code: 'PHAR 579', title: 'Pharmaceutical Legislations', credits: 1, semester: 14, unsure: true },
     { code: 'PHAR 586', title: 'Inter-Professional Education', credits: 2, semester: 14, pre: ['PHAR 476'] },
 
@@ -121,7 +124,7 @@ export const pharmacy = (): Major =>
     { code: 'PHAR 588', title: 'Pain Management', credits: 1, pre: ['PHAR 548'] },
     { code: 'PHAR 589', title: 'Oncology Supportive Care', credits: 1, pre: ['PHAR 462'] },
     { code: 'PHAR 590', title: 'Clinical Nutrition', credits: 1, pre: ['PHAR 461'] },
-    { code: 'PHAR 591', title: 'Selected Autoimmune Disorders', credits: 2, pre: ['PHAR 362', 'PHAR 584'] },
+    { code: 'PHAR 591', title: 'Selected Autoimmune Disorders', credits: 2, pre: ['PHAR 472', 'PHAR 362'], co: ['PHAR 584'] },
     { code: 'PHAR 592', title: 'Clinical Pharmacokinetics', credits: 1, pre: ['PHAR 460'] },
     { code: 'PHAR 593', title: 'Hospital Pharmacy', credits: 1, pre: ['PHAR 465'] },
     { code: 'PHAR 594', title: 'Principles of Pharmacoeconomics', credits: 1, pre: ['PHAR 275', 'PHAR 465'] },

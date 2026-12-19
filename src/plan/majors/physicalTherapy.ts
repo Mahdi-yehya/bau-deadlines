@@ -13,6 +13,11 @@ import { universityRequirements } from './universityRequirements.ts';
  *
  * Where BAU's pages disagree, or ask for something the plan doesn't have in time:
  * - PATH 203 asks for NURS 215, not in the plan
+ * - PHTH 319: the 2020-2021 catalogue asks for ANAT 203, its own page for ANAT 203 and ANAT 204. Its page is used
+ * - PHTH 314: the 2020-2021 catalogue asks for ANAT 203 and PHYL 205, its own page for ANAT 203 and PHYL 211. Its page is used
+ * - PHTH 314 asks for PHYL 211, not in the plan
+ * - PHTH 316: the 2020-2021 catalogue asks for ANAT 203 and ANAT 204, its own page for ANAT 203 and ANAT 204 and PHYL 205. Its page is used
+ * - PHTH 250: the 2020-2021 catalogue asks for PHTH 211, its own page for PHTH 211 and PHTH 213. Its page is used
  */
 export const physicalTherapy = (): Major =>
   compose({
@@ -63,14 +68,14 @@ export const physicalTherapy = (): Major =>
 
     { code: 'PHTH 315', title: 'Musculoskeletal Physical Therapy II', credits: 3, semester: 5, pre: ['ANAT 204'] },
     { code: 'PHTH 317', title: 'Neuromuscular PT II', credits: 3, semester: 5, pre: ['ANAT 204'] },
-    { code: 'PHTH 319', title: 'Imaging and Diagnostics in Physical Therapy', credits: 2, semester: 5, pre: ['ANAT 203'] },
+    { code: 'PHTH 319', title: 'Imaging and Diagnostics in Physical Therapy', credits: 2, semester: 5, pre: ['ANAT 203', 'ANAT 204'] },
     { code: 'PHTH 325', title: 'Musculoskeletal Physical Therapy II Laboratory', credits: 1, semester: 5, unsure: true },
     { code: 'PHTH 327', title: 'Neuromuscular Physical Therapy II Laboratory', credits: 1, semester: 5, unsure: true },
     { code: 'PHTH 335', title: 'MUSCULOSKELETAL PT Practice I', credits: 3, semester: 5, pre: ['PHTH 211'] },
     { code: 'PHTH 337', title: 'Neuromuscular Physical Therapy Practice I', credits: 3, semester: 5, pre: ['PHTH 211'] },
 
-    { code: 'PHTH 314', title: 'Cardiopulmonary Physical Therapy', credits: 3, semester: 6, pre: ['ANAT 203', 'PHYL 205'] },
-    { code: 'PHTH 316', title: 'Medical Surgical PT', credits: 3, semester: 6, pre: ['ANAT 203', 'ANAT 204'] },
+    { code: 'PHTH 314', title: 'Cardiopulmonary Physical Therapy', credits: 3, semester: 6, pre: ['ANAT 203'], asks: 'PHYL 211' },
+    { code: 'PHTH 316', title: 'Medical Surgical PT', credits: 3, semester: 6, pre: ['ANAT 203', 'ANAT 204', 'PHYL 205'] },
     { code: 'PHTH 324', title: 'Cardiopulmonary Physical Therapy Laboratory', credits: 1, semester: 6, unsure: true },
     { code: 'PHTH 336', title: 'Musculoskeletal Physical Therapy Practice II', credits: 3, semester: 6, pre: ['PHTH 211'] },
     { code: 'PHTH 338', title: 'Neuromuscular Physical Therapy Practice II', credits: 3, semester: 6, pre: ['PHTH 211'] },
@@ -86,13 +91,13 @@ export const physicalTherapy = (): Major =>
     { code: 'PHTH 434', title: 'Geriatric Physical Therapy Practice', credits: 2, semester: 8, pre: ['PHTH 211'] },
     { code: 'PHTH 436', title: 'Research Project', credits: 2, semester: 8, pre: ['PHTH 211'] },
 
-    { code: 'PHTH 250', title: 'Health Promotion and Wellness Practice', credits: 3, pre: ['PHTH 211'] },
+    { code: 'PHTH 250', title: 'Health Promotion and Wellness Practice', credits: 3, pre: ['PHTH 211', 'PHTH 213'] },
     { code: 'PHTH 252', title: 'Manual Therapy Practice', credits: 3, pre: ['PHTH 211'] },
     { code: 'PHTH 450', title: 'Functional Taping Practice', credits: 3, pre: ['PHTH 211'] },
     { code: 'PHTH 451', title: "Practice of Physical Therapy in Women's Health", credits: 3, pre: ['PHTH 211'] },
     { code: 'PHTH 452', title: 'Vestibular and Balance Rehabilitation Practice', credits: 3, pre: ['PHTH 211'] },
     { code: 'PHTH 453', title: 'Current Practices in Physical Therapy Care', credits: 3, pre: ['PHTH 211'] },
-    { code: 'PHTH 455', title: 'Evidence Based Inquiry in Physical Therapy', credits: 3, unsure: true },
+    { code: 'PHTH 455', title: 'Evidence Based Inquiry in Physical Therapy', credits: 3, pre: ['PHTH 211'] },
     ...universityRequirements,
   ],
   blocks: [

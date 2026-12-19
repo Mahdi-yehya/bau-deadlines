@@ -222,6 +222,7 @@ export const strings = {
       lists: 'Choose from BAU’s lists',
       setCredits: (course: string) => `Set the credits of ${course} first`,
       add: 'You can also take',
+      far: (n: number) => (n === 1 ? 'Show 1 course from later semesters' : `Show ${n} courses from later semesters`),
       later: (term: string) => `BAU puts it in ${term}`,
       addCourse: (course: string) => `Add ${course}`,
       removeCourse: (course: string) => `Remove ${course}`,

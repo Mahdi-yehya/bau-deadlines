@@ -9,6 +9,11 @@ import { universityRequirements } from './universityRequirements.ts';
  * - 12 to 18 credits a semester: Rules and Regulations, catalogue 2020-2021
  * 
  * Semester 6 has 21 credits in BAU's own plan.
+ *
+ * Where BAU's pages disagree, or ask for something the plan doesn't have in time:
+ * - INTD 202: the catalogue asks for INTD 201, its own page for ARTD 201. Its page is used
+ * - INTD 304: the catalogue asks for INTD 304, its own page for INTD 303. Its page is used
+ * - INTD 402: the catalogue asks for INTD 401, its own page for INTD 401 and INTD 403. Its page is used
  */
 export const interiorDesign = (): Major =>
   compose({
@@ -29,7 +34,7 @@ export const interiorDesign = (): Major =>
     { code: 'ARTD 209', title: 'Freehand Drawing', credits: 3, semester: 1, unsure: true },
     { code: 'ENGL 001', title: 'General English', credits: 2, semester: 1 },
 
-    { code: 'ARTD 206', title: 'History of Arts II', credits: 3, semester: 2, unsure: true },
+    { code: 'ARTD 206', title: 'History of Arts II', credits: 3, semester: 2, pre: ['ARTD 205'] },
     { code: 'INTD 202', title: 'Interior Design Studio I', credits: 4, semester: 2, pre: ['ARTD 201'] },
     { code: 'INTD 204', title: 'Building Systems', credits: 3, semester: 2, unsure: true },
     { code: 'INTD 208', title: 'Computer Aided Drafting and Design II', credits: 3, semester: 2, pre: ['ARTD 207'] },

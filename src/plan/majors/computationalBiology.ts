@@ -9,9 +9,13 @@ import { universityRequirements } from './universityRequirements.ts';
  * - 12 to 18 credits a semester: Rules and Regulations, catalogue 2020-2021
  * 
  * The page only says how many university credits each semester has. The mandatory ones it names fill the first of them.
+ * BIOL 336, 432 and 433: their own pages ask for BIOL 232, which this track does not have. Its table asks for the first Biology course.
  *
  * Where BAU's pages disagree, or ask for something the plan doesn't have in time:
+ * - BIOL 336L: the program page's own table asks for BIOL 233, its own page for nothing. Its page is used
+ * - BIOL 433: the program page's own table asks for BIOL 233, its own page for BIOL 232. Its page is used
  * - CMPS 342: CBIO 301 is asked for before it, but both are in term 5: taken together
+ * - BIOL 432: the program page's own table asks for BIOL 233, its own page for BIOL 232. Its page is used
  */
 export const computationalBiology = (): Major =>
   compose({
@@ -25,10 +29,10 @@ export const computationalBiology = (): Major =>
   checked: '19 Dec 2026',
   courses: [
     { code: 'BIOL 231', title: 'Biology I', credits: 3, semester: 1, unsure: true },
-    { code: 'BIOL 231L', title: 'Biology I Laboratory', credits: 1, semester: 1, unsure: true },
+    { code: 'BIOL 231L', title: 'Biology I Laboratory', credits: 1, semester: 1, co: ['BIOL 231'] },
     { code: 'CHEM 241', title: 'Principles of Chemistry', credits: 3, semester: 1, unsure: true },
     { code: 'CHEM 241L', title: 'Principles of Chemistry Laboratory', credits: 1, semester: 1, co: ['CHEM 241'] },
-    { code: 'MATH 241', title: 'Calculus and Analytical Geometry', credits: 3, semester: 1, unsure: true },
+    { code: 'MATH 241', title: 'Calculus and Analytical Geometry', credits: 3, semester: 1 },
     { code: 'PHYS 243', title: 'General Physics', credits: 3, semester: 1, unsure: true },
     { code: 'PHYS 243L', title: 'General Physics Laboratory', credits: 1, semester: 1, co: ['PHYS 243'] },
     { code: 'ENGL 001', title: 'General English', credits: 2, semester: 1 },
@@ -37,7 +41,7 @@ export const computationalBiology = (): Major =>
     { code: 'CHEM 234', title: 'Organic Chemistry', credits: 3, semester: 2, unsure: true },
     { code: 'CHEM 234L', title: 'Organic Chemistry Laboratory', credits: 1, semester: 2, co: ['CHEM 234'] },
     { code: 'CMPS 241', title: 'Introduction to Programming', credits: 3, semester: 2, unsure: true },
-    { code: 'MATH 250', title: 'Biostatistics', credits: 3, semester: 2, unsure: true },
+    { code: 'MATH 250', title: 'Biostatistics', credits: 3, semester: 2 },
     { code: 'ARAB 001', title: 'Arabic Language', credits: 2, semester: 2 },
 
     { code: 'BCHM 331', title: 'Biochemistry', credits: 3, semester: 3, pre: ['CHEM 234'] },
@@ -50,9 +54,9 @@ export const computationalBiology = (): Major =>
     { code: 'WRNL 200', title: 'Work Ready Now', credits: 3, semester: 3 },
 
     { code: 'BIOL 332', title: 'Immunology', credits: 2, semester: 4, pre: ['BIOL 231'] },
-    { code: 'BIOL 336', title: 'Plant Physiology', credits: 3, semester: 4, co: ['BIOL 334'] },
-    { code: 'BIOL 336L', title: 'Plant Physiology Laboratory', credits: 1, semester: 4, pre: ['BIOL 231'] },
-    { code: 'BIOL 338', title: 'Genetics', credits: 3, semester: 4, co: ['BIOL 336'] },
+    { code: 'BIOL 336', title: 'Plant Physiology', credits: 3, semester: 4, pre: ['BIOL 231'] },
+    { code: 'BIOL 336L', title: 'Plant Physiology Laboratory', credits: 1, semester: 4, co: ['BIOL 336'] },
+    { code: 'BIOL 338', title: 'Genetics', credits: 3, semester: 4, pre: ['BIOL 231'] },
     { code: 'CMPS 242', title: 'Object Oriented Programming', credits: 3, semester: 4, pre: ['CMPS 241'] },
     { code: 'MATH 348', title: 'Numerical Methods', credits: 3, semester: 4, pre: ['MATH 241'] },
 
@@ -67,7 +71,7 @@ export const computationalBiology = (): Major =>
     { code: 'BIOL 432L', title: 'Ecology Laboratory', credits: 1, semester: 6, co: ['BIOL 432'] },
     { code: 'BIOL 435', title: 'Seminar in Biology', credits: 1, semester: 6, unsure: true },
     { code: 'CBIO 444', title: 'Internship', credits: 2, semester: 6, unsure: true },
-    { code: 'CMPS 452', title: 'Introduction to Data Mining', credits: 3, semester: 6, unsure: true },
+    { code: 'CMPS 452', title: 'Introduction to Data Mining', credits: 3, semester: 6, pre: ['CMPS 342', 'MATH 250'] },
     ...universityRequirements,
   ],
   blocks: [

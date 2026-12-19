@@ -9,6 +9,9 @@ import { universityRequirements } from './universityRequirements.ts';
  * - 12 to 18 credits a semester: Rules and Regulations, catalogue 2020-2021
  * 
  * The semesters add up to 169. The page asks for 2 university elective credits and semester 5 has only 1: the missing one is put there.
+ *
+ * Where BAU's pages disagree, or ask for something the plan doesn't have in time:
+ * - ARCH 540: the catalogue asks for ARCH 537, its own page for ARCH 434 and ARCH 537 and ARCH 539. Its page is used
  */
 export const architecture = (): Major =>
   compose({

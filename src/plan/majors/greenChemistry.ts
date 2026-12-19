@@ -30,7 +30,7 @@ export const greenChemistry = (): Major =>
     { code: 'CHEM 241', title: 'Principles of Chemistry', credits: 3, semester: 1, unsure: true },
     { code: 'CHEM 241L', title: 'Principles of Chemistry Laboratory', credits: 1, semester: 1, co: ['CHEM 241'] },
     { code: 'CMPS 241', title: 'Introduction to Programming', credits: 3, semester: 1, unsure: true },
-    { code: 'MATH 241', title: 'Calculus and Analytical Geometry', credits: 3, semester: 1, unsure: true },
+    { code: 'MATH 241', title: 'Calculus and Analytical Geometry', credits: 3, semester: 1 },
     { code: 'PHYS 243', title: 'General Physics', credits: 3, semester: 1, unsure: true },
     { code: 'PHYS 243L', title: 'General Physics Laboratory', credits: 1, semester: 1, co: ['PHYS 243'] },
     { code: 'ENGL 001', title: 'General English', credits: 2, semester: 1 },
@@ -40,7 +40,7 @@ export const greenChemistry = (): Major =>
     { code: 'CHEM 242L', title: 'Analytical Chemistry Laboratory', credits: 1, semester: 2, co: ['CHEM 242'] },
     { code: 'CHEM 244', title: 'Organic Chemistry I', credits: 3, semester: 2, unsure: true },
     { code: 'CHEM 248', title: 'Physical Chemistry I', credits: 3, semester: 2, pre: ['CHEM 241'] },
-    { code: 'MATH 242', title: 'Probability and Statistics', credits: 3, semester: 2, unsure: true },
+    { code: 'MATH 242', title: 'Probability and Statistics', credits: 3, semester: 2 },
     { code: 'ARAB 001', title: 'Arabic Language', credits: 2, semester: 2 },
 
     { code: 'CHEM 341', title: 'Organic Chemistry II', credits: 3, semester: 3, pre: ['CHEM 244'] },
@@ -48,7 +48,7 @@ export const greenChemistry = (): Major =>
     { code: 'CHEM 343', title: 'Chemical Kinetics', credits: 2, semester: 3, pre: ['CHEM 248'] },
     { code: 'CHEM 345', title: 'Inorganic Chemistry I', credits: 3, semester: 3, pre: ['CHEM 241'] },
     { code: 'CHEM 349', title: 'Physical Chemistry II', credits: 3, semester: 3, pre: ['CHEM 248'] },
-    { code: 'CHEM 349L', title: 'Physical Chemistry Laboratory', credits: 1, semester: 3, co: ['CHEM 349'] },
+    { code: 'CHEM 349L', title: 'Physical Chemistry Laboratory', credits: 1, semester: 3, co: ['CHEM 349', 'CHEM 343'] },
     { code: 'GRSC 301', title: 'Fundamentals of Green and Sustainable Chemistry', credits: 3, semester: 3, pre: ['CHEM 241'] },
 
     { code: 'CHEM 342', title: 'Instrumental Analysis', credits: 3, semester: 4, pre: ['CHEM 242'] },
@@ -66,7 +66,7 @@ export const greenChemistry = (): Major =>
 
     { code: 'CHEM 442', title: 'Spectroscopic Identification of Chemical Compounds', credits: 3, semester: 6, pre: ['CHEM 341'] },
     { code: 'CHEM 442L', title: 'Spectroscopic Identification of Chemical Compounds Laboratory', credits: 1, semester: 6, co: ['CHEM 442'] },
-    { code: 'GRSC 402', title: 'Green and Sustainable Processes', credits: 3, semester: 6, unsure: true },
+    { code: 'GRSC 402', title: 'Green and Sustainable Processes', credits: 3, semester: 6 },
     { code: 'GRSC 404', title: 'Topics in Green and Sustainable Chemistry', credits: 3, semester: 6, unsure: true },
     { code: 'GRSC 444', title: 'Senior Project', credits: 2, semester: 6, unsure: true },
     ...scienceFacultyElectives,
