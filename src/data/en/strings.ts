@@ -594,7 +594,7 @@ export const strings = {
         title: 'When you use Ask noodle',
         body: [
           'Your question and chat go through noodle’s server to an outside AI service, with your course names, deadlines, exam dates, recent course updates (including the start of announcements) and My plan. Your name, password and files aren’t sent.',
-          'The server uses your Moodle key to check that you’re a BAU student, then lets it go. It keeps your Moodle user number and how many questions you asked for up to two days, for the daily limit. It doesn’t save your questions.',
+          'The server uses your Moodle key to check that you’re a BAU student, then lets it go. It keeps your Moodle user number and how many questions you asked for up to two days, for the daily limit. It doesn’t save your questions. The company that runs the server keeps technical logs, like your IP address, for up to 7 days.',
           'Continuing an old chat sends its latest messages again. You can delete any chat from Recent chats.',
           'The AI service may keep them for a while under its own rules. If you never use Ask noodle, none of this is sent.',
         ],
@@ -609,7 +609,7 @@ export const strings = {
       },
       {
         title: 'Deleting it all',
-        body: ['Log out and delete my data, in Settings, removes the key and everything noodle saved on this phone.', 'To cancel the key at BAU too, open Moodle in a browser and reset it under Preferences, Security keys.'],
+        body: ['Log out and delete my data, in Settings, removes the key and everything noodle saved on this phone. Do it before you delete the app: an iPhone can keep the key after that.', 'To cancel the key at BAU too, open Moodle in a browser and reset it under Preferences, Security keys.'],
       },
     ],
     ask: 'Ask about your data',

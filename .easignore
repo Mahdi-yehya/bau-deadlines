@@ -46,5 +46,6 @@ _reference/
 
 # not needed to build the app
 /server
+/site
 /*.pdf
 /*.mjs

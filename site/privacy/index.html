@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>noodle privacy policy</title>
+<meta name="description" content="What the noodle app reads from BAU Moodle, what stays on your phone, what leaves it, and how to delete it.">
+<meta name="theme-color" content="#FFC43D">
+<link rel="icon" href="../favicon.png">
+<!-- Every line here has to stay true. Change it together with the code and with `privacy` in src/data/en/strings.ts.
+     No scripts, cookies or outside files: opening this page sends nothing to anyone but its host. -->
+<style>
+@font-face { font-family: Unbounded; font-weight: 800; font-display: swap; src: url(../fonts/Unbounded_800ExtraBold.ttf); }
+@font-face { font-family: Readex; font-weight: 400; font-display: swap; src: url(../fonts/ReadexPro_400Regular.ttf); }
+@font-face { font-family: Readex; font-weight: 600; font-display: swap; src: url(../fonts/ReadexPro_600SemiBold.ttf); }
+:root { --bg: #FBF6EA; --text: #17151C; --muted: #5C5860; --line: #17151C; --soft: #E4DFD4; --link: #2F5BFF; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17151C; --text: #FBF6EA; --muted: #B2AEA8; --line: #494749; --soft: #2E2C31; --link: #8AA3FF; } }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { background: var(--bg); color: var(--text); font: 400 17px/1.65 Readex, sans-serif; overflow-wrap: break-word; }
+.wrap { max-width: 1080px; margin-inline: auto; padding-inline: 24px; }
+header { background: #FFC43D; color: #17151C; padding-block: 40px 48px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 800 20px/1 Unbounded, sans-serif; letter-spacing: -.5px; }
+.brand svg { height: 34px; width: auto; }
+h1 { font: 800 clamp(38px, 9vw, 84px)/1.02 Unbounded, sans-serif; letter-spacing: -.045em; margin-block: 48px 20px; }
+header p { font-size: 19px; max-width: 34em; }
+header .meta { font-size: 15px; margin-top: 16px; }
+h2 { font: 800 24px/1.25 Unbounded, sans-serif; letter-spacing: -.02em; margin-bottom: 14px; }
+main { display: grid; gap: 40px; padding-block: 48px 72px; }
+nav { font-size: 16px; }
+nav ol { list-style: none; padding: 0; }
+nav a { display: block; min-height: 44px; padding-block: 9px; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--soft); }
+nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+article { display: grid; gap: 52px; min-width: 0; max-width: 680px; }
+section > * + * { margin-top: 12px; }
+section > h2 + * { margin-top: 0; }
+ul { padding-inline-start: 20px; display: grid; gap: 8px; }
+ul li::marker { color: var(--muted); }
+b { font-weight: 600; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+dl { border: 2px solid var(--line); border-radius: 20px; overflow: hidden; }
+dl div { padding: 16px 20px; }
+dl div + div { border-top: 1px solid var(--soft); }
+dt { font-weight: 600; }
+dd { margin: 2px 0 0; color: var(--muted); }
+.todo { background: #FFC43D; color: #17151C; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+footer { border-top: 1px solid var(--soft); padding-block: 24px 40px; font-size: 15px; color: var(--muted); }
+@media (min-width: 900px) {
+  header { padding-block: 48px 72px; }
+  main { grid-template-columns: 260px 1fr; gap: 88px; padding-block: 72px 110px; }
+  nav { position: sticky; top: 32px; align-self: start; }
+}
+@media print { nav { display: none; } header { background: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="220 210 620 890" aria-hidden="true"><path d="M317 778 C287 676 348 594 317 481 C317 358 399 297 512 297 C625 297 707 358 707 481 C707 614 645 686 707 799 S770 930 707 1010" fill="none" stroke="currentColor" stroke-width="154" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      noodle
+    </div>
+    <h1>Privacy policy</h1>
+    <p>noodle shows Beirut Arab University students their Moodle deadlines, exams and course updates. Most of what it reads stays on your phone. Your question and some course information leave it only if you use Ask noodle.</p>
+    <p class="meta">Last changed <time datetime="2026-12-20">20 December 2026</time></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav aria-label="On this page">
+    <ol>
+      <li><a href="#who">Who makes noodle</a></li>
+      <li><a href="#password">Your password</a></li>
+      <li><a href="#reads">What noodle reads</a></li>
+      <li><a href="#phone">What stays on your phone</a></li>
+      <li><a href="#ask">Ask noodle</a></li>
+      <li><a href="#others">Who else gets data</a></li>
+      <li><a href="#never">What noodle doesn’t do</a></li>
+      <li><a href="#delete">Delete it or change your mind</a></li>
+      <li><a href="#changes">Children and changes</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ol>
+  </nav>
+
+  <article>
+    <section id="who">
+      <h2>Who makes noodle</h2>
+      <p>noodle is made by a student. It isn’t an official app of Beirut Arab University (BAU) or Moodle, and neither of them runs it. BAU’s own rules apply to what’s in your Moodle account.</p>
+    </section>
+
+    <section id="password">
+      <h2>Your password</h2>
+      <p>You type it on BAU’s own sign-in page. noodle doesn’t read it or save it.</p>
+      <p>BAU then gives noodle a key to your Moodle account. noodle keeps that key in your phone’s secure storage and uses it to ask Moodle for your information.</p>
+    </section>
+
+    <section id="reads">
+      <h2>What noodle reads</h2>
+      <p>Straight from BAU Moodle, to show it to you and remind you about it:</p>
+      <ul>
+        <li>your name and Moodle user number</li>
+        <li>your courses, deadlines and course files</li>
+        <li>announcements and forum posts, including who wrote them</li>
+        <li>files and links where grades are posted</li>
+      </ul>
+      <p>It only reads. It never submits work or changes anything on Moodle.</p>
+    </section>
+
+    <section id="phone">
+      <h2>What stays on your phone</h2>
+      <ul>
+        <li>your courses, deadlines and the files you open</li>
+        <li>your reminders, which your phone sends itself</li>
+        <li>your major, the courses you passed and your plan</li>
+        <li>your last 30 chats with Ask noodle</li>
+        <li>what you’ve ticked off</li>
+      </ul>
+      <p>If you back up your iPhone, course files you opened may be part of that backup.</p>
+    </section>
+
+    <section id="ask">
+      <h2>Ask noodle</h2>
+      <p>Ask noodle is an AI helper. It’s optional, and it asks for your permission before your first question. If you never use it, none of this is sent.</p>
+      <p><b>What’s sent with a question:</b> the question and the latest messages in that chat, your course names, deadlines and what you’ve ticked off, exam dates, recent course updates (including the start of announcements) and, if you set it up, My plan. Your name, password and files aren’t sent. Anything personal you type in a question is.</p>
+      <p><b>Where it goes:</b> through noodle’s server to Anthropic, the company whose AI writes the answer.</p>
+      <p><b>What noodle’s server keeps:</b> it uses your Moodle key to check with BAU that you’re a student, and doesn’t store the key. For up to 10 minutes it remembers a scrambled form of it, so it doesn’t have to ask BAU again for every question. For the daily limit, it keeps your Moodle user number and how many questions you asked for up to two days. It doesn’t save your questions or answers.</p>
+      <p><b>What Anthropic keeps:</b> it says it deletes questions and answers within 30 days, and doesn’t use them to train its AI by default. It can keep them longer when the law requires it, or for up to two years if they’re flagged for breaking its rules. Read <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">how long Anthropic keeps data</a>.</p>
+    </section>
+
+    <section id="others">
+      <h2>Who else gets data</h2>
+      <p>noodle relies on these services. Each gets only what its job needs:</p>
+      <dl>
+        <div><dt>BAU Moodle</dt><dd>Your sign-in and noodle’s requests for your information.</dd></div>
+        <div><dt>Anthropic</dt><dd>What you send with Ask noodle, described above.</dd></div>
+        <div><dt>Cloudflare</dt><dd>Runs noodle’s server, so what you send with Ask noodle passes through it. It also keeps technical logs, such as your IP address and the time, for up to 7 days.</dd></div>
+        <div><dt>Expo</dt><dd>Delivers app updates. It gets your phone’s system (iOS or Android) and a random number for this copy of noodle, and like any online service it can see your IP address.</dd></div>
+      </dl>
+      <p>Links to places like OneDrive or YouTube open those sites, with their own rules. Problem and crash reports go only where you choose to share them.</p>
+    </section>
+
+    <section id="never">
+      <h2>What noodle doesn’t do</h2>
+      <p>No ads, no tracking and no noodle account. noodle doesn’t sell your data.</p>
+      <p>The demo uses made-up courses. It doesn’t contact BAU Moodle, and questions you ask there aren’t sent.</p>
+    </section>
+
+    <section id="delete">
+      <h2>Delete it or change your mind</h2>
+      <ul>
+        <li><b>Delete everything on your phone:</b> in noodle, open Settings and tap “Log out and delete my data”. Do this before you remove the app, because an iPhone can keep the Moodle key after an app is deleted.</li>
+        <li><b>Take back your permission for Ask noodle:</b> stop using it and nothing more is sent. Logging out also clears your permission, so noodle asks again.</li>
+        <li><b>Delete a chat:</b> open Recent chats in Ask noodle.</li>
+        <li><b>Cancel the key at BAU:</b> open Moodle in a browser and reset it under Preferences, Security keys.</li>
+        <li><b>What the server keeps:</b> your question count deletes itself within two days. To ask about anything else, use the contact below.</li>
+      </ul>
+    </section>
+
+    <section id="changes">
+      <h2>Children and changes</h2>
+      <p>noodle is for university students. It isn’t made for children.</p>
+      <p>If this policy changes, the new version and its date appear here. If noodle starts sending something new to the AI, it asks for your permission again first.</p>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <p>Questions about your data, or want something deleted? Write to <span class="todo">contact email goes here</span></p>
+    </section>
+  </article>
+</main>
+
+<footer><div class="wrap">noodle isn’t an official BAU or Moodle app.</div></footer>
+</body>
+</html>
