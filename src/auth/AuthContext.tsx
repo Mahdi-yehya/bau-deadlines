@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { forgetChats } from '../ai/chatStore';
 import { DEMO } from '../config';
 import { forgetCourseIcons } from '../courses/store';
 import { deleteAllFiles } from '../files/files';
@@ -14,6 +15,7 @@ import { deleteAllData, loadToken, saveToken } from './storage';
 async function wipeEverything() {
   await clearReminders();
   await stopBackgroundRefresh();
+  forgetChats(); // first, so an answer on its way can't be saved after the wipe
   await deleteAllData();
   forgetMaterial();
   forgetPlan();

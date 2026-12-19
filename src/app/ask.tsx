@@ -4,8 +4,8 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ArrowLeft, ArrowUp, RotateCcw, SquarePen } from 'lucide-react-native';
-import { askNoodle, AskFailed, type AskError, type ChatMessage } from '../ai/client';
+import { ArrowLeft, ArrowUp, History, RotateCcw, SquarePen } from 'lucide-react-native';
+import { askInChat, retryChat, startNewChat, useChats } from '../ai/chatStore';
 import { useAskContext } from '../ai/useAskContext';
 import { useAuth } from '../auth/AuthContext';
 import { AppText } from '../components/AppText';
@@ -22,11 +22,10 @@ import { useRtlIcon } from '../utils/rtl';
 
 // Cleared with everything else on logout. The number goes up when the notice says something new is sent.
 const CONSENT_KEY = 'noodle.askConsent.2';
-const HISTORY_SENT = 15; // the server takes at most 16 messages
 
 /**
  * Ask noodle: questions about your deadlines, exams and course updates, answered by Claude
- * through noodle's server. The conversation lives only on this screen; nothing is saved.
+ * through noodle's server. Chats are kept on the phone (ai/chatStore); the server saves none.
  */
 export default function AskScreen() {
   const t = strings.ask;
@@ -35,15 +34,32 @@ export default function AskScreen() {
   const { token } = useAuth();
   const context = useAskContext();
   const [consent, setConsent] = useState<boolean | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const { chats, loaded, openId, seen, waiting: waitingIds, errors } = useChats();
+  const messages = chats.find((chat) => chat.id === openId)?.messages ?? [];
+  const waiting = openId !== null && waitingIds.includes(openId);
+  const error = openId !== null ? errors[openId] : undefined;
+  // Failed just now, or left without an answer when the app was closed.
+  const unanswered = !waiting && messages[messages.length - 1]?.role === 'user';
+  const ready = loaded && context !== null;
   const [draft, setDraft] = useState('');
-  const [waiting, setWaiting] = useState(false);
-  const [error, setError] = useState<AskError | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
     AsyncStorage.getItem(CONSENT_KEY).then((v) => setConsent(v === '1'));
   }, []);
+
+  // Coming back starts fresh; the chat you left is under Recent chats.
+  useEffect(() => startNewChat, []);
+
+  // Feel when an answer lands or a question fails.
+  const wasWaiting = useRef<string | null>(null);
+  useEffect(() => {
+    if (wasWaiting.current !== null && wasWaiting.current === openId && !waiting) {
+      if (error) haptic.warning();
+      else haptic.success();
+    }
+    wasWaiting.current = waiting ? openId : null;
+  }, [waiting, openId, error]);
 
   const agree = () => {
     haptic.tap();
@@ -51,42 +67,20 @@ export default function AskScreen() {
     AsyncStorage.setItem(CONSENT_KEY, '1').catch(() => {});
   };
 
-  const send = async (history: ChatMessage[]) => {
-    if (!token || waiting || context === null) return;
-    setError(null);
-    setWaiting(true);
-    // Send the latest turns, starting with a question.
-    let recent = history.slice(-HISTORY_SENT);
-    if (recent[0]?.role === 'assistant') recent = recent.slice(1);
-    try {
-      const answer = await askNoodle(token, context, recent);
-      haptic.success();
-      setMessages([...history, { role: 'assistant', content: answer }]);
-    } catch (e) {
-      haptic.warning();
-      setError(e instanceof AskFailed ? e.reason : 'unavailable');
-    } finally {
-      setWaiting(false);
-    }
-  };
-
   const ask = (text: string) => {
-    const question = text.trim();
-    if (!question || waiting || context === null) return;
+    if (!text.trim() || waiting || !ready || !token) return;
     haptic.tap();
-    const history: ChatMessage[] = [...messages, { role: 'user', content: question.slice(0, 2000) }];
-    setMessages(history);
     setDraft('');
-    send(history);
+    askInChat(text, token, context);
   };
 
-  // A failed question stays on screen; "Try again" sends it once more.
-  const retry = () => send(messages);
+  const retry = () => {
+    if (token && context !== null) retryChat(token, context);
+  };
 
   const newChat = () => {
     haptic.tap();
-    setMessages([]);
-    setError(null);
+    startNewChat();
   };
 
   return (
@@ -98,6 +92,7 @@ export default function AskScreen() {
         <View style={styles.title}>
           <AskTitle />
         </View>
+        {chats.length > 0 && <IconButton icon={History} label={t.recent} onPress={() => router.push('/chats')} />}
         {messages.length > 0 && <IconButton icon={SquarePen} label={t.newChat} onPress={newChat} />}
       </View>
 
@@ -149,16 +144,16 @@ export default function AskScreen() {
 
           {messages.map((m, i) =>
             m.role === 'user' ? (
-              <Animated.View key={i} entering={FadeInDown.duration(motion.enter)} style={[styles.mine, { backgroundColor: brand.noodle }]}>
+              <Animated.View key={`${openId}-${i}`} entering={i < seen ? undefined : FadeInDown.duration(motion.enter)} style={[styles.mine, { backgroundColor: brand.noodle }]}>
                 <AppText variant="body" tone="onBrand" selectable accessibilityLabel={`${t.you}: ${m.content}`}>
                   {m.content}
                 </AppText>
               </Animated.View>
             ) : (
-              <View key={i} style={styles.answer}>
+              <View key={`${openId}-${i}`} style={styles.answer}>
                 <NoodleGuy mood="hello" size={42} />
                 <View style={styles.answerText}>
-                  <TypedText text={m.content} color={c.text} cursorColor={c.text} selectable />
+                  <TypedText text={m.content} color={c.text} cursorColor={c.text} selectable instant={i < seen} />
                 </View>
               </View>
             ),
@@ -173,12 +168,12 @@ export default function AskScreen() {
             </Animated.View>
           )}
 
-          {error && (
+          {unanswered && (
             <Animated.View entering={FadeIn.duration(motion.base)} style={styles.error} accessibilityLiveRegion="polite">
               <AppText variant="body" tone="muted">
-                {t.errors[error]}
+                {error ? t.errors[error] : t.unanswered}
               </AppText>
-              {messages[messages.length - 1]?.role === 'user' && error !== 'not_configured' && error !== 'signed_out' && (
+              {error !== 'not_configured' && error !== 'signed_out' && (
                 <Button label={t.retry} icon={RotateCcw} variant="secondary" size="sm" onPress={retry} />
               )}
             </Animated.View>
@@ -201,11 +196,11 @@ export default function AskScreen() {
               <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel={t.send}
-                accessibilityState={{ disabled: !draft.trim() || waiting }}
-                disabled={!draft.trim() || waiting}
+                accessibilityState={{ disabled: !draft.trim() || waiting || !ready }}
+                disabled={!draft.trim() || waiting || !ready}
                 onPress={() => ask(draft)}
                 pressedScale={0.9}
-                style={[styles.send, { backgroundColor: c.accent, opacity: !draft.trim() || waiting ? 0.4 : 1 }]}
+                style={[styles.send, { backgroundColor: c.accent, opacity: !draft.trim() || waiting || !ready ? 0.4 : 1 }]}
               >
                 <ArrowUp size={22} color={brand.paper} strokeWidth={2.75} />
               </PressableScale>

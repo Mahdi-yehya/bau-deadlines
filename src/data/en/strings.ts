@@ -60,7 +60,7 @@ export const strings = {
     suggestions: ['Plan my study for this week', 'When is my next exam?', 'What did my doctors announce lately?', 'What’s due before Monday?', 'What should I take next semester?'],
     consentTitle: 'Before you ask',
     consentBody:
-      'To answer, noodle sends your question with your course names, deadlines, exam dates, recent course updates and, if you set it up, My plan (your major and the courses you passed) to an outside AI service. Your name, password and files are never sent. noodle’s server checks that you’re signed in to BAU Moodle and counts your questions for the daily limit. It doesn’t save them.',
+      'To answer, noodle sends your question with your course names, deadlines, exam dates, recent course updates and, if you set it up, My plan (your major and the courses you passed) to an outside AI service. Your name, password and files are never sent. noodle’s server checks that you’re signed in to BAU Moodle and counts your questions for the daily limit. It doesn’t save them. Your chats are kept on this phone.',
     consentOk: 'Got it',
     placeholder: 'Ask about your courses…',
     send: 'Send',
@@ -70,6 +70,8 @@ export const strings = {
     disclaimer: 'Answers can be wrong. Check exam dates in the announcement.',
     retry: 'Try again',
     newChat: 'New chat',
+    recent: 'Recent chats',
+    unanswered: 'This question didn’t get an answer.',
     errors: {
       offline: 'You’re offline. Connect and try again.',
       signed_out: 'Your BAU login has expired. Log out and sign in again.',
@@ -80,6 +82,15 @@ export const strings = {
       not_configured: 'Ask noodle isn’t switched on yet.',
       refused: 'noodle can’t help with that one. Try asking about your courses.',
     },
+  },
+  chats: {
+    title: 'Recent chats',
+    intro: 'Your last 30 chats, kept only on this phone.',
+    empty: 'No chats yet. Ask noodle something and it will show up here.',
+    yesterday: 'Yesterday',
+    openHint: 'Opens the chat',
+    delete: (title: string) => `Delete chat: ${title}`,
+    deleted: 'Chat deleted',
   },
   today: {
     // What noodle AI says on the Today screen.
@@ -528,13 +539,14 @@ export const strings = {
       },
       {
         title: 'What stays on your phone',
-        body: ['Your courses, saved files, reminders, My plan and what you’ve ticked off. noodle has no accounts, ads or tracking.'],
+        body: ['Your courses, saved files, reminders, My plan, your last 30 chats with Ask noodle and what you’ve ticked off. noodle has no accounts, ads or tracking.'],
       },
       {
         title: 'When you use Ask noodle',
         body: [
           'Your question and chat go through noodle’s server to an outside AI service, with your course names, deadlines, exam dates, recent course updates (including the start of announcements) and My plan. Your name, password and files aren’t sent.',
           'The server uses your Moodle key to check that you’re a BAU student, then lets it go. It keeps your Moodle user number and how many questions you asked for up to two days, for the daily limit. It doesn’t save your questions.',
+          'Continuing an old chat sends its latest messages again. You can delete any chat from Recent chats.',
           'The AI service may keep them for a while under its own rules. If you never use Ask noodle, none of this is sent.',
         ],
       },

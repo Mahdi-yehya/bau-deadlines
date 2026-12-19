@@ -18,15 +18,17 @@ type Props = {
   /** Leaves the cursor at the end once it's written. */
   keepCursor?: boolean;
   selectable?: boolean;
+  /** Already read before: shows it all at once. */
+  instant?: boolean;
 };
 
 /**
  * Text that writes itself word by word, once. If the text changes later it just updates.
  * With Reduce Motion on, it's all there at once. Screen readers always get the full text.
  */
-export function TypedText({ text, color, variant = 'body', cursorColor, ready = true, reserve, keepCursor, selectable }: Props) {
+export function TypedText({ text, color, variant = 'body', cursorColor, ready = true, reserve, keepCursor, selectable, instant }: Props) {
   const reduceMotion = useReducedMotion();
-  const [shown, setShown] = useState(0); // words written so far; Infinity once finished
+  const [shown, setShown] = useState(instant ? Infinity : 0); // words written so far; Infinity once finished
   const words = text.match(/\s*\S+/g) ?? [];
   const total = words.length;
   const done = reduceMotion || shown >= total;

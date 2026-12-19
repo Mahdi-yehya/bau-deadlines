@@ -112,6 +112,7 @@ function RootStack({ fontsLoaded }: { fontsLoaded: boolean }) {
           <Stack.Screen name="post/[id]" />
           <Stack.Screen name="search" options={{ animation: 'fade' }} />
           <Stack.Screen name="ask" />
+          <Stack.Screen name="chats" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="plan" />
           <Stack.Screen name="start" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
         </Stack.Protected>

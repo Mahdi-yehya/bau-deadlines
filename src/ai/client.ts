@@ -3,11 +3,10 @@
 // the server doesn't keep it.
 
 import { DEMO } from '../config';
+import type { ChatMessage } from './chats';
 
 /** The AI server's address. Set EXPO_PUBLIC_AI_URL to point at another one (e.g. wrangler dev). */
 export const AI_URL = process.env.EXPO_PUBLIC_AI_URL ?? 'https://noodle-ai.mahdiyehya234.workers.dev';
-
-export type ChatMessage = { role: 'user' | 'assistant'; content: string };
 
 export type AskError = 'offline' | 'signed_out' | 'too_fast' | 'daily_limit' | 'busy' | 'unavailable' | 'not_configured' | 'refused';
 
