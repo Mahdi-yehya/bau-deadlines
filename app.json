@@ -63,6 +63,12 @@
         "projectId": "0533c1e2-b4de-4c8d-bda8-e7ef864fdb8f"
       }
     },
-    "owner": "mahdi-yehya"
+    "owner": "mahdi-yehyas-team",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/0533c1e2-b4de-4c8d-bda8-e7ef864fdb8f"
+    }
   }
 }
