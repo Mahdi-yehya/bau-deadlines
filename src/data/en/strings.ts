@@ -55,7 +55,7 @@ export const strings = {
     suggestions: ['Plan my study for this week', 'When is my next exam?', 'What did my doctors announce lately?', 'What’s due before Monday?'],
     consentTitle: 'Before you ask',
     consentBody:
-      'To answer, noodle sends your question with your course names, deadlines, exam dates and recent course updates to Claude, an AI by Anthropic. Your name, password and files are never sent. noodle’s server checks that you’re signed in to BAU Moodle and keeps nothing.',
+      'To answer, noodle sends your question with your course names, deadlines, exam dates and recent course updates to an outside AI service. Your name, password and files are never sent. noodle’s server checks that you’re signed in to BAU Moodle and keeps nothing.',
     consentOk: 'Got it',
     placeholder: 'Ask about your courses…',
     send: 'Send',
