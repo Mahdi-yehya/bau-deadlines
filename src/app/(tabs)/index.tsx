@@ -10,6 +10,7 @@ import { CourseStrip } from '../../components/CourseStrip';
 import { DeadlineCard, type DeadlineCardData } from '../../components/DeadlineCard';
 import { ExamCard } from '../../components/ExamCard';
 import { MaterialRow } from '../../components/MaterialRow';
+import { NoodleAICard } from '../../components/NoodleAICard';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { DeadlinesSkeleton } from '../../components/Skeleton';
 import { StateMessage } from '../../components/StateMessage';
@@ -19,15 +20,12 @@ import { strings } from '../../data/en/strings';
 import { useDeadlines } from '../../hooks/useDeadlines';
 import { courseCards } from '../../material/inbox';
 import { checkMaterial, markMaterialRead, useMaterial } from '../../material/store';
-import { recentGrades, summaryLine, upcomingExams, type Exam } from '../../today/today';
+import { noodleLine, recentGrades, upcomingExams, type Exam } from '../../today/today';
 import type { MaterialItem } from '../../material/inbox';
 import { startBackgroundRefresh } from '../../reminders/backgroundRefresh';
 import { getPermission } from '../../reminders/notifications';
 import { loadPrefs } from '../../reminders/prefs';
-import { border, brand, motion, radius, space, useColors } from '../../theme';
-import { PressableScale } from '../../components/PressableScale';
-import { useRtlIcon } from '../../utils/rtl';
-import { ChevronRight, MessageCircleQuestion } from 'lucide-react-native';
+import { motion, space, useColors } from '../../theme';
 import { haptic } from '../../utils/haptics';
 import { describeDue, type DueGroup } from '../../utils/dueText';
 
@@ -38,7 +36,6 @@ const UNDO_MS = 4000;
 export default function Home() {
   const t = strings.home;
   const c = useColors();
-  const forward = useRtlIcon();
   const { token, user, signOut } = useAuth();
   const data = useDeadlines(token, user?.userid ?? null, signOut);
   const material = useMaterial();
@@ -99,7 +96,7 @@ export default function Home() {
   const inCourse = <T extends { courseId: number }>(list: T[]) => (course === null ? list : list.filter((x) => x.courseId === course));
   const exams = useMemo(() => upcomingExams(material.items, now.getTime()), [material.items, now]);
   const grades = useMemo(() => recentGrades(material.items, now.getTime()), [material.items, now]);
-  const summary = summaryLine(exams, rows.filter((r) => r.group !== 'later').length, grades, now.getTime(), strings.today.summary);
+  const line = noodleLine(exams, rows.filter((r) => r.group !== 'later').length, grades, now.getTime(), strings.today.says);
   const dateLine = `${strings.due.weekdays[now.getDay()]} ${now.getDate()} ${strings.due.months[now.getMonth()]}`;
 
   const today = visible.filter((r) => r.group === 'today');
@@ -236,35 +233,10 @@ export default function Home() {
 
         {data.status === 'ready' && (
           <Animated.View entering={FadeIn.duration(motion.base)} style={styles.list}>
-            <View style={styles.summary}>
-              <AppText variant="label" tone="muted">
-                {dateLine.toUpperCase()}
-              </AppText>
-              <AppText variant="lead" accessibilityRole="summary">
-                {summary}
-              </AppText>
-            </View>
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel={`${strings.ask.entry}. ${strings.ask.entryDetail}`}
-              onPress={() => {
-                haptic.tap();
-                router.push('/ask');
-              }}
-              pressedScale={0.98}
-              style={[styles.ask, { backgroundColor: c.surface, borderColor: c.line }]}
-            >
-              <View style={[styles.askIcon, { backgroundColor: brand.noodle }]}>
-                <MessageCircleQuestion size={22} color={brand.ink} strokeWidth={2.25} />
-              </View>
-              <View style={styles.askText}>
-                <AppText variant="card">{strings.ask.entry}</AppText>
-                <AppText variant="small" tone="muted" numberOfLines={2}>
-                  {strings.ask.entryDetail}
-                </AppText>
-              </View>
-              <ChevronRight size={22} color={c.textMuted} strokeWidth={2.25} style={forward} />
-            </PressableScale>
+            <AppText variant="label" tone="muted" style={styles.date}>
+              {dateLine.toUpperCase()}
+            </AppText>
+            <NoodleAICard line={line} questions={['plan', exams.length > 0 ? 'exam' : 'news']} ready={material.loaded} />
             {courses.length > 1 && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipRow}>
                 <CourseChip label={t.allCourses} selected={course === null} onPress={() => setCourse(null)} />
@@ -320,10 +292,7 @@ const styles = StyleSheet.create({
   chips: { paddingHorizontal: space.lg, gap: space.xs, alignItems: 'center' },
   section: { gap: space.md },
   heading: { gap: space.xxs },
-  summary: { gap: space.xxs, marginTop: space.xs },
-  ask: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderWidth: border.card, borderRadius: radius.card, marginTop: -space.sm },
-  askIcon: { width: 44, height: 44, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center' },
-  askText: { flex: 1, gap: 2 },
+  date: { marginTop: space.xs },
   cards: { gap: space.sm },
   updated: { textAlign: 'center' },
 });

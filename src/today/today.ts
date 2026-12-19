@@ -56,23 +56,28 @@ export function recentGrades(items: MaterialItem[], now: number): MaterialItem[]
     .sort((a, b) => Number(a.read) - Number(b.read) || b.at - a.at);
 }
 
-export type SummaryWords = {
+export type NoodleWords = {
   exams: (n: number) => string;
   due: (n: number) => string;
+  week: (things: string[]) => string;
   grades: (courses: string[]) => string;
   clear: string;
+  offerPlan: string;
+  offerAhead: string;
 };
 
 /**
- * One line under the date: "1 exam this week · 2 due this week · Grades in General Physics".
- * Only what's there; "Nothing urgent this week" when it's all clear.
+ * What noodle AI says on the Today screen: "You have 1 exam and 2 deadlines this week.
+ * New grades in General Physics. Want me to plan your study days?" Only what's there.
  */
-export function summaryLine(exams: Exam[], dueThisWeek: number, grades: MaterialItem[], now: number, w: SummaryWords): string {
-  const parts: string[] = [];
+export function noodleLine(exams: Exam[], dueThisWeek: number, grades: MaterialItem[], now: number, w: NoodleWords): string {
+  const things: string[] = [];
   const examsThisWeek = exams.filter((e) => daysUntil(e.at, now) < 7).length;
-  if (examsThisWeek) parts.push(w.exams(examsThisWeek));
-  if (dueThisWeek) parts.push(w.due(dueThisWeek));
+  if (examsThisWeek) things.push(w.exams(examsThisWeek));
+  if (dueThisWeek) things.push(w.due(dueThisWeek));
   const unreadGradeCourses = [...new Set(grades.filter((g) => !g.read).map((g) => g.courseName))];
-  if (unreadGradeCourses.length) parts.push(w.grades(unreadGradeCourses));
-  return parts.length ? parts.join(' · ') : w.clear;
+  const said = [things.length ? w.week(things) : w.clear];
+  if (unreadGradeCourses.length) said.push(w.grades(unreadGradeCourses));
+  said.push(things.length ? w.offerPlan : w.offerAhead);
+  return said.join(' ');
 }

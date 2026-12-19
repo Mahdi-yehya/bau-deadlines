@@ -49,9 +49,9 @@ export const strings = {
     },
   },
   ask: {
-    title: 'Ask noodle',
-    entry: 'Ask noodle',
-    entryDetail: 'Plan your week or find an exam date',
+    ai: 'AI',
+    openHint: 'Opens the chat',
+    quick: { plan: 'Plan my study week', exam: 'When is my next exam?', news: 'What did my doctors announce lately?' },
     intro: 'Ask about your deadlines, exams and what your doctors posted.',
     suggestions: ['Plan my study for this week', 'When is my next exam?', 'What did my doctors announce lately?', 'What’s due before Monday?'],
     consentTitle: 'Before you ask',
@@ -62,7 +62,8 @@ export const strings = {
     send: 'Send',
     you: 'You',
     noodle: 'noodle',
-    thinking: 'noodle is thinking',
+    thinking: 'Thinking…',
+    thinkingA11y: 'noodle is thinking',
     disclaimer: 'Answers can be wrong. Check exam dates in the announcement.',
     retry: 'Try again',
     newChat: 'New chat',
@@ -78,11 +79,15 @@ export const strings = {
     },
   },
   today: {
-    summary: {
-      exams: (n: number) => (n === 1 ? '1 exam this week' : `${n} exams this week`),
-      due: (n: number) => `${n} due this week`,
-      grades: (courses: string[]) => (courses.length === 1 ? `Grades in ${courses[0]}` : `Grades in ${courses.length} courses`),
-      clear: 'Nothing urgent this week',
+    // What noodle AI says on the Today screen.
+    says: {
+      exams: (n: number) => (n === 1 ? '1 exam' : `${n} exams`),
+      due: (n: number) => (n === 1 ? '1 deadline' : `${n} deadlines`),
+      week: (things: string[]) => `You have ${things.join(' and ')} this week.`,
+      grades: (courses: string[]) => (courses.length === 1 ? `New grades in ${courses[0]}.` : `New grades in ${courses.length} courses.`),
+      clear: 'Nothing urgent this week.',
+      offerPlan: 'Want me to plan your study days?',
+      offerAhead: 'Want to get ahead?',
     },
     exams: 'Exams',
     examsHint: 'Read from doctors’ announcements. Tap to check the post.',

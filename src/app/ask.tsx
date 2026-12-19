@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -11,8 +11,9 @@ import { useAuth } from '../auth/AuthContext';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { IconButton } from '../components/IconButton';
+import { NoodleName } from '../components/NoodleName';
 import { PressableScale } from '../components/PressableScale';
-import { SkeletonBlock } from '../components/Skeleton';
+import { TypedText } from '../components/TypedText';
 import { strings } from '../data/en/strings';
 import { border, brand, fonts, minTap, motion, radius, space, useColors } from '../theme';
 import { haptic } from '../utils/haptics';
@@ -23,13 +24,17 @@ const HISTORY_SENT = 15; // the server takes at most 16 messages
 
 /**
  * Ask noodle: questions about your deadlines, exams and course updates, answered by Claude
- * through noodle's server. The conversation lives only on this screen; nothing is saved.
+ * through noodle's server. Opened with ?quick=plan (a button on the Today screen), it asks that
+ * question straight away; only noodle's own questions work there, never free text from a link. The conversation lives only on this screen; nothing is saved.
  */
 export default function AskScreen() {
   const t = strings.ask;
   const c = useColors();
   const back = useRtlIcon();
   const { token } = useAuth();
+  const { quick } = useLocalSearchParams<{ quick?: string }>();
+  const quickQuestion = Object.entries(t.quick).find(([key]) => key === quick)?.[1];
+  const quickAsked = useRef(false);
   const context = useAskContext();
   const [consent, setConsent] = useState<boolean | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -49,7 +54,7 @@ export default function AskScreen() {
   };
 
   const send = async (history: ChatMessage[]) => {
-    if (!token || waiting) return;
+    if (!token || waiting || context === null) return;
     setError(null);
     setWaiting(true);
     // Send the latest turns, starting with a question.
@@ -69,13 +74,20 @@ export default function AskScreen() {
 
   const ask = (text: string) => {
     const question = text.trim();
-    if (!question || waiting) return;
+    if (!question || waiting || context === null) return;
     haptic.tap();
     const history: ChatMessage[] = [...messages, { role: 'user', content: question.slice(0, 2000) }];
     setMessages(history);
     setDraft('');
     send(history);
   };
+
+  // A question tapped on the Today screen: ask it once, after the notice and once the data is ready.
+  useEffect(() => {
+    if (!quickQuestion || quickAsked.current || !consent || !token || context === null) return;
+    quickAsked.current = true;
+    ask(quickQuestion);
+  });
 
   // A failed question stays on screen; "Try again" sends it once more.
   const retry = () => send(messages);
@@ -84,6 +96,7 @@ export default function AskScreen() {
     haptic.tap();
     setMessages([]);
     setError(null);
+    router.setParams({ quick: undefined }); // back to the suggestions
   };
 
   return (
@@ -92,9 +105,9 @@ export default function AskScreen() {
         <View style={back}>
           <IconButton icon={ArrowLeft} label={strings.course.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </View>
-        <AppText variant="section" accessibilityRole="header" style={styles.title}>
-          {t.title}
-        </AppText>
+        <View style={styles.title}>
+          <NoodleName tag />
+        </View>
         {messages.length > 0 && <IconButton icon={SquarePen} label={t.newChat} onPress={newChat} />}
       </View>
 
@@ -115,7 +128,7 @@ export default function AskScreen() {
             </Animated.View>
           )}
 
-          {consent && messages.length === 0 && (
+          {consent && messages.length === 0 && !quickQuestion && (
             <Animated.View entering={FadeIn.duration(motion.base)} style={styles.empty}>
               <AppText variant="lead">{t.intro}</AppText>
               <View style={styles.suggestions}>
@@ -135,35 +148,24 @@ export default function AskScreen() {
             </Animated.View>
           )}
 
-          {messages.map((m, i) => (
-            <Animated.View
-              key={i}
-              entering={FadeInDown.duration(motion.enter)}
-              style={[
-                styles.bubble,
-                m.role === 'user'
-                  ? [styles.mine, { backgroundColor: brand.noodle }]
-                  : [styles.theirs, { backgroundColor: c.surface, borderColor: c.line }],
-              ]}
-            >
-              <AppText variant="label" style={{ color: m.role === 'user' ? brand.ink : c.textMuted }}>
-                {(m.role === 'user' ? t.you : t.noodle).toUpperCase()}
-              </AppText>
-              <AppText variant="body" selectable style={m.role === 'user' ? { color: brand.ink } : undefined}>
-                {m.content}
-              </AppText>
-            </Animated.View>
-          ))}
+          {messages.map((m, i) =>
+            m.role === 'user' ? (
+              <Animated.View key={i} entering={FadeInDown.duration(motion.enter)} style={[styles.mine, { backgroundColor: brand.noodle }]}>
+                <AppText variant="body" tone="onBrand" selectable accessibilityLabel={`${t.you}: ${m.content}`}>
+                  {m.content}
+                </AppText>
+              </Animated.View>
+            ) : (
+              <View key={i} style={styles.answer}>
+                <NoodleName />
+                <TypedText text={m.content} color={c.text} cursorColor={c.text} selectable />
+              </View>
+            ),
+          )}
 
           {waiting && (
-            <Animated.View
-              entering={FadeIn.duration(motion.fast)}
-              accessibilityLabel={t.thinking}
-              style={[styles.bubble, styles.theirs, { backgroundColor: c.surface, borderColor: c.line }]}
-            >
-              <SkeletonBlock width="90%" height={12} />
-              <SkeletonBlock width="75%" height={12} />
-              <SkeletonBlock width="55%" height={12} />
+            <Animated.View entering={FadeIn.duration(motion.fast)} style={styles.answer}>
+              <NoodleName thinking />
             </Animated.View>
           )}
 
@@ -224,9 +226,8 @@ const styles = StyleSheet.create({
   empty: { gap: space.lg, paddingTop: space.md },
   suggestions: { gap: space.xs },
   suggestion: { minHeight: minTap, justifyContent: 'center', paddingHorizontal: space.md, paddingVertical: space.sm, borderWidth: border.card, borderRadius: radius.tile },
-  bubble: { gap: space.xxs, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.tile, maxWidth: '88%' },
-  mine: { alignSelf: 'flex-end' },
-  theirs: { alignSelf: 'flex-start', borderWidth: border.card, width: '88%' },
+  mine: { alignSelf: 'flex-end', maxWidth: '88%', paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.tile },
+  answer: { gap: space.xs, paddingVertical: space.sm },
   error: { gap: space.xs, alignItems: 'flex-start', paddingVertical: space.xs },
   composer: { paddingHorizontal: space.md, paddingTop: space.xs, paddingBottom: space.xs, gap: space.xxs },
   field: {

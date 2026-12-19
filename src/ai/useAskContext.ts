@@ -10,31 +10,34 @@ import { upcomingExams } from '../today/today';
 import { strings } from '../data/en/strings';
 import { buildContext } from './context';
 
-/** The text noodle sends with each question: built from what's already saved on the phone. */
-export function useAskContext(): string {
+/** The text noodle sends with each question, from what's saved on the phone. Null until that has loaded. */
+export function useAskContext(): string | null {
   const material = useMaterial();
   const [now] = useState(() => Date.now()); // when the screen opened: plenty for one chat
   const [saved, setSaved] = useState<{ deadlines: Deadline[]; done: Set<string> } | null>(null);
 
   useEffect(() => {
     let active = true;
-    Promise.all([DEMO ? demoDeadlines() : loadCachedDeadlines(), loadDone()]).then(([deadlines, done]) => {
-      if (active) setSaved({ deadlines, done });
-    });
+    Promise.all([DEMO ? demoDeadlines() : loadCachedDeadlines(), loadDone()]).then(
+      ([deadlines, done]) => active && setSaved({ deadlines, done }),
+      () => active && setSaved({ deadlines: [], done: new Set() }),
+    );
     return () => {
       active = false;
     };
   }, []);
 
+  if (!saved || !material.loaded) return null;
+
   const kinds = strings.material.kinds;
   return buildContext({
     now,
     courses: material.courses.map((c) => c.name),
-    deadlines: (saved?.deadlines ?? []).map((d) => ({
+    deadlines: saved.deadlines.map((d) => ({
       title: d.title,
       courseName: d.courseName,
       dueAt: d.dueAt * 1000,
-      done: saved?.done.has(d.key) ?? false,
+      done: saved.done.has(d.key),
     })),
     exams: upcomingExams(material.items, now),
     updates: material.items.map((i) => ({
