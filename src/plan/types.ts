@@ -89,6 +89,12 @@ export type MajorInfo = { id: string; name: string; faculty: Faculty; credits: n
 export type PlanState = {
   major: string | null;
   passed: string[];
+  /** The part of `passed` noodle worked out by itself and you haven't confirmed. */
+  guessed: string[];
+  /** Courses you said you haven't passed, so noodle never guesses them again. */
+  notPassed: string[];
+  /** You told noodle which semester you're in. */
+  toldSemester: boolean;
   taking: string[];
   /** Codes already seen on Moodle, so a choice you changed isn't overwritten at the next check. */
   seen: string[];
@@ -106,6 +112,9 @@ export type PlanState = {
 export const emptyPlan: PlanState = {
   major: null,
   passed: [],
+  guessed: [],
+  notPassed: [],
+  toldSemester: false,
   taking: [],
   seen: [],
   extra: { university: 0, science: 0 },

@@ -17,6 +17,10 @@ import {
   nextSemester,
   groupCount,
   groupCourses,
+  guessPassed,
+  leaveMajor,
+  semesterUnknown,
+  tellTerm,
   isSummer,
   KINDS,
   limits,
@@ -321,4 +325,77 @@ test('ask noodle: the plan in words carries conditions, locks and consequences',
   assert.match(text, /Social sciences, 4 of 4 credits still to choose.*SOCI 001 [^;]*\(2 cr\).*SOCI 003 Medical Sociology \(credits not listed by BAU\)/);
   assert.match(text, /MATH 248 Multivariable Calculus \(3 cr\), only if they pass MATH 241/);
   assert.ok(text.length < 17_000, `${text.length} characters`); // the server takes 24,000 with everything else
+});
+
+const dent = majorById('dentistry')!;
+const dentSem = (...n: number[]) => dent.courses.filter((c) => c.semester && n.includes(c.semester)).map((c) => c.code);
+const dentNew: PlanState = { ...emptyPlan, major: dent.id };
+const check = (s: PlanState, names: string[], ended: string[] = []) => guessPassed(dent, syncWithMoodle(dent, s, names), names, ended);
+// What second-year dentistry could look like on Moodle: some names with codes, some without.
+const DENT_3 = ['BIOM225 - Beirut', 'FPRO223 - Beirut', 'Applied Microbiology and Infection Control', 'Oral Biology 1', 'PATH 223', 'OPER223 - Beirut'];
+
+test('earlier semesters: worked out from this semester, so nothing already taken is suggested', () => {
+  const s = check(dentNew, DENT_3);
+  for (const code of dentSem(1, 2)) assert.equal(statusOf(dent, s, courseOf(dent, code)!), 'passed', code);
+  assert.deepEqual([...s.guessed].sort(), dentSem(1, 2).sort());
+  const next = nextSemester(dent, s);
+  assert.ok(next.codes.length > 0 && !next.codes.some((c) => dentSem(1, 2).includes(c)), next.codes.join());
+  assert.ok(next.codes.includes('FPRO 224'));
+  assert.equal(check(s, DENT_3), s); // nothing new: same object
+  const text = describePlan(dent, s);
+  assert.match(text, /never confirmed these: .*ANAT 221/);
+  assert.doesNotMatch(text, /doesn't know which courses/);
+});
+
+test('earlier semesters: a first semester assumes nothing', () => {
+  const s = check(dentNew, dentSem(1));
+  assert.deepEqual([s.passed, s.guessed, semesterUnknown(dent, s)], [[], [], false]);
+});
+
+test('earlier semesters: what you say wins over the guess', () => {
+  let s = check(dentNew, DENT_3);
+  s = check(mark(s, ['PHBS 223'], 'none'), DENT_3);
+  assert.ok(!s.passed.includes('PHBS 223') && !s.guessed.includes('PHBS 223'));
+  // Back on Moodle: you're repeating it, whatever noodle guessed.
+  s = check(s, [...DENT_3, 'BCHM221 - Beirut']);
+  assert.ok(s.taking.includes('BCHM 221') && !s.passed.includes('BCHM 221') && !s.guessed.includes('BCHM 221'));
+  // A failed course isn't assumed passed the semester after.
+  s = finish(s, 'PATH 223', false);
+  assert.ok(!check(s, DENT_3.filter((n) => n !== 'PATH 223')).passed.includes('PATH 223'));
+});
+
+test('earlier semesters: one course alone only proves its prerequisites; ended courses count', () => {
+  assert.deepEqual(check(dentNew, ['FPRO223 - Beirut']).passed.sort(), ['DANT 221', 'OPER 222']);
+  assert.deepEqual(check(dentNew, [], ['Gross Anatomy']).passed, ['ANAT 221']);
+});
+
+test('earlier semesters: when Moodle says too little, noodle asks, and so does the AI', () => {
+  const s = check(dentNew, ['Some Course']);
+  assert.ok(semesterUnknown(dent, s));
+  assert.match(describePlan(dent, s), /ask which semester they're in/);
+  const third = tellTerm(dent, s, 3);
+  assert.deepEqual([...third.passed].sort(), dentSem(1, 2).sort());
+  assert.ok(!semesterUnknown(dent, third) && !semesterUnknown(dent, tellTerm(dent, s, 1)));
+  // Correcting a guess down: the semester after it isn't guessed again.
+  const second = check(tellTerm(dent, check(dentNew, DENT_3), 2), DENT_3);
+  assert.deepEqual([...second.passed].sort(), dentSem(1).sort());
+});
+
+test('earlier semesters: changing major drops the guesses and keeps your own marks', () => {
+  const s = leaveMajor(mark(check(dentNew, DENT_3), ['ANAT 221'], 'passed'));
+  assert.deepEqual([s.passed, s.guessed, s.major], [['ANAT 221'], [], null]);
+});
+
+test('earlier semesters: every major works from any semester, and nothing done is suggested', () => {
+  for (const m of everyMajor) {
+    for (let term = 2; term <= m.semesters; term++) {
+      const codes = m.courses.filter((c) => c.semester === term).map((c) => c.code);
+      if (codes.length < 2) continue;
+      const s = guessPassed(m, syncWithMoodle(m, { ...emptyPlan, major: m.id }, codes), codes, []);
+      const before = m.courses.filter((c) => c.semester && c.semester < term).map((c) => c.code);
+      const next = nextSemester(m, s).codes;
+      assert.ok(!next.some((c) => before.includes(c) || codes.includes(c)), `${m.id} ${term}: ${next.join()}`);
+      assert.ok(describePlan(m, s).length < 21_000, `${m.id} ${term}: ${describePlan(m, s).length}`);
+    }
+  }
 });

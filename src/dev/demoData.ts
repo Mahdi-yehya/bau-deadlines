@@ -49,10 +49,14 @@ const ODD_COURSES: MaterialState['courses'] = [
   { id: 16, name: 'General English', ended: true },
 ];
 
+// Second-year dentistry: for checking that noodle works out the earlier semesters.
+const DENT_COURSES: MaterialState['courses'] = ['BIOM225 - Beirut', 'FPRO223 - Beirut', 'Applied Microbiology and Infection Control', 'Oral Biology 1', 'PATH223 - Beirut', 'OPER223 - Beirut'].map((name, i) => ({ id: 21 + i, name }));
+
 /** Sample "New material" for screenshots: a few unread, a few already seen. */
 export function demoMaterial(): MaterialState {
   if (DEMO === 'new') return { checkedAt: Date.now(), courses: [], seenCourses: [], seenModules: [], items: [] };
   if (DEMO === 'odd') return { checkedAt: Date.now(), courses: ODD_COURSES, seenCourses: ODD_COURSES.map((c) => c.id), seenModules: [], items: [] };
+  if (DEMO === 'dent') return { checkedAt: Date.now(), courses: DENT_COURSES, seenCourses: DENT_COURSES.map((c) => c.id), seenModules: [], items: [] };
   const ago = (hours: number) => Date.now() - hours * 60 * 60 * 1000;
   const item = (cmid: number, courseId: number, courseName: string, name: string, modname: string, hours: number, read = false, kind: MaterialItem['kind'] = 'new'): MaterialItem => ({
     key: String(cmid), cmid, courseId, courseName, name, modname, url: `${MOODLE_URL}/mod/${modname}/view.php?id=${cmid}`, kind, at: ago(hours), read,

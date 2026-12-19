@@ -216,6 +216,18 @@ export const strings = {
       yesFor: (course: string) => `I passed ${course}`,
       noFor: (course: string) => `I didn’t pass ${course}`,
     },
+    guessed: {
+      title: 'Your earlier courses',
+      body: (n: number) => `noodle marked ${n === 1 ? '1 course' : `${n} courses`} as passed, going by your Moodle courses and BAU’s plan.`,
+      lists: 'It can’t see university courses or electives you took before. Mark those in All courses.',
+      yes: 'That’s right',
+      no: 'Change',
+      status: 'Passed, worked out by noodle',
+    },
+    which: {
+      title: 'Which semester are you in?',
+      body: 'noodle will mark the required courses before it as passed. You can change any of them in All courses.',
+    },
     next: {
       suggested: 'noodle’s suggestion',
       yours: 'Your choice',
@@ -249,7 +261,6 @@ export const strings = {
       removeCourse: (course: string) => `Remove ${course}`,
       reset: 'Use noodle’s suggestion',
       ask: 'Ask noodle about it',
-      earlier: 'Passed courses in earlier semesters? Mark them in All courses first.',
     },
     all: {
       hint: 'Tap a course to see what it needs, or to mark it passed.',

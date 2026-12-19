@@ -2,7 +2,7 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMaterial } from '../material/store';
 import { majorById } from './majors';
-import { syncWithMoodle, withYourCredits } from './rules';
+import { guessPassed, syncWithMoodle, withYourCredits } from './rules';
 import { emptyPlan, type PlanState } from './types';
 
 // Your major, the courses you passed and your choice for next semester. On this phone only;
@@ -57,15 +57,18 @@ export function usePlan() {
     const found = majorById(state.major);
     return found && withYourCredits(found, state);
   }, [state]);
-  const moodleNames = useMemo(() => (material.loaded ? material.courses.filter((c) => !c.ended).map((c) => c.name) : []), [material.loaded, material.courses]);
+  const [moodleNames, endedNames] = useMemo(() => {
+    const names = (ended: boolean) => (material.loaded ? material.courses.filter((c) => !!c.ended === ended).map((c) => c.name) : []);
+    return [names(false), names(true)];
+  }, [material.loaded, material.courses]);
 
   useEffect(() => {
     load();
   }, []);
 
   useEffect(() => {
-    if (loaded && major && moodleNames.length) updatePlan((s) => syncWithMoodle(major, s, moodleNames));
-  }, [loaded, major, moodleNames]);
+    if (loaded && major && (moodleNames.length || endedNames.length)) updatePlan((s) => guessPassed(major, syncWithMoodle(major, s, moodleNames), moodleNames, endedNames));
+  }, [loaded, major, moodleNames, endedNames]);
 
   return { state, loaded, major, moodleNames };
 }

@@ -13,12 +13,12 @@ export const ALLOWED_SIGN_IN_HOSTS = ['moodle.bau.edu.lb', 'eis.bau.edu.lb'];
 /**
  * Development only: fill the app with sample data to check the design without logging in.
  * EXPO_PUBLIC_DEMO=1 (deadlines) | empty | error | loading | new (a student with no courses) |
- * odd (long, Arabic and unnamed courses, earlier semesters). Ignored in release builds.
+ * odd (long, Arabic and unnamed courses, earlier semesters) | dent (second-year dentistry). Ignored in release builds.
  */
-export const DEMO: 'list' | 'empty' | 'error' | 'loading' | 'new' | 'odd' | null = (() => {
+export const DEMO: 'list' | 'empty' | 'error' | 'loading' | 'new' | 'odd' | 'dent' | null = (() => {
   if (!__DEV__) return null;
   const v = process.env.EXPO_PUBLIC_DEMO;
   if (v === '1') return 'list';
-  if (v === 'empty' || v === 'error' || v === 'loading' || v === 'new' || v === 'odd') return v;
+  if (v === 'empty' || v === 'error' || v === 'loading' || v === 'new' || v === 'odd' || v === 'dent') return v;
   return null;
 })();

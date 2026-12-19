@@ -28,6 +28,7 @@ import {
   groupCourses,
   ifYouPass,
   isSummer,
+  leaveMajor,
   KINDS,
   limits,
   mark,
@@ -35,7 +36,9 @@ import {
   nextSemester,
   nextTerm,
   progress,
+  semesterUnknown,
   statusOf,
+  tellTerm,
   termNumber,
   toggleNext,
 } from '../plan/rules';
@@ -69,7 +72,7 @@ const termName = (major: Major, term: number) => strings.plan.all[isSummer(major
 
 function changeMajor() {
   const t = strings.plan.change;
-  const change = () => updatePlan((s) => ({ ...s, major: null, next: null, skipped: [] }));
+  const change = () => updatePlan(leaveMajor);
   if (Platform.OS === 'web') return change(); // the web demo has no alerts
   Alert.alert(t.title, t.body, [
     { text: t.no, style: 'cancel' },
@@ -108,6 +111,7 @@ export default function PlanScreen() {
           {major.note && <AppText variant="body">{major.note}</AppText>}
           <PlanProgress {...progress(major, state)} />
           {finished.length > 0 && <Finished courses={finished} />}
+          {(state.guessed.length > 0 || semesterUnknown(major, state)) && <Earlier key={major.id} major={major} guessed={state.guessed.length} />}
           <View style={styles.tabs}>
             {(['next', 'all'] as const).map((key) => (
               <CourseChip key={key} label={t.tabs[key]} selected={tab === key} onPress={() => setTab(key)} />
@@ -161,6 +165,59 @@ function Finished({ courses }: { courses: PlanCourse[] }) {
           </View>
         </View>
       ))}
+    </Animated.View>
+  );
+}
+
+/** What noodle thinks you passed before this semester, or the one question it needs to work it out. */
+function Earlier({ major, guessed }: { major: Major; guessed: number }) {
+  const t = strings.plan;
+  const c = useColors();
+  const [changing, setChanging] = useState(false);
+  const ask = changing || guessed === 0;
+  const button = (label: string, onPress: () => void) => (
+    <PressableScale accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.answer, { borderColor: c.line }]}>
+      <AppText variant="label">{label}</AppText>
+    </PressableScale>
+  );
+  const terms = Array.from({ length: major.semesters }, (_, i) => i + 1);
+
+  return (
+    <Animated.View entering={FadeIn.duration(motion.base)} style={[styles.finished, { backgroundColor: c.surface, borderColor: c.line }]}>
+      <View style={styles.head}>
+        <AppText variant="card" accessibilityRole="header">
+          {ask ? t.which.title : t.guessed.title}
+        </AppText>
+        <AppText variant="body">{ask ? t.which.body : t.guessed.body(guessed)}</AppText>
+        {!ask && (
+          <AppText variant="small" tone="muted">
+            {t.guessed.lists}
+          </AppText>
+        )}
+      </View>
+      {ask ? (
+        <View style={styles.terms}>
+          {terms.map((term) => (
+            <CourseChip
+              key={term}
+              label={termName(major, term)}
+              selected={false}
+              onPress={() => {
+                haptic.success();
+                updatePlan((s) => tellTerm(major, s, term));
+              }}
+            />
+          ))}
+        </View>
+      ) : (
+        <View style={styles.answers}>
+          {button(t.guessed.yes, () => {
+            haptic.success();
+            updatePlan((s) => ({ ...s, guessed: [] }));
+          })}
+          {button(t.guessed.no, () => setChanging(true))}
+        </View>
+      )}
     </Animated.View>
   );
 }
@@ -220,10 +277,6 @@ function NextSemester({ major, state, open }: ViewProps) {
         </AppText>
       </View>
 
-      {state.passed.length === 0 && (
-        <AppText variant="body">{t.next.earlier}</AppText>
-      )}
-
       <View style={styles.list}>
         {picked.map((x, i) => (
           <Animated.View key={x.code} entering={FadeInDown.delay(Math.min(i, 8) * motion.stagger).duration(motion.enter)} layout={LinearTransition.duration(motion.base)}>
@@ -280,7 +333,7 @@ function AllCourses({ major, state, open }: ViewProps) {
   const row = (x: PlanCourse) => {
     const status = statusOf(major, state, x);
     const missing = missingPre(state, x);
-    const note = status === 'locked' ? t.needs((missing.length ? missing : (x.co ?? [])).join(t.and)) : status === 'open' ? undefined : t.status[status];
+    const note = status === 'locked' ? t.needs((missing.length ? missing : (x.co ?? [])).join(t.and)) : status === 'open' ? undefined : state.guessed.includes(x.code) ? t.guessed.status : t.status[status];
     return <CourseRow key={x.code} course={x} note={note} statusLabel={status === 'open' || status === 'locked' ? t.status[status] : undefined} leading={<StatusIcon status={status} />} onPress={() => open(x)} />;
   };
   const byHand = state.extra.university + state.extra.science;
@@ -352,6 +405,7 @@ const styles = StyleSheet.create({
   underline: { textDecorationLine: 'underline' },
   finished: { gap: space.lg, padding: space.lg, borderWidth: border.card, borderRadius: radius.card },
   question: { gap: space.xs },
+  terms: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   answers: { flexDirection: 'row', gap: space.xs },
   answer: { flex: 1, minHeight: minTap, alignItems: 'center', justifyContent: 'center', borderWidth: border.card, borderRadius: radius.chip },
 });

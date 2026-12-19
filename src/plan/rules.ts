@@ -327,6 +327,8 @@ export function mark(state: PlanState, codes: string[], as: 'passed' | 'taking' 
   const without = (list: string[]) => list.filter((c) => !codes.includes(c));
   return {
     ...state,
+    guessed: without(state.guessed), // your word replaces noodle's guess
+    notPassed: as === 'none' ? [...without(state.notPassed), ...codes] : without(state.notPassed),
     passed: as === 'passed' ? [...without(state.passed), ...codes] : without(state.passed),
     taking: as === 'taking' ? [...without(state.taking), ...codes] : without(state.taking),
   };
@@ -336,6 +338,7 @@ export function mark(state: PlanState, codes: string[], as: 'passed' | 'taking' 
 
 // Words BAU adds to a course's name that don't change which course it is.
 const NOISE = new Set(['lecture', 'lec', 'section', 'sec', 'group', 'beirut', 'debbieh', 'tripoli', 'bekaa', 'campus', 'fall', 'spring', 'summer']);
+const ROMAN = ['', 'i', 'ii', 'iii', 'iv', 'v'];
 const words = (name: string) =>
   name
     .toLowerCase()
@@ -356,8 +359,10 @@ export function matchCourse(major: Major, moodleName: string): string | null {
     if ((m[3] || /\blab/i.test(moodleName)) && courseOf(major, lab)) return lab;
     return !m[3] && courseOf(major, code) ? code : null;
   }
-  const name = words(moodleName);
-  const same = major.courses.filter((c) => [c.title, ...(c.aka ?? [])].some((t) => words(t) === name));
+  const named = (name: string) => major.courses.filter((c) => [c.title, ...(c.aka ?? [])].some((t) => words(t) === name));
+  const exact = named(words(moodleName));
+  // "Oral Biology 1" is BAU's "Oral Biology I".
+  const same = exact.length ? exact : named(words(moodleName.replace(/\b[1-5]\b/g, (n) => ROMAN[Number(n)])));
   // Two courses can share a title: your major's own comes first, and otherwise noodle doesn't guess.
   const own = same.filter((c) => !c.group);
   const best = own.length ? own : same;
@@ -372,14 +377,77 @@ export function syncWithMoodle(major: Major, state: PlanState, moodleNames: stri
   const found = [...new Set(moodleNames.map((n) => matchCourse(major, n)).filter((c): c is string => c !== null))];
   const fresh = found.filter((c) => !state.seen.includes(c));
   if (!fresh.length) return state;
-  const add = fresh.filter((c) => !has(state, c));
+  // A course noodle guessed you passed but you're in now: the guess was wrong.
+  const wrong = fresh.filter((c) => state.guessed.includes(c));
+  const add = fresh.filter((c) => wrong.includes(c) || !has(state, c));
   return {
     ...state,
+    passed: state.passed.filter((c) => !wrong.includes(c)),
+    guessed: state.guessed.filter((c) => !wrong.includes(c)),
     seen: [...state.seen, ...fresh],
     taking: [...state.taking, ...add],
     // A new semester started: last semester's choice has done its job.
     next: add.length ? null : state.next,
   };
+}
+
+/** The term of BAU's plan most of these courses are in. Null when there's too little to go on. */
+function termOf(major: Major, codes: string[]): number | null {
+  let best: { term: number; credits: number } | null = null;
+  for (let term = 1; term <= major.semesters; term++) {
+    const here = major.courses.filter((c) => c.semester === term && codes.includes(c.code));
+    // One course could be a repeat or taken early. On a tie the earlier term wins: it assumes less.
+    if (here.length >= 2 && total(here) > (best?.credits ?? 0)) best = { term, credits: total(here) };
+  }
+  return best?.term ?? null;
+}
+
+/** The term you're in now, from your courses on Moodle. */
+export const currentTerm = (major: Major, state: PlanState) => termOf(major, state.taking.filter((c) => state.seen.includes(c)));
+
+/** noodle can't tell how far you are, and you haven't said. */
+export const semesterUnknown = (major: Major, state: PlanState) =>
+  !state.toldSemester && !state.passed.length && currentTerm(major, state) === null;
+
+const requiredBefore = (major: Major, term: number) =>
+  major.courses.filter((c) => c.semester !== undefined && c.semester < term).map((c) => c.code);
+
+/**
+ * Works out what you passed before, so you don't have to enter it: what your current courses ask for,
+ * courses of earlier semesters still on your Moodle, and the required courses of the terms before
+ * this one. Never touches what you marked yourself. Returns the same object when nothing changed.
+ */
+export function guessPassed(major: Major, state: PlanState, moodleNames: string[], endedNames: string[]): PlanState {
+  const match = (names: string[]) => names.map((n) => matchCourse(major, n)).filter((c): c is string => c !== null);
+  const now = match(moodleNames).filter((c) => state.taking.includes(c));
+  const guess = new Set(match(endedNames));
+  const term = termOf(major, now);
+  if (term !== null) requiredBefore(major, term).forEach((c) => guess.add(c));
+  const visited = new Set<string>();
+  const before = (code: string) => {
+    if (visited.has(code)) return;
+    visited.add(code);
+    for (const p of courseOf(major, code)?.pre ?? []) {
+      if (courseOf(major, p)) guess.add(p);
+      before(p);
+    }
+  };
+  [...now, ...guess].forEach(before);
+  const fresh = [...guess].filter((c) => !has(state, c) && !state.notPassed.includes(c));
+  if (!fresh.length) return state;
+  return { ...state, passed: [...state.passed, ...fresh], guessed: [...state.guessed, ...fresh], next: null };
+}
+
+/** You said which term you're in: everything required before it counts as passed, the guesses after it don't. */
+export function tellTerm(major: Major, state: PlanState, term: number): PlanState {
+  const before = requiredBefore(major, term).filter((c) => !state.taking.includes(c));
+  const wrong = state.guessed.filter((c) => !before.includes(c));
+  return { ...mark(mark(state, wrong, 'none'), before, 'passed'), toldSemester: true, next: null };
+}
+
+/** Forget what only made sense for this major. What you marked yourself stays. */
+export function leaveMajor(state: PlanState): PlanState {
+  return { ...state, major: null, next: null, skipped: [], toldSemester: false, passed: state.passed.filter((c) => !state.guessed.includes(c)), guessed: [] };
 }
 
 /** Courses you were taking that are gone from Moodle: noodle asks whether you passed them. */
@@ -473,7 +541,16 @@ export function describePlan(major: Major, state: PlanState): string {
     `Still to take, after this semester: ${kinds.map((k) => `${left(kindCount(major, state, k))} ${KIND_NAMES[k]}`).join(', ')}.`,
     `BAU's limits: ${major.minCredits} to ${major.maxCredits} credits a semester, ${SUMMER_MAX} in summer. 21 is possible only with approval (CGPA 3.33 or more and 34 credits earned, or the graduation year).`,
     ...(limit.overRule ? [`BAU's own plan has ${limit.max} credits in ${termName(major, upcoming.term)}, more than that limit.`] : []),
+    ...(semesterUnknown(major, state)
+      ? ["noodle doesn't know which courses they already passed or which semester they're in. Before suggesting any courses, ask which semester they're in. Don't present the suggestion below as theirs until you know: it assumes they're new."]
+      : []),
     ...lines('Passed', by('passed', major.courses), () => ''),
+    ...(state.guessed.length
+      ? [
+          `The student never confirmed these: ${state.guessed.join(', ')}. noodle worked them out from their courses on Moodle and BAU's plan. Treat them as passed and never suggest them. When you suggest a semester, say in one short sentence that you assumed they passed their earlier courses, and that they can correct it in My plan. If they tell you they didn't pass one, believe them.`,
+          "noodle can't see which university courses or electives they took in earlier semesters. If you mention one, say it's only if they haven't taken it already.",
+        ]
+      : []),
     ...(state.extra.university || state.extra.science
       ? [`- also counted by hand, without course names: ${state.extra.university} university and ${state.extra.science} science credits`]
       : []),
@@ -486,6 +563,7 @@ export function describePlan(major: Major, state: PlanState): string {
     ...next.codes.map((code) => `- ${label(courseOf(major, code)!)}${condition(courseOf(major, code)!)}`),
     ...(next.credits ? [] : ['- nothing']),
     ...(room.length ? [`Room left to choose, not counted above: ${room.join(', ')}. The lists are below.`] : []),
+    "If a course here is clearly one of their courses this semester on Moodle under another name, they're already taking it: don't suggest it.",
     ...lines('Required courses they can take next semester', by('open', required), (c) => `, BAU puts it in ${termName(major, c.semester!)}${condition(c)}`),
     ...lines('Required courses still locked', by('locked', required), needs),
     ...(own.length
