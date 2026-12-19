@@ -176,7 +176,7 @@ async function send(identifier: string, items: MaterialItem[], words: SummaryWor
   await Notifications.scheduleNotificationAsync({
     identifier,
     content: { ...summary, data: { screen: 'new', courseId: courseIds.length === 1 ? courseIds[0] : null }, sound: true },
-    trigger: null, // now
+    trigger: Platform.OS === 'android' ? { channelId: CHANNEL_ID } : null, // now
   });
 }
 
