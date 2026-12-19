@@ -8,6 +8,7 @@ import { AppText } from '../../components/AppText';
 import { CourseArt } from '../../components/CourseArt';
 import { CourseIconPicker } from '../../components/CourseIconPicker';
 import { courseStatus, NewMarker } from '../../components/CourseStrip';
+import { PlanCard } from '../../components/plan/PlanCard';
 import { PressableScale } from '../../components/PressableScale';
 import { Search } from 'lucide-react-native';
 import { SkeletonBlock } from '../../components/Skeleton';
@@ -79,6 +80,8 @@ export default function Courses() {
             {strings.search.field}
           </AppText>
         </PressableScale>
+
+        <PlanCard />
 
         {loading ? (
           <View style={styles.list} accessible accessibilityLabel={t.title}>

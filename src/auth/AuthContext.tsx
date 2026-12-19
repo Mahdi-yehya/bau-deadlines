@@ -5,6 +5,7 @@ import { deleteAllFiles } from '../files/files';
 import { demoUser } from '../dev/demoData';
 import { getSiteInfo, MoodleError, type SiteInfo } from '../moodle/api';
 import { forgetMaterial } from '../material/store';
+import { forgetPlan } from '../plan/store';
 import { stopBackgroundRefresh } from '../reminders/backgroundRefresh';
 import { clearReminders } from '../reminders/notifications';
 import { deleteAllData, loadToken, saveToken } from './storage';
@@ -15,6 +16,7 @@ async function wipeEverything() {
   await stopBackgroundRefresh();
   await deleteAllData();
   forgetMaterial();
+  forgetPlan();
   deleteAllFiles(); // Moodle files saved on the phone
   forgetCourseIcons();
 }

@@ -20,7 +20,8 @@ import { border, brand, fonts, minTap, motion, radius, space, useColors } from '
 import { haptic } from '../utils/haptics';
 import { useRtlIcon } from '../utils/rtl';
 
-const CONSENT_KEY = 'noodle.askConsent'; // cleared with everything else on logout
+// Cleared with everything else on logout. The number goes up when the notice says something new is sent.
+const CONSENT_KEY = 'noodle.askConsent.2';
 const HISTORY_SENT = 15; // the server takes at most 16 messages
 
 /**

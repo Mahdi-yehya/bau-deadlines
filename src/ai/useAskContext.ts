@@ -8,11 +8,16 @@ import { loadCachedDeadlines } from '../storage/deadlinesCache';
 import { loadDone } from '../storage/done';
 import { upcomingExams } from '../today/today';
 import { strings } from '../data/en/strings';
+import { describePlan } from '../plan/rules';
+import { usePlan } from '../plan/store';
 import { buildContext } from './context';
+
+const MAX_CONTEXT = 24_000; // the server refuses anything longer
 
 /** The text noodle sends with each question, from what's saved on the phone. Null until that has loaded. */
 export function useAskContext(): string | null {
   const material = useMaterial();
+  const plan = usePlan();
   const [now] = useState(() => Date.now()); // when the screen opened: plenty for one chat
   const [saved, setSaved] = useState<{ deadlines: Deadline[]; done: Set<string> } | null>(null);
 
@@ -27,10 +32,10 @@ export function useAskContext(): string | null {
     };
   }, []);
 
-  if (!saved || !material.loaded) return null;
+  if (!saved || !material.loaded || !plan.loaded) return null;
 
   const kinds = strings.material.kinds;
-  return buildContext({
+  const week = buildContext({
     now,
     courses: material.courses.map((c) => c.name),
     deadlines: saved.deadlines.map((d) => ({
@@ -49,4 +54,5 @@ export function useAskContext(): string | null {
       grade: isGrade(i),
     })),
   });
+  return (plan.major ? `${week}\n\n${describePlan(plan.major, plan.state)}` : week).slice(0, MAX_CONTEXT);
 }
