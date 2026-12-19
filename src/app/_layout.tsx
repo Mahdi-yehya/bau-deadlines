@@ -14,6 +14,7 @@ import {
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../auth/AuthContext';
+import { AppCrash, ScreenCrash } from '../components/CrashScreen';
 import { IntroAnimation, IntroPlaying } from '../components/IntroAnimation';
 // Defines the background deadline check; must load with the app, before any screen.
 import '../reminders/backgroundRefresh';
@@ -27,6 +28,10 @@ configureNotifications();
 
 // The intro plays once per app start, not every time this layout re-renders.
 let introPlayed = false;
+
+// A screen that breaks shows ScreenCrash and the rest keeps working; AppCrash is for everything else.
+export const unstable_settings = { screenErrorBoundary: ScreenCrash };
+export { AppCrash as ErrorBoundary };
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({

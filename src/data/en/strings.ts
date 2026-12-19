@@ -537,6 +537,16 @@ export const strings = {
     failed: 'Sharing didn’t open. Copy the message above and send it yourself.',
     words: { title: 'noodle problem report', topic: 'About', where: 'Screen', app: 'noodle', phone: 'Phone' },
   },
+  crash: {
+    title: 'Something broke',
+    body: 'That’s noodle’s fault, not yours. Your deadlines on Moodle haven’t changed. If trying again doesn’t help, close noodle and open it again.',
+    retry: 'Try again',
+    back: 'Go back',
+    report: 'Report it',
+    never: 'Nothing is sent until you share it. noodle takes out login keys and full links. Read it first, and don’t send it if you see something private.',
+    sent: 'Thank you. That helps fix it for everyone.',
+    words: { title: 'noodle crash report', screen: 'Screen', error: 'Error', app: 'noodle', update: 'Update', phone: 'Phone' },
+  },
   // Every line here has to stay true. Change it together with the code it describes.
   privacy: {
     title: 'Your data',
