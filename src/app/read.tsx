@@ -81,9 +81,9 @@ export default function ReadScreen() {
           <SkeletonBlock width="70%" height={18} />
         </View>
       ) : failed && !doc ? (
-        <StateMessage kind="error" title={t.loadError.title} body={t.loadError.body} actionLabel={t.loadError.retry} onAction={onRefresh} />
+        <StateMessage scene="offline" title={t.loadError.title} body={t.loadError.body} actionLabel={t.loadError.retry} onAction={onRefresh} />
       ) : !doc ? (
-        <StateMessage kind="error" title={t.notFound.title} body={t.notFound.body} />
+        <StateMessage scene="folder" title={t.notFound.title} body={t.notFound.body} />
       ) : (
         <>
           <RichText html={doc.html} />

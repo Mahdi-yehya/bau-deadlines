@@ -24,7 +24,7 @@ export default function FolderScreen() {
   return (
     <SubScreen kicker={course} title={item?.name ?? ''} meta={item ? strings.course.files(item.files.length) : undefined}>
       {item === null ? (
-        <StateMessage kind="error" title={strings.course.notFound.title} body={strings.course.notFound.body} />
+        <StateMessage scene="folder" title={strings.course.notFound.title} body={strings.course.notFound.body} />
       ) : (
         <View style={styles.list}>
           {item?.files.map((f) => (

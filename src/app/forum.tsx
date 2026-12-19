@@ -66,9 +66,9 @@ export default function ForumScreen() {
           ))}
         </View>
       ) : list === null ? (
-        <StateMessage kind="error" title={t.loadError.title} body={t.loadError.body} actionLabel={t.loadError.retry} onAction={onRefresh} />
+        <StateMessage scene="offline" title={t.loadError.title} body={t.loadError.body} actionLabel={t.loadError.retry} onAction={onRefresh} />
       ) : list.length === 0 ? (
-        <StateMessage kind="empty" title={t.noPosts.title} body={t.noPosts.body} />
+        <StateMessage scene="reading" title={t.noPosts.title} body={t.noPosts.body} />
       ) : (
         <View style={styles.list}>
           {list.map((d, i) => (

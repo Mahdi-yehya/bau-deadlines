@@ -80,9 +80,9 @@ export default function PostScreen() {
           <SkeletonBlock width="85%" height={18} />
         </View>
       ) : posts === null ? (
-        <StateMessage kind="error" title={t.loadError.title} body={t.loadError.body} actionLabel={t.loadError.retry} onAction={onRefresh} />
+        <StateMessage scene="offline" title={t.loadError.title} body={t.loadError.body} actionLabel={t.loadError.retry} onAction={onRefresh} />
       ) : !first ? (
-        <StateMessage kind="error" title={t.notFound.title} body={t.notFound.body} />
+        <StateMessage scene="folder" title={t.notFound.title} body={t.notFound.body} />
       ) : (
         <>
           <RichText html={first.html} />

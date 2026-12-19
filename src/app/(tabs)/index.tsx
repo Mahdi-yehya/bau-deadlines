@@ -239,7 +239,7 @@ export default function Home() {
         {data.status === 'loading' && <DeadlinesSkeleton />}
 
         {data.status === 'error' && (
-          <StateMessage kind="error" title={t.error.title} body={t.error.body} actionLabel={t.error.retry} onAction={data.retry} />
+          <StateMessage scene="offline" title={t.error.title} body={t.error.body} actionLabel={t.error.retry} onAction={data.retry} />
         )}
 
         {data.status === 'ready' && (
@@ -260,9 +260,9 @@ export default function Home() {
             {visible.length === 0 ? (
               <>
                 {course === null ? (
-                  <StateMessage kind="empty" title={t.empty.title} body={t.empty.body} />
+                  <StateMessage scene="books" title={t.empty.title} body={t.empty.body} />
                 ) : (
-                  <StateMessage kind="empty" title={t.emptyFiltered.title} body={t.emptyFiltered.body} />
+                  <StateMessage scene="books" title={t.emptyFiltered.title} body={t.emptyFiltered.body} />
                 )}
                 {examSection}
                 {gradeSection}

@@ -112,9 +112,9 @@ export default function SearchScreen() {
         }
         ListEmptyComponent={
           typed ? (
-            <StateMessage kind="empty" title={t.none(query.trim())} body={t.noneBody} />
+            <StateMessage scene="searching" title={t.none(query.trim())} body={t.noneBody} />
           ) : (
-            <StateMessage kind="empty" title={t.hintTitle} body={t.hintBody} />
+            <StateMessage scene="searching" title={t.hintTitle} body={t.hintBody} />
           )
         }
         renderItem={({ item: d }) => {

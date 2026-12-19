@@ -149,7 +149,7 @@ export default function CourseScreen() {
           ))}
         </View>
       ) : !content ? (
-        <StateMessage kind="error" title={t.loadError.title} body={t.loadError.body} actionLabel={t.loadError.retry} onAction={onRefresh} />
+        <StateMessage scene="offline" title={t.loadError.title} body={t.loadError.body} actionLabel={t.loadError.retry} onAction={onRefresh} />
       ) : (
         <Animated.View entering={FadeIn.duration(motion.base)} style={styles.sections}>
           {failed && (
@@ -171,7 +171,7 @@ export default function CourseScreen() {
             </View>
           )}
 
-          {content.sections.length === 0 && <StateMessage kind="empty" title={t.empty.title} body={t.empty.body} />}
+          {content.sections.length === 0 && <StateMessage scene="folder" title={t.empty.title} body={t.empty.body} />}
 
           {content.sections.map((s) => (
             <View key={s.id} style={styles.section}>

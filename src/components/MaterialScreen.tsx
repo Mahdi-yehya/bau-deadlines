@@ -111,10 +111,10 @@ export function MaterialScreen({ courseId }: { courseId?: number }) {
           </View>
         ) : items.length === 0 ? (
           m.failed ? (
-            <StateMessage kind="error" title={t.error.title} body={t.error.body} actionLabel={t.error.retry} onAction={onRefresh} />
+            <StateMessage scene="offline" title={t.error.title} body={t.error.body} actionLabel={t.error.retry} onAction={onRefresh} />
           ) : (
             // Right after the first check everything is "already there", so say what happens next.
-            <StateMessage kind="empty" {...(m.justStarted ? t.firstCheck : courseId !== undefined ? strings.courses.empty : t.empty)} />
+            <StateMessage scene="reading" {...(m.justStarted ? t.firstCheck : courseId !== undefined ? strings.courses.empty : t.empty)} />
           )
         ) : (
           <Animated.View entering={FadeIn.duration(motion.base)} style={styles.groups}>

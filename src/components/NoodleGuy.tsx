@@ -20,8 +20,11 @@ const RATIO = 1040 / 740;
 const BLINK_EVERY = 4000;
 const BLINK_MS = 130;
 
+/** His moods, plus the faces he only makes in the empty-screen scenes. */
+export type Look = Mood | 'searching' | 'reading' | 'puzzled' | 'unplugged';
+
 type Props = {
-  mood: Mood;
+  mood: Look;
   /** Width in points; height follows his shape. */
   size: number;
   /** False holds him still, e.g. while the opening animation covers him. */
@@ -40,7 +43,7 @@ function Eyes({ y, r = 32, shut }: { y: number; r?: number; shut: boolean }) {
   );
 }
 
-function Face({ mood, shut }: { mood: Mood; shut: boolean }) {
+function Face({ mood, shut }: { mood: Look; shut: boolean }) {
   switch (mood) {
     case 'hello':
       return (
@@ -66,16 +69,46 @@ function Face({ mood, shut }: { mood: Mood; shut: boolean }) {
         </>
       );
     case 'worried': // raised brows and a drop of sweat
+    case 'unplugged': // the same face without the drop: blue is kept for what's urgent
       return (
         <>
-          <Eyes y={294} r={35} shut={shut} />
-          <Path d="M410 246 L462 230 M563 230 L615 246 M486 350 Q512 326 539 350" {...line} />
-          <Path
-            d="M822 250 C862 310 872 330 872 352 A50 50 0 0 1 772 352 C772 330 782 310 822 250Z"
-            fill={brand.deadline}
-            stroke={brand.paper}
-            strokeWidth={12}
-          />
+          <Eyes y={306} r={30} shut={shut} />
+          <Path d="M412 260 L462 246 M563 246 L613 260 M486 350 Q512 326 539 350" {...line} />
+          {mood === 'worried' && (
+            <Path
+              d="M822 250 C862 310 872 330 872 352 A50 50 0 0 1 772 352 C772 330 782 310 822 250Z"
+              fill={brand.deadline}
+              stroke={brand.paper}
+              strokeWidth={12}
+            />
+          )}
+        </>
+      );
+    case 'searching': // eyes on the magnifying glass
+      return (
+        <>
+          <G x={22} y={2}>
+            <Eyes y={284} r={30} shut={shut} />
+          </G>
+          <Path d="M502 338 H544" {...line} />
+        </>
+      );
+    case 'reading': // eyes down on the page
+      return (
+        <>
+          <G x={20} y={12}>
+            <Eyes y={284} r={30} shut={shut} />
+          </G>
+          <Path d="M490 344 Q516 362 542 344" {...line} />
+        </>
+      );
+    case 'puzzled':
+      return (
+        <>
+          <G x={22} y={6}>
+            <Eyes y={284} shut={shut} />
+          </G>
+          <Circle cx={520} cy={344} r={15} fill={brand.ink} />
         </>
       );
     case 'asleep':
@@ -107,9 +140,9 @@ export function NoodleGuy({ mood, size, moving = true }: Props) {
       if (reduceMotion || !moving) return;
       const to = (v: number, ms: number) => withTiming(v, { duration: ms, easing: Easing.inOut(Easing.quad) });
 
-      if (mood === 'hello') turn.set(withRepeat(withSequence(to(-4, 450), to(4, 900), to(0, 450)), 3));
+      if (mood === 'hello' || mood === 'searching' || mood === 'reading' || mood === 'puzzled') turn.set(withRepeat(withSequence(to(-4, 450), to(4, 900), to(0, 450)), 3));
       if (mood === 'thinking') turn.set(withRepeat(withSequence(to(-4, 350), to(4, 700), to(0, 350)), -1));
-      if (mood === 'worried') shift.set(withRepeat(withSequence(to(-0.015, 70), to(0.015, 140), to(0, 70)), 8));
+      if (mood === 'worried' || mood === 'unplugged') shift.set(withRepeat(withSequence(to(-0.015, 70), to(0.015, 140), to(0, 70)), 8));
       if (mood === 'asleep') tall.set(withRepeat(withSequence(to(0.95, 1700), to(1, 1700)), 4));
       if (mood === 'happy') {
         lift.set(withRepeat(withSequence(to(0.1, 220), to(0, 220), to(0, 120)), 4));

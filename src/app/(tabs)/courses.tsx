@@ -87,7 +87,7 @@ export default function Courses() {
             ))}
           </View>
         ) : cards.length === 0 ? (
-          <StateMessage kind="error" title={strings.material.error.title} body={strings.material.error.body} actionLabel={strings.material.error.retry} onAction={onRefresh} />
+          <StateMessage scene="offline" title={strings.material.error.title} body={strings.material.error.body} actionLabel={strings.material.error.retry} onAction={onRefresh} />
         ) : (
           <View style={styles.list}>
             <AppText variant="small" tone="muted">
