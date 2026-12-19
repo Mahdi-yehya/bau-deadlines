@@ -15,6 +15,8 @@ type Props = { major: Major; state: PlanState; course: PlanCourse | null; onClos
 
 const CHOICES = ['none', 'taking', 'passed'] as const;
 const CREDITS = [1, 2, 3];
+/** BAU's university lists never mention prerequisites. */
+const UNI_LISTS = ['social', 'humanities', 'other', 'university'];
 
 /** One course: what it needs, what waits for it, and whether you passed it. */
 export function CourseSheet({ major, state, course, onClose, onOpen }: Props) {
@@ -26,7 +28,7 @@ export function CourseSheet({ major, state, course, onClose, onOpen }: Props) {
   const co = find(course?.co);
   const after = course ? unlocks(major, course.code) : [];
   const status = course ? statusOf(major, state, course) : 'open';
-  const unsure = course?.unsure || (course?.group && course.group !== 'science');
+  const unsure = course?.unsure || (course?.group && UNI_LISTS.includes(course.group));
   // BAU's list has no credits for it: you can fill them in, and change them later.
   const askCredits = course && (course.credits === 0 || state.credits[course.code] !== undefined);
   const choice = status === 'passed' || status === 'taking' ? status : 'none';
@@ -101,13 +103,14 @@ export function CourseSheet({ major, state, course, onClose, onOpen }: Props) {
               <AppText variant="label" tone="muted">
                 {t.sheet.needs}
               </AppText>
-              {pre.length ? lines(pre) : co.length ? null : <AppText variant="body">{unsure ? t.sheet.needsUnsure : t.sheet.needsNothing}</AppText>}
+              {pre.length ? lines(pre) : co.length || course.asks ? null : <AppText variant="body">{unsure ? t.sheet.needsUnsure : t.sheet.needsNothing}</AppText>}
               {co.length > 0 && (
                 <>
                   <AppText variant="body">{t.sheet.together}</AppText>
                   {lines(co)}
                 </>
               )}
+              {course.asks && <AppText variant="body">{t.sheet.asks(course.asks)}</AppText>}
             </View>
 
             <View style={styles.group}>

@@ -157,8 +157,30 @@ export const strings = {
     setup: {
       title: 'What’s your major?',
       body: 'noodle uses BAU’s own study plan to show what you can take next and what each course needs.',
-      only: 'Only Computer Science so far. Other majors can be added.',
+      search: 'Search majors',
+      clear: 'Clear search',
+      none: (query: string) => `No major called “${query}”. Check the spelling, or look through the faculties.`,
+      missing: 'Can’t find yours? noodle leaves out majors whose plan BAU doesn’t publish in full.',
+      majors: (n: number) => (n === 1 ? '1 major' : `${n} majors`),
       credits: (n: number) => `${n} credits`,
+    },
+    faculties: {
+      science: 'Science',
+      engineering: 'Engineering',
+      business: 'Business Administration',
+      health: 'Health Sciences',
+      human: 'Human Sciences',
+      medicine: 'Medicine',
+      pharmacy: 'Pharmacy',
+      dentistry: 'Dentistry',
+      architecture: 'Architecture and Design',
+    },
+    change: {
+      button: 'Change major',
+      title: 'Change your major?',
+      body: 'The courses you marked stay saved. Your choice for next semester starts over.',
+      yes: 'Change major',
+      no: 'Keep it',
     },
     tabs: { next: 'Next semester', all: 'All courses' },
     progress: {
@@ -180,6 +202,11 @@ export const strings = {
       within: (min: number, max: number) => `BAU allows ${min} to ${max} credits.`,
       under: (min: number) => `BAU asks for at least ${min} credits.`,
       over: (max: number) => `Over BAU’s limit of ${max}. 21 needs your advisor’s approval.`,
+      summer: (max: number) => `BAU’s plan has a summer semester here. You can take up to ${max} credits.`,
+      planOver: (n: number, max: number) => `BAU’s own plan has ${n} credits here, over its usual ${max}. Confirm with your advisor.`,
+      overSummer: (max: number) => `Over the ${max} credits BAU allows in summer.`,
+      skip: 'I’m not taking a summer semester',
+      unskip: (n: number) => `Plan summer ${n} instead`,
       empty: 'Nothing chosen yet. Add courses below.',
       done: 'You’ve passed every course in the plan.',
       ifYouPass: (codes: string) => `If you pass ${codes}`,
@@ -187,14 +214,15 @@ export const strings = {
       room: 'Room for more',
       roomFor: {
         university: (n: number) => `${n === 1 ? '1 credit' : `${n} credits`} of university courses`,
+        faculty: (n: number) => `${n === 1 ? '1 credit' : `${n} credits`} of faculty electives`,
         science: (n: number) => `${n === 1 ? '1 credit' : `${n} credits`} of science electives`,
-        elective: (n: number) => `${n === 1 ? '1 credit' : `${n} credits`} of departmental electives`,
+        elective: (n: number) => `${n === 1 ? '1 credit' : `${n} credits`} of your major’s electives`,
       },
       roomBody: 'Pick them from the lists below.',
       lists: 'Choose from BAU’s lists',
       setCredits: (course: string) => `Set the credits of ${course} first`,
       add: 'You can also take',
-      later: (semester: number) => `BAU puts it in semester ${semester}`,
+      later: (term: string) => `BAU puts it in ${term}`,
       addCourse: (course: string) => `Add ${course}`,
       removeCourse: (course: string) => `Remove ${course}`,
       reset: 'Use noodle’s suggestion',
@@ -204,6 +232,7 @@ export const strings = {
     all: {
       hint: 'Tap a course to see what it needs, or to mark it passed.',
       semester: (n: number) => `Semester ${n}`,
+      summer: (n: number) => `Summer ${n}`,
       allPassed: 'Mark all passed',
       lists: 'Courses you choose',
     },
@@ -213,6 +242,9 @@ export const strings = {
       humanities: 'Humanities',
       other: 'Other university electives',
       science: 'General science electives',
+      university: 'University electives',
+      faculty: 'Faculty electives',
+      unnamed: 'Credits BAU doesn’t name',
       elective: 'Departmental electives',
     },
     groupBody: {
@@ -221,7 +253,10 @@ export const strings = {
       humanities: 'Pick from this list.',
       other: 'Pick from any of these lists.',
       science: 'Any MATH, PHYS or CHEM course.',
-      elective: 'For a track, take all of them from that track.',
+      university: 'Pick from any of these lists.',
+      faculty: 'Any of these courses from your faculty counts.',
+      unnamed: 'BAU’s plan counts these credits without saying which courses they are. Ask your advisor.',
+      elective: 'Pick from this list.',
     },
     areas: {
       psychology: 'Psychology',
@@ -246,6 +281,12 @@ export const strings = {
     noArea: 'No track',
     groupCount: (passed: number, taking: number, total: number) =>
       taking ? `${passed} of ${total} credits passed, ${taking} this semester` : `${passed} of ${total} credits passed`,
+    count: {
+      body: 'BAU doesn’t publish this list, so count the credits you passed here.',
+      passed: (n: number) => (n === 1 ? '1 credit passed' : `${n} credits passed`),
+      more: (list: string) => `One more credit passed, ${list}`,
+      less: (list: string) => `One credit less, ${list}`,
+    },
     byHand: {
       body: (n: number) => `You counted ${n === 1 ? '1 credit' : `${n} credits`} by hand before. Mark those courses in the lists, then remove the count so they aren’t counted twice.`,
       remove: 'Remove the count',
@@ -257,6 +298,7 @@ export const strings = {
     sheet: {
       needs: 'What it needs',
       needsNothing: 'Nothing. You can take it any time.',
+      asks: (what: string) => `BAU also asks for: ${what}. noodle can’t check that, so ask your advisor.`,
       needsUnsure: 'BAU’s list doesn’t mention anything. Ask your advisor to be sure.',
       credits: 'How many credits is it?',
       creditsBody: 'BAU’s list doesn’t say. Check iConnect or ask your advisor.',
@@ -266,8 +308,8 @@ export const strings = {
       mark: 'Where are you with it?',
       close: 'Close',
     },
-    source: (major: string, date: string) =>
-      `From BAU’s ${major} page, checked ${date}. The university lists are from BAU’s 2020–2021 catalogue, the newest one found. BAU can change the plan, and not every course opens every semester. Confirm with your advisor before you register.`,
+    source: (major: string, date: string, source?: string) =>
+      `From ${source ?? `BAU’s ${major} page`}, checked ${date}. The university lists are from BAU’s 2020–2021 catalogue, the newest one found. BAU can change the plan, and not every course opens every semester. Confirm with your advisor before you register.`,
   },
   course: {
     back: 'Back',

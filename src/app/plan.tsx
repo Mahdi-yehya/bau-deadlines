@@ -1,36 +1,42 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, ChevronRight, Plus, RotateCcw, X } from 'lucide-react-native';
+import { ArrowLeft, Plus, RotateCcw, X } from 'lucide-react-native';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { CourseChip } from '../components/CourseChip';
 import { IconButton } from '../components/IconButton';
-import { NoodleGuy } from '../components/NoodleGuy';
 import { CourseGroup } from '../components/plan/CourseGroup';
 import { CourseRow } from '../components/plan/CourseRow';
 import { CourseSheet } from '../components/plan/CourseSheet';
+import { MajorPicker } from '../components/plan/MajorPicker';
 import { PlanProgress } from '../components/plan/PlanProgress';
 import { StatusIcon } from '../components/plan/StatusIcon';
 import { PressableScale } from '../components/PressableScale';
 import { strings } from '../data/en/strings';
-import { MAJORS } from '../plan/majors';
 import {
   blockedWithout,
+  countByHand,
   courseOf,
   electiveCount,
+  electives,
   finish,
   finishedCourses,
   groupCount,
+  groupCourses,
   ifYouPass,
-  kindOf,
+  isSummer,
+  KINDS,
+  limits,
   mark,
   missingPre,
   nextSemester,
+  nextTerm,
   progress,
   statusOf,
+  termNumber,
   toggleNext,
 } from '../plan/rules';
 import { updatePlan, usePlan } from '../plan/store';
@@ -41,13 +47,32 @@ import { useRtlIcon } from '../utils/rtl';
 
 type ViewProps = { major: Major; state: PlanState; open: (course: PlanCourse) => void };
 
-const ROOMS = ['university', 'science', 'elective'] as const;
+/** Every list you choose from: the major's own electives, then BAU's shared lists. */
+const listsOf = (major: Major, state: PlanState) =>
+  [
+    { id: 'elective', name: major.electives?.name, note: major.electives?.note, byHand: undefined, count: electiveCount(major, state), courses: electives(major) },
+    ...major.groups.map((g) => ({
+      id: g.id,
+      name: g.name,
+      note: g.note,
+      byHand: g.byHand ? { credits: state.counted[g.id] ?? 0, change: (by: 1 | -1) => updatePlan((s) => countByHand(major, s, g.id, by)) } : undefined,
+      count: groupCount(major, state, g.id),
+      courses: groupCourses(major, g.id),
+    })),
+  ].filter((l) => l.count.total > 0);
 
-/** Every list you choose from: the departmental electives, then BAU's university and science lists. */
-const listsOf = (major: Major, state: PlanState) => [
-  { id: 'elective' as const, count: electiveCount(major, state), courses: major.courses.filter((x) => kindOf(major, x) === 'elective') },
-  ...major.groups.map((g) => ({ id: g.id, count: groupCount(major, state, g.id), courses: major.courses.filter((x) => x.group === g.id) })),
-];
+/** "Semester 3" or "Summer 1", counted the way BAU does. */
+const termName = (major: Major, term: number) => strings.plan.all[isSummer(major, term) ? 'summer' : 'semester'](termNumber(major, term));
+
+function changeMajor() {
+  const t = strings.plan.change;
+  const change = () => updatePlan((s) => ({ ...s, major: null, next: null, skipped: [] }));
+  if (Platform.OS === 'web') return change(); // the web demo has no alerts
+  Alert.alert(t.title, t.body, [
+    { text: t.no, style: 'cancel' },
+    { text: t.yes, onPress: change },
+  ]);
+}
 
 /** My plan: what to take next semester, and every course of the degree with what it needs. */
 export default function PlanScreen() {
@@ -66,7 +91,7 @@ export default function PlanScreen() {
           <IconButton icon={ArrowLeft} label={strings.course.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/courses'))} />
         </View>
       </View>
-      {loaded && !major && <Setup />}
+      {loaded && !major && <MajorPicker onPick={(m) => updatePlan((s) => ({ ...s, major: m.id }))} />}
       {loaded && major && (
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.head}>
@@ -77,6 +102,7 @@ export default function PlanScreen() {
               {major.name}
             </AppText>
           </View>
+          {major.note && <AppText variant="body">{major.note}</AppText>}
           <PlanProgress {...progress(major, state)} />
           {finished.length > 0 && <Finished courses={finished} />}
           <View style={styles.tabs}>
@@ -86,52 +112,13 @@ export default function PlanScreen() {
           </View>
           {tab === 'next' ? <NextSemester major={major} state={state} open={setSheet} /> : <AllCourses major={major} state={state} open={setSheet} />}
           <AppText variant="small" tone="muted">
-            {t.source(major.name, major.checked)}
+            {t.source(major.name, major.checked, major.source)}
           </AppText>
+          <Button label={t.change.button} variant="ghost" size="sm" onPress={changeMajor} fullWidth />
         </ScrollView>
       )}
       {major && <CourseSheet major={major} state={state} course={sheet} onClose={() => setSheet(null)} onOpen={setSheet} />}
     </SafeAreaView>
-  );
-}
-
-function Setup() {
-  const t = strings.plan.setup;
-  const c = useColors();
-  const forward = useRtlIcon();
-  return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <NoodleGuy mood="hello" size={96} />
-      <View style={styles.head}>
-        <AppText variant="title" accessibilityRole="header">
-          {t.title}
-        </AppText>
-        <AppText variant="body" tone="muted">
-          {t.body}
-        </AppText>
-      </View>
-      {MAJORS.map((m) => (
-        <PressableScale
-          key={m.id}
-          accessibilityRole="button"
-          accessibilityLabel={`${m.name}. ${t.credits(m.credits)}`}
-          onPress={() => updatePlan((s) => ({ ...s, major: m.id }))}
-          pressedScale={0.98}
-          style={[styles.major, { backgroundColor: c.surface, borderColor: c.line }]}
-        >
-          <View style={styles.flex}>
-            <AppText variant="card">{m.name}</AppText>
-            <AppText variant="body" tone="muted">
-              {t.credits(m.credits)}
-            </AppText>
-          </View>
-          <ChevronRight size={22} color={c.text} strokeWidth={2.25} style={forward} />
-        </PressableScale>
-      ))}
-      <AppText variant="small" tone="muted">
-        {t.only}
-      </AppText>
-    </ScrollView>
   );
 }
 
@@ -182,7 +169,19 @@ function NextSemester({ major, state, open }: ViewProps) {
   const picked = n.codes.map((code) => courseOf(major, code)!);
   const others = major.courses.filter((x) => !n.codes.includes(x.code) && statusOf(major, state, x) === 'open');
   const allPassed = major.courses.every((x) => x.semester === undefined || state.passed.includes(x.code));
-  const limit = n.credits > major.maxCredits ? t.next.over(major.maxCredits) : n.credits < major.minCredits ? t.next.under(major.minCredits) : t.next.within(major.minCredits, major.maxCredits);
+  const { min, max, summer, overRule } = limits(major, state);
+  const { term, skipped } = nextTerm(major, state);
+  const limit = summer
+    ? n.credits > max
+      ? t.next.overSummer(max)
+      : t.next.summer(max)
+    : n.credits > max
+      ? t.next.over(max)
+      : n.credits < min
+        ? t.next.under(min)
+        : overRule
+          ? t.next.planOver(max, major.maxCredits)
+          : t.next.within(min, max);
 
   const note = (x: PlanCourse) => {
     const pass = ifYouPass(state, x);
@@ -191,14 +190,14 @@ function NextSemester({ major, state, open }: ViewProps) {
   };
   const toggle = (x: PlanCourse) => updatePlan((s) => toggleNext(major, s, x.code));
   const addRow = (x: PlanCourse) => (
-    <CourseRow key={x.code} course={x} note={[x.semester ? t.next.later(x.semester) : null, note(x)].filter(Boolean).join(' · ')} onPress={() => open(x)} trailing={<IconButton icon={Plus} label={x.credits ? t.next.addCourse(x.title) : t.next.setCredits(x.title)} onPress={() => (x.credits ? toggle(x) : open(x))} />} />
+    <CourseRow key={x.code} course={x} note={[x.semester ? t.next.later(termName(major, x.semester)) : null, note(x)].filter(Boolean).join(' · ')} onPress={() => open(x)} trailing={<IconButton icon={Plus} label={x.credits ? t.next.addCourse(x.title) : t.next.setCredits(x.title)} onPress={() => (x.credits ? toggle(x) : open(x))} />} />
   );
   const required = others.filter((x) => x.semester !== undefined);
-  const rooms = ROOMS.filter((kind) => n.room[kind] > 0);
+  const rooms = KINDS.filter((kind) => n.room[kind] > 0);
   // Full lists have nothing left to offer.
   const lists = listsOf(major, state)
     .map((l) => ({ ...l, courses: l.courses.filter((x) => others.includes(x)) }))
-    .filter((l) => l.courses.length > 0 && l.count.passed + l.count.taking < l.count.total);
+    .filter((l) => (l.courses.length > 0 || l.byHand) && l.count.passed + l.count.taking < l.count.total);
 
   return (
     <>
@@ -210,7 +209,7 @@ function NextSemester({ major, state, open }: ViewProps) {
           {t.next.credits(n.credits)}
         </AppText>
         <AppText variant="body" tone="muted">
-          {allPassed && n.credits === 0 ? t.next.done : n.credits === 0 ? t.next.empty : limit}
+          {allPassed && n.credits === 0 ? t.next.done : n.credits === 0 && !summer ? t.next.empty : limit}
         </AppText>
       </View>
 
@@ -242,6 +241,8 @@ function NextSemester({ major, state, open }: ViewProps) {
       <View style={styles.actions}>
         <Button label={t.next.ask} onPress={() => router.push('/ask')} fullWidth />
         {n.yours && <Button label={t.next.reset} icon={RotateCcw} variant="ghost" size="sm" onPress={() => updatePlan((s) => ({ ...s, next: null }))} fullWidth />}
+        {summer && <Button label={t.next.skip} variant="ghost" size="sm" onPress={() => updatePlan((s) => ({ ...s, skipped: [...s.skipped, term], next: null }))} fullWidth />}
+        {skipped !== null && <Button label={t.next.unskip(termNumber(major, skipped))} variant="ghost" size="sm" onPress={() => updatePlan((s) => ({ ...s, skipped: s.skipped.filter((x) => x !== skipped), next: null }))} fullWidth />}
       </View>
 
       {required.length > 0 && (
@@ -289,12 +290,12 @@ function AllCourses({ major, state, open }: ViewProps) {
           <View key={s} style={styles.list}>
             <View style={styles.semester}>
               <AppText variant="card" accessibilityRole="header" style={styles.flex}>
-                {t.all.semester(s)}
+                {termName(major, s)}
               </AppText>
               {left.length > 0 && (
                 <PressableScale
                   accessibilityRole="button"
-                  accessibilityLabel={`${t.all.allPassed}, ${t.all.semester(s)}`}
+                  accessibilityLabel={`${t.all.allPassed}, ${termName(major, s)}`}
                   onPress={() => updatePlan((st) => mark(st, left.map((x) => x.code), 'passed'))}
                   style={styles.link}
                 >
@@ -341,7 +342,6 @@ const styles = StyleSheet.create({
   semester: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   link: { minHeight: minTap, justifyContent: 'center' },
   underline: { textDecorationLine: 'underline' },
-  major: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.lg, borderWidth: border.card, borderRadius: radius.card },
   finished: { gap: space.lg, padding: space.lg, borderWidth: border.card, borderRadius: radius.card },
   question: { gap: space.xs },
   answers: { flexDirection: 'row', gap: space.xs },

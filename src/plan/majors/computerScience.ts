@@ -19,11 +19,13 @@ import { universityRequirements } from './universityRequirements.ts';
 export const computerScience: Major = {
   id: 'computer-science',
   name: 'Computer Science',
+  faculty: 'science',
   credits: 100,
   semesters: 6,
   minCredits: 12,
   maxCredits: 18,
   checked: '19 Dec 2026',
+  electives: { name: 'Departmental electives', note: 'For a track, take all of them from that track.' },
   courses: [
     { code: 'CMPS 241', title: 'Introduction to Programming', credits: 3, semester: 1 },
     { code: 'MATH 241', title: 'Calculus and Analytical Geometry', credits: 3, semester: 1 },

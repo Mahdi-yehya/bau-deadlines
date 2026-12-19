@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { computerScience as cs } from './majors/computerScience.ts';
+import { MAJORS, majorById } from './majors/index.ts';
 import {
   blockedWithout,
   blockTotal,
   courseOf,
   describePlan,
+  electives,
   finish,
   finishedCourses,
   ifYouPass,
@@ -14,6 +16,11 @@ import {
   missingPre,
   nextSemester,
   groupCount,
+  groupCourses,
+  isSummer,
+  KINDS,
+  limits,
+  planned,
   progress,
   setCredits,
   statusOf,
@@ -41,25 +48,114 @@ test('data: credits add up to what BAU says, per part and in total', () => {
   for (const c of cs.courses) assert.ok(c.credits > 0 || c.group === 'social' || c.group === 'humanities', c.code);
 });
 
-test('data: codes are unique, every prerequisite exists, and comes in an earlier semester', () => {
-  assert.equal(new Set(cs.courses.map((c) => c.code)).size, cs.courses.length);
-  for (const c of cs.courses) {
-    for (const p of [...(c.pre ?? []), ...(c.co ?? [])]) {
-      const pre = courseOf(cs, p);
-      assert.ok(pre, `${c.code} asks for ${p}, which isn't in the plan`);
-      if (c.semester && c.pre?.includes(p)) assert.ok(pre.semester! < c.semester, `${c.code} comes before ${p}`);
+const everyMajor = MAJORS.map((m) => majorById(m.id)!);
+const PAGE = /^[A-Z]{3,5} \d{3}L?$/;
+
+test('data: every major adds up to the credits BAU says', () => {
+  for (const m of everyMajor) {
+    const required = m.courses.filter((c) => c.semester !== undefined);
+    const own = required.reduce((n, c) => n + c.credits, 0);
+    assert.equal(own + m.blocks.reduce((n, b) => n + b.credits, 0), m.credits, m.id);
+    for (const c of m.courses) {
+      assert.match(c.code, PAGE, `${m.id}: ${c.code}`);
+      assert.ok(c.title.length > 2, `${m.id}: ${c.code} has no title`);
+      assert.ok(c.credits > 0 || c.group, `${m.id}: ${c.code} has no credits`);
+      assert.ok(!c.semester || c.semester <= m.semesters, `${m.id}: ${c.code}`);
+      assert.ok(!c.group || m.groups.some((g) => g.id === c.group), `${m.id}: ${c.code} is in ${c.group}`);
+    }
+    assert.equal(new Set(m.groups.map((g) => g.id)).size, m.groups.length, m.id);
+    for (const kind of KINDS) {
+      const lists = m.groups.filter((g) => g.kind === kind).reduce((n, g) => n + g.credits, 0);
+      const open = blockTotal(m, kind) - lists;
+      if (kind !== 'elective') assert.equal(open, 0, `${m.id}: ${kind}`);
+      else assert.ok(open >= 0 && electives(m).reduce((n, c) => n + c.credits, 0) >= open, `${m.id}: not enough electives`);
+    }
+    // Every list has enough to choose from, or is counted by hand.
+    for (const g of m.groups) {
+      const enough = groupCourses(m, g.id).reduce((n, c) => n + (c.credits || 1), 0) >= g.credits; // 0: BAU doesn't say
+      assert.ok(g.byHand || enough, `${m.id}: ${g.id} is too short`);
+      assert.ok(!g.byHand || g.credits > 0, m.id);
     }
   }
 });
 
-test('data: following BAU semester by semester never hits a locked course or the credit limit', () => {
-  let s = start;
-  for (let n = 1; n <= cs.semesters; n++) {
-    for (const code of sem(n)) assert.equal(status(s, code), 'open', `${code} in semester ${n}`);
-    const credits = [...cs.courses.filter((c) => c.semester === n), ...cs.blocks.filter((b) => b.semester === n)].reduce((a, b) => a + b.credits, 0);
-    assert.ok(credits <= cs.maxCredits && credits >= cs.minCredits, `semester ${n}: ${credits}`);
-    s = mark(s, sem(n), 'passed');
+test('data: codes are unique, every prerequisite exists, and comes in an earlier semester', () => {
+  for (const m of everyMajor) {
+    assert.equal(new Set(m.courses.map((c) => c.code)).size, m.courses.length, m.id);
+    for (const c of m.courses) {
+      for (const p of [...(c.pre ?? []), ...(c.co ?? [])]) {
+        const pre = courseOf(m, p);
+        assert.ok(pre, `${m.id}: ${c.code} asks for ${p}, which isn't in the plan`);
+        assert.ok(p !== c.code, `${m.id}: ${c.code} asks for itself`);
+        if (!c.semester) continue;
+        assert.ok(pre.semester !== undefined, `${m.id}: ${c.code} is required but ${p} isn't`);
+        if (c.pre?.includes(p)) assert.ok(pre.semester < c.semester, `${m.id}: ${c.code} comes before ${p}`);
+        else assert.ok(pre.semester <= c.semester, `${m.id}: ${c.code} comes before ${p}`);
+      }
+    }
   }
+});
+
+test('data: following BAU semester by semester never hits a locked course', () => {
+  for (const m of everyMajor) {
+    let s: PlanState = { ...emptyPlan, major: m.id };
+    for (let n = 1; n <= m.semesters; n++) {
+      const codes = m.courses.filter((c) => c.semester === n).map((c) => c.code);
+      for (const code of codes) assert.equal(statusOf(m, s, courseOf(m, code)!), 'open', `${m.id}: ${code} in term ${n}`);
+      const credits = planned(m, n);
+      assert.ok(credits > 0 && credits <= (isSummer(m, n) ? 9 : 22), `${m.id} term ${n}: ${credits}`);
+      s = mark(s, codes, 'passed');
+    }
+  }
+});
+
+test('data: every elective can be reached', () => {
+  for (const m of everyMajor) {
+    const all = m.courses.filter((c) => c.semester !== undefined).map((c) => c.code);
+    let s = mark({ ...emptyPlan, major: m.id }, all, 'passed');
+    for (let before = -1; before !== s.passed.length; ) {
+      before = s.passed.length;
+      s = mark(s, m.courses.filter((c) => statusOf(m, s, c) === 'open').map((c) => c.code), 'passed');
+    }
+    for (const c of m.courses) assert.ok(s.passed.includes(c.code), `${m.id}: ${c.code} can never be taken`);
+  }
+});
+
+test('suggestion: in every major, always allowed, inside the limit, and it gets you to the end', () => {
+  for (const m of everyMajor) {
+    let s: PlanState = { ...emptyPlan, major: m.id };
+    let terms = 0;
+    for (; terms < m.semesters + 3; terms++) {
+      const n = nextSemester(m, s);
+      const { max } = limits(m, s);
+      const room = KINDS.reduce((a, k) => a + n.room[k], 0);
+      assert.ok(n.credits + room <= max, `${m.id}, after ${terms} terms: ${n.credits} + ${room} of ${max}`);
+      for (const code of n.codes) assert.equal(statusOf(m, s, courseOf(m, code)!), 'open', `${m.id}: ${code}`);
+      if (n.credits + room === 0) break;
+      s = mark(s, n.codes, 'passed');
+      // Fill the room: from the lists where there's enough, by hand where BAU has no list.
+      for (const g of m.groups) s = { ...s, counted: { ...s.counted, [g.id]: g.credits } };
+      for (const c of electives(m)) if (n.room.elective && statusOf(m, s, c) === 'open') s = mark(s, [c.code], 'passed');
+    }
+    const missing = m.courses.filter((c) => c.semester !== undefined && !s.passed.includes(c.code)).map((c) => c.code);
+    assert.deepEqual(missing, [], `${m.id} after ${terms} terms`);
+    assert.equal(progress(m, s).passed, m.credits, m.id);
+  }
+});
+
+test('ask noodle: every plan in words fits in what the server takes', () => {
+  for (const m of everyMajor) {
+    for (const done of [0, 1, Math.floor(m.semesters / 2), m.semesters]) {
+      const codes = m.courses.filter((c) => c.semester && c.semester <= done).map((c) => c.code);
+      const text = describePlan(m, mark({ ...emptyPlan, major: m.id }, codes, 'passed'));
+      assert.ok(text.length < 20_000, `${m.id} after ${done} terms: ${text.length} characters`);
+      assert.ok(!/undefined|\[object|NaN/.test(text), m.id);
+    }
+  }
+});
+
+test('data: Computer Science stays inside the credit limit every semester', () => {
+  for (let n = 1; n <= cs.semesters; n++) assert.ok(planned(cs, n) <= cs.maxCredits && planned(cs, n) >= cs.minCredits, `semester ${n}`);
 });
 
 test('status: needs every prerequisite, and counts what you take now as a condition', () => {
@@ -88,7 +184,7 @@ test("suggestion: a first-semester student gets BAU's second semester", () => {
   const n = suggestNext(cs, s);
   assert.deepEqual([...n.codes].sort(), [...sem(2), 'ARAB 001', 'BLAW 001'].sort());
   assert.deepEqual(n.codes[0], 'CMPS 242'); // holds up the most
-  assert.deepEqual(n.room, { university: 3, science: 0, elective: 0 });
+  assert.deepEqual(n.room, { university: 3, faculty: 0, science: 0, elective: 0 });
   assert.equal(nextSemester(cs, s).credits, 15);
 });
 
@@ -120,7 +216,7 @@ test('suggestion: nothing left once everything is passed', () => {
   const s: PlanState = { ...mark({ ...start, credits: { 'PSYC 001': 2 } }, [...sem(1, 2, 3, 4, 5, 6), 'CMPS 352', 'CMPS 461', 'CMPS 463', ...FREE], 'passed') };
   const major = withYourCredits(cs, s);
   assert.equal(nextSemester(major, s).credits, 0);
-  assert.deepEqual(nextSemester(major, s).room, { university: 0, science: 0, elective: 0 });
+  assert.deepEqual(nextSemester(major, s).room, { university: 0, faculty: 0, science: 0, elective: 0 });
   assert.deepEqual(progress(major, s), { passed: 100, taking: 0, total: 100 });
 });
 
