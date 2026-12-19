@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { BellRing } from 'lucide-react-native';
 import { AppText } from './AppText';
@@ -49,7 +49,8 @@ export function RemindersStep({ onDone }: { onDone: () => void }) {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.top}>
+      {/* Scrolls on small phones and with large text; the buttons stay put */}
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.top} alwaysBounceVertical={false} showsVerticalScrollIndicator={false}>
         <Animated.View entering={enter(0)} style={[styles.bell, { backgroundColor: c.brand }]}>
           <BellRing size={32} color={c.onBrand} strokeWidth={2.25} />
         </Animated.View>
@@ -75,7 +76,7 @@ export function RemindersStep({ onDone }: { onDone: () => void }) {
             </View>
           ))}
         </Animated.View>
-      </View>
+      </ScrollView>
 
       {/* Both actions within thumb reach */}
       <Animated.View entering={enter(3)} style={styles.bottom}>
@@ -91,7 +92,8 @@ export function RemindersStep({ onDone }: { onDone: () => void }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: space.lg },
-  top: { flex: 1, justifyContent: 'center', gap: space.xl },
+  scroll: { flex: 1 },
+  top: { flexGrow: 1, justifyContent: 'center', gap: space.xl, paddingVertical: space.sm },
   bell: { width: 64, height: 64, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   texts: { gap: space.sm },
   list: { borderWidth: border.card, borderRadius: radius.card, overflow: 'hidden' },

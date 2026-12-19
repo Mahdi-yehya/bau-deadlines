@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react';
-import { DEMO } from '../config';
-import { demoDeadlines } from '../dev/demoData';
 import { isGrade } from '../material/inbox';
 import { useMaterial } from '../material/store';
 import type { Deadline } from '../moodle/deadlines';
@@ -23,7 +21,7 @@ export function useAskContext(): string | null {
 
   useEffect(() => {
     let active = true;
-    Promise.all([DEMO ? (DEMO === 'new' ? [] : demoDeadlines()) : loadCachedDeadlines(), loadDone()]).then(
+    Promise.all([loadCachedDeadlines(), loadDone()]).then(
       ([deadlines, done]) => active && setSaved({ deadlines, done }),
       () => active && setSaved({ deadlines: [], done: new Set() }),
     );

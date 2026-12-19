@@ -36,7 +36,7 @@ const UNDO_MS = 4000;
 export default function Home() {
   const t = strings.home;
   const c = useColors();
-  const { token, user, signOut } = useAuth();
+  const { token, user, demo, signOut } = useAuth();
   const data = useDeadlines(token, user?.userid ?? null, signOut);
   const material = useMaterial();
   const cards = useMemo(() => courseCards(material).filter((c) => c.unread > 0), [material]);
@@ -108,7 +108,7 @@ export default function Home() {
     now.getTime(),
     strings.today.says,
   );
-  const dateLine = `${strings.due.weekdays[now.getDay()]} ${now.getDate()} ${strings.due.months[now.getMonth()]}`;
+  const dateLine = `${strings.due.weekdays[now.getDay()]} ${now.getDate()} ${strings.due.months[now.getMonth()]}${demo ? ` · ${strings.demo.label}` : ''}`;
 
   const today = visible.filter((r) => r.group === 'today');
   const week = visible.filter((r) => r.group === 'week');

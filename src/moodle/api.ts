@@ -1,4 +1,5 @@
 import { MOODLE_URL } from '../config';
+import { DEMO_TOKEN } from '../demo/mode';
 import { decodeEntities } from '../utils/decodeEntities';
 import { isLoginGone } from './errors';
 
@@ -20,6 +21,7 @@ export async function callMoodle<T>(
   wsfunction: string,
   params: Record<string, string | number> = {},
 ): Promise<T> {
+  if (token === DEMO_TOKEN) throw new MoodleError('The demo never contacts Moodle.');
   const body = new URLSearchParams({ wstoken: token, wsfunction, moodlewsrestformat: 'json' });
   for (const [key, value] of Object.entries(params)) body.append(key, String(value));
 

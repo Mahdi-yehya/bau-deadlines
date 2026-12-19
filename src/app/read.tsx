@@ -8,7 +8,6 @@ import { RichText } from '../components/course/RichText';
 import { SubScreen } from '../components/course/SubScreen';
 import { SkeletonBlock } from '../components/Skeleton';
 import { StateMessage } from '../components/StateMessage';
-import { DEMO } from '../config';
 import { strings } from '../data/en/strings';
 import { MoodleError } from '../moodle/api';
 import type { CourseFile } from '../moodle/course';
@@ -19,26 +18,18 @@ import { haptic } from '../utils/haptics';
 
 type Doc = { name: string; html: string; dueAt?: number; files: CourseFile[] };
 
-const DEMO_DOC: Doc = {
-  name: 'Week 4 Assessment',
-  html:
-    '<p>Dear students,</p><p>The week 4 assessment covers chapters 7 to 9. Answer all questions and show your steps.</p>' +
-    '<ul><li>Duration: 45 minutes</li><li>Bring your calculator</li></ul><p>Practice sheet: <a href="https://drive.google.com/file/d/demo">Chapter 9 problems</a></p>',
-  files: [],
-};
-
 /** A Moodle page or an assignment's description, as noodle text. */
 export default function ReadScreen() {
   const t = strings.course;
   const { courseId, cmid, kind, course } = useLocalSearchParams<{ courseId: string; cmid: string; kind: 'page' | 'assign'; course?: string }>();
   const { token, signOut } = useAuth();
-  const [doc, setDoc] = useState<Doc | null | undefined>(DEMO ? DEMO_DOC : undefined);
+  const [doc, setDoc] = useState<Doc | null | undefined>(undefined);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [now] = useState(() => Date.now());
 
   const load = useCallback(async () => {
-    if (DEMO || !token) return;
+    if (!token) return;
     try {
       const found =
         kind === 'assign'

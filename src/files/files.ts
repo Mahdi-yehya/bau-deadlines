@@ -2,6 +2,9 @@ import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { Directory, File, Paths } from 'expo-file-system';
+import { strings } from '../data/en/strings';
+import { DEMO_TOKEN } from '../demo/mode';
+import { samplePdf } from '../demo/pdf';
 import type { CourseFile } from '../moodle/course';
 import { brand } from '../theme/tokens';
 
@@ -70,9 +73,13 @@ export async function openCourseFile(token: string, f: CourseFile): Promise<void
     try {
       const dir = folder();
       if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
-      const url = new URL(f.url);
-      url.searchParams.set('token', token);
-      await File.downloadFileAsync(url.toString(), file, { idempotent: true });
+      if (token === DEMO_TOKEN) {
+        await file.write(samplePdf(f.name.replace(/\.pdf$/, ''), [...strings.demo.file]));
+      } else {
+        const url = new URL(f.url);
+        url.searchParams.set('token', token);
+        await File.downloadFileAsync(url.toString(), file, { idempotent: true });
+      }
     } catch (e) {
       states.delete(f.url);
       emit();

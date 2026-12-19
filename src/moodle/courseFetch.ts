@@ -1,4 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { demoAssignment, demoCourse, demoDiscussions, demoPage, demoPosts } from '../demo/data';
+import { DEMO_TOKEN, demoKind } from '../demo/mode';
 import { decodeEntities } from '../utils/decodeEntities';
 import { callMoodle } from './api';
 import { parseCourse, type CourseContent, type CourseFile, type RawSection } from './course';
@@ -6,6 +8,7 @@ import { parseCourse, type CourseContent, type CourseFile, type RawSection } fro
 // All read-only calls, each checked on BAU with check-content.mjs or check-announcements.mjs.
 
 export async function fetchCourseContent(token: string, courseId: number): Promise<CourseContent> {
+  if (token === DEMO_TOKEN) return demoCourse(courseId);
   const raw = await callMoodle<RawSection[]>(token, 'core_course_get_contents', { courseid: courseId });
   const content = parseCourse(courseId, raw);
   await AsyncStorage.setItem(cacheKey(courseId), JSON.stringify(content)).catch(() => {});
@@ -17,6 +20,7 @@ export async function fetchCourseContent(token: string, courseId: number): Promi
 const cacheKey = (courseId: number) => `noodle.course.${courseId}`;
 
 export async function loadCachedCourse(courseId: number): Promise<CourseContent | null> {
+  if (demoKind()) return demoCourse(courseId);
   try {
     const raw = await AsyncStorage.getItem(cacheKey(courseId));
     return raw ? (JSON.parse(raw) as CourseContent) : null;
@@ -27,6 +31,7 @@ export async function loadCachedCourse(courseId: number): Promise<CourseContent 
 
 /** mod_page_get_pages_by_courses: the page's own HTML. */
 export async function fetchPage(token: string, courseId: number, cmid: number): Promise<{ name: string; html: string } | null> {
+  if (token === DEMO_TOKEN) return demoPage(cmid);
   const { pages = [] } = await callMoodle<{ pages?: { coursemodule: number; name: string; intro?: string; content?: string }[] }>(
     token,
     'mod_page_get_pages_by_courses',
@@ -42,6 +47,7 @@ export async function fetchAssignment(
   courseId: number,
   cmid: number,
 ): Promise<{ name: string; html: string; dueAt: number; files: CourseFile[] } | null> {
+  if (token === DEMO_TOKEN) return demoAssignment(cmid);
   type A = {
     cmid: number;
     name: string;
@@ -70,6 +76,7 @@ export type Discussion = { id: number; title: string; author: string; postedAt: 
 
 /** mod_forum_get_forum_discussions: newest first. `forumId` is the forum's instance id. */
 export async function fetchDiscussions(token: string, forumId: number): Promise<Discussion[]> {
+  if (token === DEMO_TOKEN) return demoDiscussions(forumId);
   const { discussions = [] } = await callMoodle<{
     discussions?: { id: number; discussion?: number; name: string; userfullname?: string; created?: number; timemodified?: number; numreplies?: number }[];
   }>(token, 'mod_forum_get_forum_discussions', { forumid: forumId, page: 0, perpage: 30 });
@@ -86,6 +93,7 @@ export type Post = { id: number; subject: string; author: string; postedAt: numb
 
 /** mod_forum_get_discussion_posts: the first post and its replies, oldest first. */
 export async function fetchPosts(token: string, discussionId: number): Promise<Post[]> {
+  if (token === DEMO_TOKEN) return demoPosts(discussionId);
   const { posts = [] } = await callMoodle<{
     posts?: {
       id: number;

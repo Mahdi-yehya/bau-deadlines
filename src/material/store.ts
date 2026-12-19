@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { DEMO } from '../config';
-import { demoMaterial } from '../dev/demoData';
+import { demoMaterial } from '../demo/data';
+import { demoKind } from '../demo/mode';
 import { getSiteInfo } from '../moodle/api';
 import { fetchCourseSnapshot } from '../moodle/material';
 import { emptyMaterial, markRead, mergeSnapshot, type MaterialItem, type MaterialState } from './inbox';
@@ -27,7 +27,8 @@ function set(change: Partial<Snapshot>) {
 }
 
 async function readSaved(): Promise<MaterialState> {
-  if (DEMO) return demoMaterial();
+  const demo = demoKind();
+  if (demo) return demoMaterial(demo);
   try {
     const raw = await AsyncStorage.getItem(KEY);
     // Spread over emptyMaterial, but keep seenPosts missing on phones saved before announcements.
@@ -39,7 +40,7 @@ async function readSaved(): Promise<MaterialState> {
 
 async function write(state: MaterialState) {
   set(state);
-  if (!DEMO) await AsyncStorage.setItem(KEY, JSON.stringify(state));
+  if (!demoKind()) await AsyncStorage.setItem(KEY, JSON.stringify(state));
 }
 
 // Bumped by logout, so a check that was already running can't save anything afterwards.
@@ -67,7 +68,7 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
 export function checkMaterial(token: string, userId: number | null): Promise<MaterialItem[]> {
   return serial(async () => {
     await ensureLoaded();
-    if (DEMO) return [];
+    if (demoKind()) return [];
     const gen = generation;
     set({ checking: true });
     try {

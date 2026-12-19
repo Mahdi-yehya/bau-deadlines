@@ -3,7 +3,8 @@ import { forgetChats } from '../ai/chatStore';
 import { DEMO } from '../config';
 import { forgetCourseIcons } from '../courses/store';
 import { deleteAllFiles } from '../files/files';
-import { demoUser } from '../dev/demoData';
+import { demoUser } from '../demo/data';
+import { beginDemo, DEMO_TOKEN, endDemo, resumeDemo } from '../demo/mode';
 import { getSiteInfo, MoodleError, type SiteInfo } from '../moodle/api';
 import { forgetMaterial } from '../material/store';
 import { forgetPlan } from '../plan/store';
@@ -28,6 +29,9 @@ type Auth = {
   token: string | null;
   /** Null while offline at startup: we still have a token, just no name yet. */
   user: SiteInfo | null;
+  /** Looking around with made-up courses, not signed in to BAU. */
+  demo: boolean;
+  startDemo: () => Promise<void>;
   signIn: (token: string, user: SiteInfo) => Promise<void>;
   /** Log out and delete my data. */
   signOut: () => Promise<void>;
@@ -37,7 +41,7 @@ const AuthContext = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Auth['status']>(DEMO ? 'signedIn' : 'loading');
-  const [token, setToken] = useState<string | null>(DEMO ? 'demo' : null);
+  const [token, setToken] = useState<string | null>(DEMO ? DEMO_TOKEN : null);
   const [user, setUser] = useState<SiteInfo | null>(DEMO ? demoUser : null);
 
   // On launch: is there a saved token, and does Moodle still accept it?
@@ -47,7 +51,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (async () => {
       const saved = await loadToken().catch(() => null);
       if (cancelled) return;
-      if (!saved) return setStatus('signedOut');
+      if (!saved) {
+        const demo = await resumeDemo();
+        if (cancelled) return;
+        if (!demo) return setStatus('signedOut');
+        setToken(DEMO_TOKEN);
+        setUser(demoUser);
+        return setStatus('signedIn');
+      }
       setToken(saved);
       setStatus('signedIn'); // open straight away; check the token in the background
       try {
@@ -77,14 +88,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('signedIn');
   }, []);
 
+  const startDemo = useCallback(async () => {
+    await beginDemo();
+    setToken(DEMO_TOKEN);
+    setUser(demoUser);
+    setStatus('signedIn');
+  }, []);
+
   const signOut = useCallback(async () => {
+    endDemo(); // first, so nothing made-up can be loaded again during the wipe
     if (!DEMO) await wipeEverything();
     setToken(null);
     setUser(null);
     setStatus('signedOut');
   }, []);
 
-  const value = useMemo(() => ({ status, token, user, signIn, signOut }), [status, token, user, signIn, signOut]);
+  const value = useMemo(
+    () => ({ status, token, user, demo: token === DEMO_TOKEN, startDemo, signIn, signOut }),
+    [status, token, user, startDemo, signIn, signOut],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

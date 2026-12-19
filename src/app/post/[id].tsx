@@ -9,7 +9,6 @@ import { SubScreen } from '../../components/course/SubScreen';
 import { timeAgo } from '../../components/MaterialRow';
 import { SkeletonBlock } from '../../components/Skeleton';
 import { StateMessage } from '../../components/StateMessage';
-import { DEMO } from '../../config';
 import { strings } from '../../data/en/strings';
 import { markMaterialRead } from '../../material/store';
 import { MoodleError } from '../../moodle/api';
@@ -17,30 +16,19 @@ import { fetchPosts, type Post } from '../../moodle/courseFetch';
 import { border, radius, space, useColors } from '../../theme';
 import { haptic } from '../../utils/haptics';
 
-const DEMO_POSTS: Post[] = [
-  {
-    id: 1,
-    subject: 'Final Exam: Tuesday 22/12 at 8h30',
-    author: 'Dr. Physics',
-    postedAt: Date.now() - 3600_000,
-    html: '<p>Dear students,</p><p>The final exam is on Tuesday 22/12 at 8h30 and covers chapters 1 to 9.</p><p>Bring your calculator and student ID.</p>',
-    files: [],
-  },
-];
-
 /** One announcement or forum discussion, with its replies, as noodle text. */
 export default function PostScreen() {
   const t = strings.course;
   const c = useColors();
   const { id, course } = useLocalSearchParams<{ id: string; course?: string }>();
   const { token, signOut } = useAuth();
-  const [posts, setPosts] = useState<Post[] | null>(DEMO ? DEMO_POSTS : null);
+  const [posts, setPosts] = useState<Post[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [now] = useState(() => Date.now());
 
   const load = useCallback(async () => {
-    if (DEMO || !token) return;
+    if (!token) return;
     try {
       setPosts(await fetchPosts(token, Number(id)));
       setFailed(false);

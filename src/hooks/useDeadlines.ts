@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DEMO } from '../config';
-import { demoDeadlines } from '../dev/demoData';
+import { demoDeadlines } from '../demo/data';
+import { demoKind } from '../demo/mode';
 import { getSiteInfo, MoodleError } from '../moodle/api';
 import { fetchDeadlines, type Deadline } from '../moodle/deadlines';
 import { syncReminders } from '../reminders/notifications';
@@ -31,11 +31,13 @@ export function useDeadlines(token: string | null, userId: number | null, onAuth
       if (mode === 'refresh') setState((s) => ({ ...s, refreshing: true }));
       try {
         let items: Deadline[];
-        if (DEMO) {
+        const demo = demoKind();
+        if (demo) {
           await new Promise((r) => setTimeout(r, 900));
-          if (DEMO === 'loading') return; // stay on the skeleton
-          if (DEMO === 'error') throw new Error('demo error');
-          items = DEMO === 'empty' || DEMO === 'new' ? [] : demoDeadlines();
+          if (demo === 'loading') return; // stay on the skeleton
+          if (demo === 'error') throw new Error('demo error');
+          if (!demoKind()) return; // left the demo meanwhile: save nothing
+          items = demoDeadlines(demo);
         } else {
           // userId is null when we started offline: ask Moodle who we are first.
           const uid = userId ?? (await getSiteInfo(token)).userid;

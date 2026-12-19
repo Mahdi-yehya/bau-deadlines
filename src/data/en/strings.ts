@@ -9,6 +9,30 @@ export const strings = {
     tagline: 'Moodle, but it actually tells you things.',
     trust: "You sign in on BAU's own page. noodle never sees your password.",
     button: 'Log in with BAU',
+    demo: 'See a demo',
+  },
+  // The demo: made-up courses, no login. It has to say so wherever it could be mistaken for the real thing.
+  demo: {
+    label: 'Demo',
+    hello: 'Hi, I’m noodle’s AI. In the demo, my answers are samples.',
+    consentBody: 'In this demo, answers are samples written in advance, and your questions stay on this phone. With a BAU login, noodle sends your question and your course information to an outside AI service, and asks you first.',
+    disclaimer: 'Sample answers. Nothing is sent.',
+    leave: 'Leave the demo',
+    leaveNote: 'Deletes everything noodle saved during the demo and goes back to the start.',
+    confirmTitle: 'Leave the demo?',
+    confirmBody: 'This deletes everything noodle saved during the demo.',
+    confirmYes: 'Leave',
+    file: ['This is a sample file from the noodle demo.', 'With a BAU login, the real file from Moodle opens here.'],
+    answers: {
+      plan: 'Start with what’s due first:',
+      planExams: 'Keep an hour a day for your exams:',
+      exams: 'Your exams, soonest first:',
+      examsCheck: 'The dates come from your doctors’ announcements, so check those too.',
+      news: 'The latest announcements:',
+      due: 'What’s due, soonest first:',
+      semester: 'Open My plan in the Courses tab and choose a major. noodle then suggests next semester’s courses and checks what each one needs first.',
+      other: 'This demo only has sample answers. Try asking about your deadlines, your exams or your study plan.',
+    },
   },
   signIn: {
     title: 'Secure BAU sign-in',
@@ -576,6 +600,10 @@ export const strings = {
         ],
       },
       {
+        title: 'The demo',
+        body: ['See a demo shows made-up courses without logging in. It doesn’t contact BAU Moodle, and Ask noodle’s answers there are samples, so your questions aren’t sent.'],
+      },
+      {
         title: 'Links and reports',
         body: ['Links to places like OneDrive or YouTube open those sites, with their own rules. Problem reports go only where you send them.'],
       },
@@ -585,6 +613,6 @@ export const strings = {
       },
     ],
     ask: 'Ask about your data',
-    updated: 'Last changed 19 December 2026',
+    updated: 'Last changed 20 December 2026',
   },
 } as const;

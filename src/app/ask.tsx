@@ -31,7 +31,7 @@ export default function AskScreen() {
   const t = strings.ask;
   const c = useColors();
   const back = useRtlIcon();
-  const { token } = useAuth();
+  const { token, demo } = useAuth();
   const context = useAskContext();
   const [consent, setConsent] = useState<boolean | null>(null);
   const { chats, loaded, openId, seen, waiting: waitingIds, errors } = useChats();
@@ -109,7 +109,7 @@ export default function AskScreen() {
             <View style={styles.hello}>
               <NoodleGuy mood="hello" size={84} />
               <AppText variant="lead" style={styles.helloText}>
-                {t.hello}
+                {demo ? strings.demo.hello : t.hello}
               </AppText>
             </View>
           )}
@@ -117,7 +117,7 @@ export default function AskScreen() {
           {consent === false && (
             <Animated.View entering={FadeIn.duration(motion.base)} style={[styles.card, { backgroundColor: c.surface, borderColor: c.line }]}>
               <AppText variant="card">{t.consentTitle}</AppText>
-              <AppText variant="body">{t.consentBody}</AppText>
+              <AppText variant="body">{demo ? strings.demo.consentBody : t.consentBody}</AppText>
               <Button label={t.consentOk} onPress={agree} fullWidth />
             </Animated.View>
           )}
@@ -206,7 +206,7 @@ export default function AskScreen() {
               </PressableScale>
             </View>
             <AppText variant="small" tone="muted" style={styles.disclaimer}>
-              {t.disclaimer}
+              {demo ? strings.demo.disclaimer : t.disclaimer}
             </AppText>
           </View>
         )}

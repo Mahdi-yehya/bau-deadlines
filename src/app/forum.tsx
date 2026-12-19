@@ -9,7 +9,6 @@ import { SubScreen } from '../components/course/SubScreen';
 import { timeAgo } from '../components/MaterialRow';
 import { SkeletonBlock } from '../components/Skeleton';
 import { StateMessage } from '../components/StateMessage';
-import { DEMO } from '../config';
 import { strings } from '../data/en/strings';
 import { useOpenItem } from '../hooks/useOpenItem';
 import { MoodleError } from '../moodle/api';
@@ -17,25 +16,20 @@ import { fetchDiscussions, type Discussion } from '../moodle/courseFetch';
 import { motion, space } from '../theme';
 import { haptic } from '../utils/haptics';
 
-const DEMO_DISCUSSIONS: Discussion[] = [
-  { id: 901, title: 'Final Exam: Tuesday 22/12 at 8h30', author: 'Dr. Physics', postedAt: Date.now() - 3600_000, replies: 0 },
-  { id: 903, title: 'Makeup Midterm Exam 2', author: 'Dr. Physics', postedAt: Date.now() - 6 * 86400_000, replies: 2 },
-];
-
 /** A forum's posts, newest first. Announcements forums are where doctors post. */
 export default function ForumScreen() {
   const t = strings.course;
   const { forumId, name, course } = useLocalSearchParams<{ forumId: string; name: string; course?: string }>();
   const { token, signOut } = useAuth();
   const { openPost } = useOpenItem();
-  const [list, setList] = useState<Discussion[] | null>(DEMO ? DEMO_DISCUSSIONS : null);
+  const [list, setList] = useState<Discussion[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [now] = useState(() => Date.now());
   const isNews = (name ?? '').toLowerCase().includes('announcement');
 
   const load = useCallback(async () => {
-    if (DEMO || !token) return;
+    if (!token) return;
     try {
       setList(await fetchDiscussions(token, Number(forumId)));
       setFailed(false);

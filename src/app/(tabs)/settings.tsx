@@ -22,7 +22,10 @@ const LINKS = [
 export default function Settings() {
   const t = strings.account;
   const c = useColors();
-  const { user, signOut } = useAuth();
+  const { user, demo, signOut } = useAuth();
+  const leaving = demo
+    ? { button: strings.demo.leave, note: strings.demo.leaveNote, title: strings.demo.confirmTitle, body: strings.demo.confirmBody, yes: strings.demo.confirmYes }
+    : { button: t.logout, note: t.logoutNote, title: t.confirmTitle, body: t.confirmBody, yes: t.confirmYes };
   const forward = useRtlIcon();
   const [busy, setBusy] = useState(false);
 
@@ -37,9 +40,9 @@ export default function Settings() {
 
   const confirm = () => {
     if (Platform.OS === 'web') return void logout(); // web has no native confirm dialog
-    Alert.alert(t.confirmTitle, t.confirmBody, [
+    Alert.alert(leaving.title, leaving.body, [
       { text: t.confirmNo, style: 'cancel' },
-      { text: t.confirmYes, style: 'destructive', onPress: logout },
+      { text: leaving.yes, style: 'destructive', onPress: logout },
     ]);
   };
 
@@ -93,9 +96,9 @@ export default function Settings() {
 
         <View style={styles.footer}>
           <AppText variant="small" tone="muted">
-            {t.logoutNote}
+            {leaving.note}
           </AppText>
-          <Button label={t.logout} icon={LogOut} variant="secondary" onPress={confirm} loading={busy} fullWidth />
+          <Button label={leaving.button} icon={LogOut} variant="secondary" onPress={confirm} loading={busy} fullWidth />
         </View>
         <View style={styles.who}>
           <AppText variant="small" tone="muted">

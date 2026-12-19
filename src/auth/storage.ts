@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 
@@ -18,6 +19,7 @@ export function loadToken(): Promise<string | null> {
  * Add any new kind of storage here so nothing is left behind.
  */
 export async function deleteAllData(): Promise<void> {
-  await SecureStore.deleteItemAsync(TOKEN_KEY);
+  // The browser preview has no secure storage, so never a token either.
+  if (Platform.OS !== 'web') await SecureStore.deleteItemAsync(TOKEN_KEY);
   await AsyncStorage.clear();
 }

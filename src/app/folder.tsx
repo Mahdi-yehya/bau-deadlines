@@ -4,9 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { FileRow } from '../components/course/FileRow';
 import { SubScreen } from '../components/course/SubScreen';
 import { StateMessage } from '../components/StateMessage';
-import { DEMO } from '../config';
 import { strings } from '../data/en/strings';
-import { demoCourse } from '../dev/demoData';
 import { findItem, type CourseItem } from '../moodle/course';
 import { loadCachedCourse } from '../moodle/courseFetch';
 import { space } from '../theme';
@@ -17,8 +15,7 @@ export default function FolderScreen() {
   const [item, setItem] = useState<CourseItem | null | undefined>(undefined);
 
   useEffect(() => {
-    const source = DEMO ? Promise.resolve(demoCourse(Number(courseId))) : loadCachedCourse(Number(courseId));
-    source.then((c) => setItem(findItem(c, Number(cmid)) ?? null));
+    loadCachedCourse(Number(courseId)).then((c) => setItem(findItem(c, Number(cmid)) ?? null));
   }, [courseId, cmid]);
 
   return (

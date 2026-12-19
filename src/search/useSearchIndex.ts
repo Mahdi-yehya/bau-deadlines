@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
-import { DEMO } from '../config';
-import { demoCourse } from '../dev/demoData';
 import { ANNOUNCEMENT } from '../material/inbox';
 import { useMaterial } from '../material/store';
 import type { CourseContent } from '../moodle/course';
@@ -26,10 +24,6 @@ export function useSearchIndex(): { docs: SearchDoc[]; updating: number } {
     const ids = courseIds ? courseIds.split(',').map(Number) : [];
     let alive = true;
     (async () => {
-      if (DEMO) {
-        setContents(Object.fromEntries(ids.map((id) => [id, demoCourse(id)])));
-        return;
-      }
       const cached = await Promise.all(ids.map(async (id) => [id, await loadCachedCourse(id)] as const));
       if (!alive) return;
       const saved: Record<number, CourseContent> = {};

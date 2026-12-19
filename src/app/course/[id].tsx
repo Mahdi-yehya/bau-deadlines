@@ -12,11 +12,9 @@ import { SubScreen } from '../../components/course/SubScreen';
 import { MaterialRow } from '../../components/MaterialRow';
 import { SkeletonBlock } from '../../components/Skeleton';
 import { StateMessage } from '../../components/StateMessage';
-import { DEMO } from '../../config';
 import { courseCode, iconFor } from '../../courses/identity';
 import { useCourseIcons } from '../../courses/store';
 import { strings } from '../../data/en/strings';
-import { demoCourse } from '../../dev/demoData';
 import { useOpenItem } from '../../hooks/useOpenItem';
 import { ANNOUNCEMENT, isGrade, type MaterialItem } from '../../material/inbox';
 import { markMaterialRead, useMaterial } from '../../material/store';
@@ -50,14 +48,14 @@ export default function CourseScreen() {
   const picks = useCourseIcons();
   const banner = <CourseArt courseId={courseId} icon={iconFor({ id: courseId, name: courseName }, picks)} height={120} badge={68} style={styles.banner} />;
 
-  const [content, setContent] = useState<CourseContent | null>(DEMO ? demoCourse(courseId) : null);
-  const [loading, setLoading] = useState(!DEMO);
+  const [content, setContent] = useState<CourseContent | null>(null);
+  const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [now] = useState(() => Date.now());
 
   const load = useCallback(async () => {
-    if (DEMO || !token) return;
+    if (!token) return;
     try {
       setContent(await fetchCourseContent(token, courseId));
       setFailed(false);
@@ -70,7 +68,6 @@ export default function CourseScreen() {
   }, [token, courseId, signOut]);
 
   useEffect(() => {
-    if (DEMO) return;
     let alive = true;
     // The saved copy shows at once (and offline); the fresh one replaces it when it arrives.
     loadCachedCourse(courseId).then((cached) => {

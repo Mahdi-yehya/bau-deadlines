@@ -11,7 +11,7 @@ export const URL_SCHEME = 'moodlemobile';
 export const ALLOWED_SIGN_IN_HOSTS = ['moodle.bau.edu.lb', 'eis.bau.edu.lb'];
 
 /**
- * Development only: fill the app with sample data to check the design without logging in.
+ * Development only: start in a demo (src/demo) and fill the app with sample data to check the design without logging in.
  * EXPO_PUBLIC_DEMO=1 (deadlines) | empty | error | loading | new (a student with no courses) |
  * odd (long, Arabic and unnamed courses, earlier semesters) | dent (second-year dentistry). Ignored in release builds.
  */
