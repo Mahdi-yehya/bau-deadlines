@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- The six App Store pictures, side by side. store/make.sh cuts them out at 1320 x 2868 (iPhone 6.9").
+     store/raw holds real screenshots of the app's demo: made-up courses only. -->
+<html lang="en"><head><meta charset="utf-8"><title>noodle App Store pictures</title>
+<style>
+@font-face { font-family: U; src: url(../site/fonts/Unbounded_800ExtraBold.ttf); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1320px; height: 2868px; overflow: hidden; background: #17151C; }
+#all { position: absolute; top: 0; left: 0; width: 7920px; height: 2868px; }
+.s { position: absolute; top: 0; width: 1320px; height: 2868px; }
+.y { background: #FFC43D; color: #17151C; } .p { background: #FBF6EA; color: #17151C; } .i { background: #17151C; color: #FBF6EA; }
+svg { position: absolute; inset: 0; }
+h2 { position: absolute; left: 96px; right: 60px; font: 800 124px/1.04 U; letter-spacing: -5px; }
+.top { top: 150px; } .bottom { bottom: 150px; }
+.p em { color: #2F5BFF; font-style: normal; } .i em { color: #FFC43D; font-style: normal; }
+.f { position: absolute; border: 14px solid #17151C; border-radius: 150px; overflow: hidden; background: #17151C; }
+.i .f, .f.d { border-color: #494749; }
+.f img { display: block; width: 100%; }
+</style></head><body><div id="all">
+<div class="s y" style="left:0"></div><div class="s p" style="left:1320px"></div><div class="s i" style="left:2640px"></div>
+<div class="s y" style="left:3960px"></div><div class="s p" style="left:5280px"></div><div class="s i" style="left:6600px"></div>
+<svg viewBox="0 0 7920 2868" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs><path id="n" d="M 90 2500 C 90 1900 500 1500 900 1700 S 1180 2560 1330 2300 S 1450 1180 1900 1150 S 2450 2420 2650 2330 S 2720 1000 3200 1050 S 3700 1950 3960 1620 S 4250 420 4600 700 S 5000 1800 5290 1700 S 5500 900 5950 1150 S 6350 2500 6610 2420 S 6760 1000 7150 1100 S 7600 2000 7790 2640"/></defs>
+  <use href="#n" stroke="#17151C" stroke-width="150"/><use href="#n" stroke="#FFC43D" stroke-width="122"/>
+</svg>
+<div class="s" style="left:0"><h2 class="top">See what’s<br>due tonight</h2><div class="f" style="width:1000px;left:160px;top:590px"><img src="raw/today.png"></div></div>
+<div class="s p" style="left:1320px;background:none"><h2 class="top"><em>Exam dates,</em><br>from doctors’<br>posts</h2><div class="f d" style="width:980px;left:170px;top:720px"><img src="raw/exams-dark.png"></div></div>
+<div class="s i" style="left:2640px;background:none"><h2 class="top">Every course<br>in <em>one place</em></h2><div class="f" style="width:1000px;left:160px;top:590px"><img src="raw/courses.png"></div></div>
+<div class="s" style="left:3960px"><div class="f" style="width:1040px;left:140px;top:-150px"><img src="raw/settings.png"></div><h2 class="bottom">Reminders<br>before every<br>deadline</h2></div>
+<div class="s p" style="left:5280px;background:none"><h2 class="top">Plan your<br><em>next semester</em></h2><div class="f" style="width:1000px;left:160px;top:590px"><img src="raw/plan.png"></div></div>
+<div class="s i" style="left:6600px;background:none"><h2 class="top">Stuck?<br><em>Ask noodle</em></h2><div class="f" style="width:1000px;left:160px;top:590px"><img src="raw/ask.png"></div></div>
+</div><script>document.getElementById('all').style.left = -1320 * Number(location.hash.slice(1) || 0) + 'px'</script></body></html>
