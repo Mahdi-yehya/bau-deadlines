@@ -612,6 +612,7 @@ export const strings = {
         body: ['Log out and delete my data, in Settings, removes the key and everything noodle saved on this phone. Do it before you delete the app: an iPhone can keep the key after that.', 'To cancel the key at BAU too, open Moodle in a browser and reset it under Preferences, Security keys.'],
       },
     ],
+    policy: 'Read the full privacy policy',
     ask: 'Ask about your data',
     updated: 'Last changed 20 December 2026',
   },

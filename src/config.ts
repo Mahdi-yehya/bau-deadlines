@@ -1,6 +1,9 @@
 // Fixed settings for BAU Moodle. Change these in one place only.
 export const MOODLE_URL = 'https://moodle.bau.edu.lb';
 
+/** The public privacy policy (site/privacy). The App Store listing uses the same address. */
+export const PRIVACY_URL = 'https://noodle-app.pages.dev/privacy/';
+
 // The web service the official Moodle app uses. BAU has it enabled.
 export const MOODLE_SERVICE = 'moodle_mobile_app';
 
