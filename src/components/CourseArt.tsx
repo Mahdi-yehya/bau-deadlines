@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, G, Line, Path, Polyline } from 'react-native-svg';
 import {
@@ -50,10 +50,8 @@ export const ICONS: Record<CourseIcon, LucideIcon> = {
   notebook: NotebookPen,
 };
 
-const W = 400; // the pattern is drawn on a 400-wide canvas and cropped to the tile
-
 /** The noodle-line pattern itself. Brand colours only: ink lines on yellow, paper lines on ink. */
-const PatternLines = memo(function PatternLines({ pattern, color, height }: { pattern: Pattern; color: string; height: number }) {
+const PatternLines = memo(function PatternLines({ pattern, color, width, height }: { pattern: Pattern; color: string; width: number; height: number }) {
   const stroke = { stroke: color, strokeWidth: 3, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   const rows = Math.ceil(height / 22) + 1;
   switch (pattern) {
@@ -63,7 +61,7 @@ const PatternLines = memo(function PatternLines({ pattern, color, height }: { pa
           {Array.from({ length: rows }, (_, r) => {
             const y = r * 22 + 6;
             let d = `M -10 ${y}`;
-            for (let x = -10; x < W + 20; x += 40) d += ` q 10 -9 20 0 t 20 0`;
+            for (let x = -10; x < width + 20; x += 40) d += ` q 10 -9 20 0 t 20 0`;
             return <Path key={r} d={d} />;
           })}
         </G>
@@ -72,14 +70,14 @@ const PatternLines = memo(function PatternLines({ pattern, color, height }: { pa
       return (
         <G fill={color}>
           {Array.from({ length: rows }, (_, r) =>
-            Array.from({ length: 21 }, (_, i) => <Circle key={`${r}-${i}`} cx={i * 20 + (r % 2 ? 10 : 0)} cy={r * 20 + 6} r={3} />),
+            Array.from({ length: Math.ceil(width / 20) + 1 }, (_, i) => <Circle key={`${r}-${i}`} cx={i * 20 + (r % 2 ? 10 : 0)} cy={r * 20 + 6} r={3} />),
           )}
         </G>
       );
     case 'stripes':
       return (
         <G {...stroke}>
-          {Array.from({ length: 30 }, (_, i) => (
+          {Array.from({ length: Math.ceil((width + height) / 22) + 1 }, (_, i) => (
             <Line key={i} x1={i * 22 - height} y1={height + 4} x2={i * 22} y2={-4} />
           ))}
         </G>
@@ -90,7 +88,7 @@ const PatternLines = memo(function PatternLines({ pattern, color, height }: { pa
           {Array.from({ length: rows }, (_, r) => {
             const y = r * 24 + 8;
             const pts: string[] = [];
-            for (let x = -10, up = true; x < W + 20; x += 14, up = !up) pts.push(`${x},${up ? y - 6 : y + 6}`);
+            for (let x = -10, up = true; x < width + 20; x += 14, up = !up) pts.push(`${x},${up ? y - 6 : y + 6}`);
             return <Polyline key={r} points={pts.join(' ')} />;
           })}
         </G>
@@ -98,8 +96,8 @@ const PatternLines = memo(function PatternLines({ pattern, color, height }: { pa
     case 'rings':
       return (
         <G {...stroke}>
-          {Array.from({ length: 14 }, (_, i) => (
-            <Circle key={i} cx={W - 30} cy={height / 2} r={16 + i * 18} />
+          {Array.from({ length: Math.ceil(width / 18) + 1 }, (_, i) => (
+            <Circle key={i} cx={width - 30} cy={height / 2} r={16 + i * 18} />
           ))}
         </G>
       );
@@ -107,7 +105,7 @@ const PatternLines = memo(function PatternLines({ pattern, color, height }: { pa
       return (
         <G {...stroke}>
           {Array.from({ length: rows }, (_, r) =>
-            Array.from({ length: 15 }, (_, i) => {
+            Array.from({ length: Math.ceil(width / 28) + 1 }, (_, i) => {
               const x = i * 28 + (r % 2 ? 14 : 0);
               const y = r * 24 + 8;
               return <Path key={`${r}-${i}`} d={`M ${x - 5} ${y} h 10 M ${x} ${y - 5} v 10`} />;
@@ -136,11 +134,15 @@ export function CourseArt({ courseId, icon, height, badge = 52, style }: ArtProp
 export function ArtView({ pattern, tone, icon, height, badge = 52, style }: Omit<ArtProps, 'courseId'> & { pattern: Pattern; tone: Tone }) {
   const yellow = tone === 'noodle';
   const Icon = ICONS[icon];
+  // Measured, so the pattern reaches the edge on every phone.
+  const [width, setWidth] = useState(0);
   return (
-    <View style={[styles.art, { height, backgroundColor: yellow ? brand.noodle : brand.ink }, style]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Svg width="100%" height={height} viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="xMinYMid slice" style={[StyleSheet.absoluteFill, { opacity: yellow ? 0.22 : 0.18 }]}>
-        <PatternLines pattern={pattern} color={yellow ? brand.ink : brand.paper} height={height} />
-      </Svg>
+    <View onLayout={(e) => setWidth(Math.ceil(e.nativeEvent.layout.width))} style={[styles.art, { height, backgroundColor: yellow ? brand.noodle : brand.ink }, style]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {width > 0 ? (
+        <Svg width={width} height={height} style={[StyleSheet.absoluteFill, { opacity: yellow ? 0.22 : 0.18 }]}>
+          <PatternLines pattern={pattern} color={yellow ? brand.ink : brand.paper} width={width} height={height} />
+        </Svg>
+      ) : null}
       <View
         style={[
           styles.badge,
