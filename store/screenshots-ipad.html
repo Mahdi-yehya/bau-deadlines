@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- The six App Store pictures, side by side. store/make.sh cuts them out at 2064 x 2752 (iPad 13").
+     store/raw-ipad holds real screenshots of the app's demo: made-up courses only. -->
+<html lang="en"><head><meta charset="utf-8"><title>noodle App Store pictures</title>
+<style>
+@font-face { font-family: U; src: url(../site/fonts/Unbounded_800ExtraBold.ttf); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 2064px; height: 2752px; overflow: hidden; background: #17151C; }
+#all { position: absolute; top: 0; left: 0; width: 12384px; height: 2752px; }
+.s { position: absolute; top: 0; width: 2064px; height: 2752px; }
+.y { background: #FFC43D; color: #17151C; } .p { background: #FBF6EA; color: #17151C; } .i { background: #17151C; color: #FBF6EA; }
+svg { position: absolute; inset: 0; }
+h2 { position: absolute; left: 150px; right: 90px; font: 800 176px/1.04 U; letter-spacing: -7px; }
+.top { top: 190px; } .bottom { bottom: 190px; }
+.p em { color: #2F5BFF; font-style: normal; } .i em { color: #FFC43D; font-style: normal; }
+.f { position: absolute; border: 20px solid #17151C; border-radius: 110px; overflow: hidden; background: #17151C; }
+.i .f, .f.d { border-color: #494749; }
+.f img { display: block; width: 100%; }
+.f { --bg: #FBF6EA; } .f.d { --bg: #17151C; }
+.f i { position: absolute; background: var(--bg); }
+.f i.a { left: 16.6%; top: 0; width: 9%; height: 2.4%; } .f i.b { left: 95.6%; top: 96.6%; width: 4.4%; height: 3.4%; }
+</style></head><body><div id="all">
+<div class="s y" style="left:0"></div><div class="s p" style="left:2064px"></div><div class="s i" style="left:4128px"></div>
+<div class="s y" style="left:6192px"></div><div class="s p" style="left:8256px"></div><div class="s i" style="left:10320px"></div>
+<svg viewBox="0 0 12384 2752" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="scale(1.5636 0.9596)">
+  <defs><path id="n" d="M 90 2500 C 90 1900 500 1500 900 1700 S 1180 2560 1330 2300 S 1450 1180 1900 1150 S 2450 2420 2650 2330 S 2720 1000 3200 1050 S 3700 1950 3960 1620 S 4250 420 4600 700 S 5000 1800 5290 1700 S 5500 900 5950 1150 S 6350 2500 6610 2420 S 6760 1000 7150 1100 S 7600 2000 7790 2640"/></defs>
+  <use href="#n" stroke="#17151C" stroke-width="200" vector-effect="non-scaling-stroke"/><use href="#n" stroke="#FFC43D" stroke-width="164" vector-effect="non-scaling-stroke"/></g>
+</svg>
+<div class="s" style="left:0"><h2 class="top">See what’s<br>due tonight</h2><div class="f" style="width:1560px;left:252px;top:820px"><img src="raw-ipad/today.png"><i class="a"></i><i class="b"></i></div></div>
+<div class="s p" style="left:2064px;background:none"><h2 class="top"><em>Exam dates,</em><br>from doctors’<br>posts</h2><div class="f d" style="width:1560px;left:252px;top:1000px"><img src="raw-ipad/exams-dark.png"><i class="a"></i><i class="b"></i></div></div>
+<div class="s i" style="left:4128px;background:none"><h2 class="top">Every course<br>in <em>one place</em></h2><div class="f" style="width:1560px;left:252px;top:820px"><img src="raw-ipad/courses.png"><i class="a"></i><i class="b"></i></div></div>
+<div class="s" style="left:6192px"><div class="f" style="width:1560px;left:252px;top:-170px"><img src="raw-ipad/settings.png"><i class="a"></i><i class="b"></i></div><h2 class="bottom">Reminders<br>before every<br>deadline</h2></div>
+<div class="s p" style="left:8256px;background:none"><h2 class="top">Plan your<br><em>next semester</em></h2><div class="f" style="width:1560px;left:252px;top:820px"><img src="raw-ipad/plan.png"><i class="a"></i><i class="b"></i></div></div>
+<div class="s i" style="left:10320px;background:none"><h2 class="top">Stuck?<br><em>Ask noodle</em></h2><div class="f" style="width:1560px;left:252px;top:820px"><img src="raw-ipad/ask.png"><i class="a"></i><i class="b"></i></div></div>
+</div><script>document.getElementById('all').style.left = -2064 * Number(location.hash.slice(1) || 0) + 'px'</script></body></html>

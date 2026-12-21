@@ -100,4 +100,8 @@ Answer the questions truthfully in the form. Expect to be asked about web access
 
 ## Pictures
 
-`iphone-6.9/`: six JPEGs, 1320 x 2868. Apple scales them for smaller iPhones. They show the demo, so no real student data. Remake them with `store/make.sh`.
+- `iphone-6.9/`: six JPEGs, 1320 x 2868. Apple scales them for smaller iPhones.
+- `ipad-13/`: six JPEGs, 2064 x 2752. Required because noodle runs on iPad. Apple scales them for smaller iPads.
+
+All show the demo, so no real student data. Remake both sets with `store/make.sh`.
+The iPad screens were taken in Expo Go, so its name in the status bar and the window corner are covered up.
