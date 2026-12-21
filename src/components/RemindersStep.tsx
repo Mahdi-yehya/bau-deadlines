@@ -12,6 +12,7 @@ import { savePrefs } from '../reminders/prefs';
 import type { ReminderKind } from '../reminders/plan';
 import { border, motion, radius, space, useColors } from '../theme';
 import { haptic } from '../utils/haptics';
+import { useGutter } from '../hooks/useGutter';
 
 const KINDS: ReminderKind[] = ['dayBefore', 'dueDay', 'threeHours'];
 
@@ -22,6 +23,7 @@ const KINDS: ReminderKind[] = ['dayBefore', 'dueDay', 'threeHours'];
 export function RemindersStep({ onDone }: { onDone: () => void }) {
   const t = strings.reminders;
   const c = useColors();
+  const g = useGutter();
   const [busy, setBusy] = useState(false);
 
   const turnOn = async () => {
@@ -48,7 +50,7 @@ export function RemindersStep({ onDone }: { onDone: () => void }) {
   const enter = (i: number) => FadeInDown.delay(80 + i * motion.stagger * 2).duration(motion.enter);
 
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, g(space.lg)]}>
       {/* Scrolls on small phones and with large text; the buttons stay put */}
       <ScrollView style={styles.scroll} contentContainerStyle={styles.top} alwaysBounceVertical={false} showsVerticalScrollIndicator={false}>
         <Animated.View entering={enter(0)} style={[styles.bell, { backgroundColor: c.brand }]}>

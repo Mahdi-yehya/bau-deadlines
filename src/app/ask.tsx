@@ -19,6 +19,7 @@ import { strings } from '../data/en/strings';
 import { border, brand, fonts, minTap, motion, radius, space, useColors } from '../theme';
 import { haptic } from '../utils/haptics';
 import { useRtlIcon } from '../utils/rtl';
+import { useGutter } from '../hooks/useGutter';
 
 // Cleared with everything else on logout. The number goes up when the notice says something new is sent.
 const CONSENT_KEY = 'noodle.askConsent.2';
@@ -30,6 +31,7 @@ const CONSENT_KEY = 'noodle.askConsent.2';
 export default function AskScreen() {
   const t = strings.ask;
   const c = useColors();
+  const g = useGutter();
   const back = useRtlIcon();
   const { token, demo } = useAuth();
   const context = useAskContext();
@@ -85,7 +87,7 @@ export default function AskScreen() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top', 'bottom']}>
-      <View style={styles.bar}>
+      <View style={[styles.bar, g(space.sm)]}>
         <View style={back}>
           <IconButton icon={ArrowLeft} label={strings.course.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </View>
@@ -100,7 +102,7 @@ export default function AskScreen() {
         <ScrollView
           ref={scroll}
           style={styles.flex}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, g(space.lg)]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
           onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
@@ -181,7 +183,7 @@ export default function AskScreen() {
         </ScrollView>
 
         {consent && (
-          <View style={styles.composer}>
+          <View style={[styles.composer, g(space.md)]}>
             <View style={[styles.field, { backgroundColor: c.surface, borderColor: c.line }]}>
               <TextInput
                 value={draft}

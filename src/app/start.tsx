@@ -15,12 +15,14 @@ import { updatePlan, usePlan } from '../plan/store';
 import { savePrefs } from '../reminders/prefs';
 import { motion, space, useColors } from '../theme';
 import { haptic } from '../utils/haptics';
+import { useGutter } from '../hooks/useGutter';
 
 type Step = 'major' | 'reminders' | 'done';
 const STEPS: Step[] = ['major', 'reminders', 'done'];
 
 /** Shown once, right after the first login: your major, then reminders, then where things are. */
 export default function Start() {
+  const g = useGutter();
   const t = strings.start;
   const c = useColors();
   const { loaded } = usePlan();
@@ -35,7 +37,7 @@ export default function Start() {
   const at = STEPS.indexOf(step);
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top', 'bottom']}>
-      <View style={styles.bar}>
+      <View style={[styles.bar, { paddingStart: g(space.lg).paddingHorizontal, paddingEnd: g(space.xs).paddingHorizontal }]}>
         <View style={styles.progress} accessible accessibilityLabel={t.step(at + 1, STEPS.length)}>
           {STEPS.map((s, i) => (
             <View key={s} style={[styles.dot, { backgroundColor: i <= at ? c.brand : c.skeleton, borderColor: i <= at ? c.onBrand : c.skeleton }]} />
@@ -64,6 +66,7 @@ export default function Start() {
 /** The three places worth knowing, then into the app. */
 function Done({ onFinish }: { onFinish: () => void }) {
   const t = strings.start.done;
+  const g = useGutter();
   const c = useColors();
   const enter = (i: number) => FadeInDown.delay(80 + i * motion.stagger * 2).duration(motion.enter);
   const rows = [
@@ -72,7 +75,7 @@ function Done({ onFinish }: { onFinish: () => void }) {
     { key: 'ask', icon: <MessageCircle size={26} color={c.text} strokeWidth={2.25} />, ...t.ask },
   ];
   return (
-    <View style={styles.done}>
+    <View style={[styles.done, g(space.lg)]}>
       <View style={styles.middle}>
         <NoodleGuy mood="happy" size={96} />
         <AppText variant="title" accessibilityRole="header">

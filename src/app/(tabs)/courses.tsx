@@ -21,9 +21,11 @@ import { checkMaterial, useMaterial } from '../../material/store';
 import { MoodleError } from '../../moodle/api';
 import { border, minTap, motion, radius, space, useColors } from '../../theme';
 import { haptic } from '../../utils/haptics';
+import { useGutter } from '../../hooks/useGutter';
 
 /** The Courses tab: every course you're in, with or without updates. New ones come first. */
 export default function Courses() {
+  const g = useGutter();
   const t = strings.courses;
   const c = useColors();
   const { token, user, signOut } = useAuth();
@@ -76,7 +78,7 @@ export default function Courses() {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, g(space.lg)]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.text} colors={[c.accent]} />}
       >
         <View style={styles.head}>

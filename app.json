@@ -8,7 +8,8 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.mahdiyehya.noodle"
+      "bundleIdentifier": "com.mahdiyehya.noodle",
+      "requireFullScreen": true
     },
     "android": {
       "adaptiveIcon": {

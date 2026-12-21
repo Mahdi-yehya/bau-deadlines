@@ -7,6 +7,7 @@ import { AppText } from './AppText';
 import { CoursesIcon } from './CoursesIcon';
 import { PressableScale } from './PressableScale';
 import { DueIcon, SettingsIcon, type TabIconProps } from './TabIcons';
+import { useGutter } from '../hooks/useGutter';
 
 /** Route name → icon. Every tab's icon fills Noodle yellow when it's the tab you're on. */
 const ICONS: Record<string, ComponentType<TabIconProps>> = {
@@ -21,9 +22,10 @@ const ICONS: Record<string, ComponentType<TabIconProps>> = {
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const c = useColors();
+  const g = useGutter();
 
   return (
-    <View style={[styles.outer, { paddingBottom: Math.max(insets.bottom, space.sm), backgroundColor: c.background }]}>
+    <View style={[styles.outer, g(space.sm), { paddingBottom: Math.max(insets.bottom, space.sm), backgroundColor: c.background }]}>
       <View role="tablist" style={[styles.bar, { backgroundColor: c.surface, borderColor: c.line }]}>
         {state.routes.map((route, index) => {
           const focused = index === state.index;

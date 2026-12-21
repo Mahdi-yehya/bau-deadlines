@@ -12,6 +12,7 @@ import { strings } from '../../data/en/strings';
 import { appVersion } from '../../report/about';
 import { border, radius, space, useColors } from '../../theme';
 import { useRtlIcon } from '../../utils/rtl';
+import { useGutter } from '../../hooks/useGutter';
 
 const LINKS = [
   { href: '/report', Icon: MessageSquareWarning, words: strings.report },
@@ -22,6 +23,7 @@ const LINKS = [
 export default function Settings() {
   const t = strings.account;
   const c = useColors();
+  const g = useGutter();
   const { user, demo, signOut } = useAuth();
   const leaving = demo
     ? { button: strings.demo.leave, note: strings.demo.leaveNote, title: strings.demo.confirmTitle, body: strings.demo.confirmBody, yes: strings.demo.confirmYes }
@@ -48,7 +50,7 @@ export default function Settings() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.scroll, g(space.lg)]} showsVerticalScrollIndicator={false}>
         <AppText variant="title" accessibilityRole="header">
           {t.title}
         </AppText>

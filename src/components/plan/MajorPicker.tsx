@@ -14,6 +14,7 @@ import { Button } from '../Button';
 import { IconButton } from '../IconButton';
 import { NoodleGuy } from '../NoodleGuy';
 import { PressableScale } from '../PressableScale';
+import { useGutter } from '../../hooks/useGutter';
 
 type Props = { onPick: (major: MajorInfo) => void };
 
@@ -22,6 +23,7 @@ export function MajorPicker({ onPick }: Props) {
   const t = strings.plan.setup;
   const faculties = strings.plan.faculties;
   const c = useColors();
+  const g = useGutter();
   const forward = useRtlIcon();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Faculty | null>(null);
@@ -29,7 +31,7 @@ export function MajorPicker({ onPick }: Props) {
   const found = findMajors(MAJORS, query, (f) => faculties[f]);
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
+    <ScrollView contentContainerStyle={[styles.content, g(space.lg)]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
       <NoodleGuy mood="hello" size={96} />
       <View style={styles.head}>
         <AppText variant="title" accessibilityRole="header">

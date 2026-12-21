@@ -18,6 +18,7 @@ import { MoodleError } from '../moodle/api';
 import { motion, space, useColors } from '../theme';
 import { haptic } from '../utils/haptics';
 import { useRtlIcon } from '../utils/rtl';
+import { useGutter } from '../hooks/useGutter';
 
 /**
  * What doctors posted lately, newest first: for one course (from the "Your courses" strip),
@@ -26,6 +27,7 @@ import { useRtlIcon } from '../utils/rtl';
 export function MaterialScreen({ courseId }: { courseId?: number }) {
   const t = strings.material;
   const c = useColors();
+  const g = useGutter();
   const { token, user, signOut } = useAuth();
   const m = useMaterial();
   const items = useMemo(() => (courseId === undefined ? m.items : m.items.filter((i) => i.courseId === courseId)), [m.items, courseId]);
@@ -83,14 +85,14 @@ export function MaterialScreen({ courseId }: { courseId?: number }) {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
-      <View style={styles.bar}>
+      <View style={[styles.bar, g(space.sm)]}>
         <View style={backStyle}>
           <IconButton icon={ArrowLeft} label={t.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </View>
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, g(space.lg)]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.text} colors={[c.accent]} />}
       >
         <View style={styles.head}>

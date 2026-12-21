@@ -28,12 +28,14 @@ import { loadPrefs } from '../../reminders/prefs';
 import { motion, space, useColors } from '../../theme';
 import { haptic } from '../../utils/haptics';
 import { describeDue, type DueGroup } from '../../utils/dueText';
+import { useGutter } from '../../hooks/useGutter';
 
 type Row = DeadlineCardData & { group: DueGroup; isMidnight: boolean; courseId: number };
 
 const UNDO_MS = 4000;
 
 export default function Home() {
+  const g = useGutter();
   const t = strings.home;
   const c = useColors();
   const { token, user, demo, signOut } = useAuth();
@@ -228,12 +230,12 @@ export default function Home() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingStart: g(space.lg).paddingHorizontal, paddingEnd: g(space.sm).paddingHorizontal }]}>
         <ScreenHeader />
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, g(space.lg)]}
         refreshControl={<RefreshControl refreshing={data.refreshing} onRefresh={onRefresh} tintColor={c.text} colors={[c.accent]} />}
       >
         {data.status === 'loading' && <DeadlinesSkeleton />}
@@ -249,7 +251,7 @@ export default function Home() {
             </AppText>
             <AskCard line={says.line} mood={says.mood} ready={material.loaded} />
             {courses.length > 1 && (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipRow}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chips, g(space.lg)]} style={[styles.chipRow, { marginHorizontal: -g(space.lg).paddingHorizontal }]}>
                 <CourseChip label={t.allCourses} selected={course === null} onPress={() => setCourse(null)} />
                 {courses.map(([id, name]) => (
                   <CourseChip key={id} label={name} selected={course === id} onPress={() => setCourse(course === id ? null : id)} />

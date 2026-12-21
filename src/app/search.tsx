@@ -18,6 +18,7 @@ import { useSearchIndex } from '../search/useSearchIndex';
 import { border, fonts, minTap, motion, radius, space, useColors } from '../theme';
 import { haptic } from '../utils/haptics';
 import { useRtlIcon } from '../utils/rtl';
+import { useGutter } from '../hooks/useGutter';
 
 const KIND_ICONS: Record<CourseItem['kind'], LucideIcon> = {
   file: File,
@@ -34,6 +35,7 @@ const KIND_ICONS: Record<CourseItem['kind'], LucideIcon> = {
 export default function SearchScreen() {
   const t = strings.search;
   const c = useColors();
+  const g = useGutter();
   const back = useRtlIcon();
   const { token } = useAuth();
   const { openItem, openPost } = useOpenItem();
@@ -67,7 +69,7 @@ export default function SearchScreen() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
-      <View style={styles.bar}>
+      <View style={[styles.bar, g(space.sm)]}>
         <View style={back}>
           <IconButton icon={ArrowLeft} label={strings.course.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/courses'))} />
         </View>
@@ -95,7 +97,7 @@ export default function SearchScreen() {
         keyExtractor={(d) => d.key}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, g(space.lg)]}
         ListHeaderComponent={
           <View style={styles.head}>
             {typed && results.length > 0 && (

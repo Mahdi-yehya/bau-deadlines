@@ -9,6 +9,7 @@ import { timeAgo } from './MaterialRow';
 import { PressableScale } from './PressableScale';
 import { SkeletonBlock } from './Skeleton';
 import { useRtlIcon } from '../utils/rtl';
+import { useGutter } from '../hooks/useGutter';
 
 type Props = {
   cards: CourseCard[]; // only courses with something new
@@ -23,6 +24,7 @@ type Props = {
  * notification marker. "See all courses" opens the full list, also when nothing is new.
  */
 export function CourseStrip({ cards, loading, now, onOpen, onSeeAll }: Props) {
+  const g = useGutter();
   const t = strings.courses;
   const c = useColors();
   const chevron = useRtlIcon();
@@ -46,7 +48,7 @@ export function CourseStrip({ cards, loading, now, onOpen, onSeeAll }: Props) {
           {t.noUpdates}
         </AppText>
       ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroller} contentContainerStyle={styles.row}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.scroller, { marginHorizontal: -g(space.lg).paddingHorizontal }]} contentContainerStyle={[styles.row, g(space.lg)]}>
           {loading && cards.length === 0
             ? [0, 1].map((i) => <CardSkeleton key={i} />)
             : cards.map((card, i) => (

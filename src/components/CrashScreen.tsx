@@ -11,6 +11,7 @@ import { border, space, useColors } from '../theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { NoodleGuy } from './NoodleGuy';
+import { useGutter } from '../hooks/useGutter';
 
 /** One screen broke. The rest of noodle still works, so there's a way back. */
 export function ScreenCrash(props: ErrorBoundaryProps) {
@@ -32,6 +33,7 @@ export function AppCrash(props: ErrorBoundaryProps) {
 function Crash({ error, retry, screen, back }: ErrorBoundaryProps & { screen?: string; back?: boolean }) {
   const t = strings.crash;
   const c = useColors();
+  const g = useGutter();
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const message = buildCrashReport({ error, screen, app: appVersion, update: Updates.updateId ?? undefined, phone: phoneVersion() }, t.words);
@@ -46,7 +48,7 @@ function Crash({ error, retry, screen, back }: ErrorBoundaryProps & { screen?: s
   };
 
   return (
-    <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.content}>
+    <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={[styles.content, g(space.lg)]}>
       <View style={styles.head}>
         <NoodleGuy mood="unplugged" size={96} />
         <AppText variant="section" accessibilityRole="header" style={styles.center}>

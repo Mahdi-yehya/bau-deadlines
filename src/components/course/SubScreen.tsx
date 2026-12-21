@@ -8,6 +8,7 @@ import { space, useColors } from '../../theme';
 import { useRtlIcon } from '../../utils/rtl';
 import { AppText } from '../AppText';
 import { IconButton } from '../IconButton';
+import { useGutter } from '../../hooks/useGutter';
 
 type Props = {
   title: string;
@@ -25,16 +26,17 @@ type Props = {
 /** The frame every screen inside a course shares: back arrow, big title, scrolling content. */
 export function SubScreen({ title, kicker, meta, banner, refreshing = false, onRefresh, children }: Props) {
   const c = useColors();
+  const g = useGutter();
   const back = useRtlIcon();
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
-      <View style={styles.bar}>
+      <View style={[styles.bar, g(space.sm)]}>
         <View style={back}>
           <IconButton icon={ArrowLeft} label={strings.course.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </View>
       </View>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, g(space.lg)]}
         refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.text} colors={[c.accent]} /> : undefined}
       >
         <View style={styles.head}>

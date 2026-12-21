@@ -15,7 +15,7 @@ export const strings = {
   demo: {
     label: 'Demo',
     hello: 'Hi, I’m noodle’s AI. In the demo, my answers are samples.',
-    consentBody: 'In this demo, answers are samples written in advance, and your questions stay on this phone. With a BAU login, noodle sends your question and your course information to an outside AI service, and asks you first.',
+    consentBody: 'In this demo, answers are samples written in advance, and your questions stay on this device. With a BAU login, noodle sends your question and your course information to an outside AI service, and asks you first.',
     disclaimer: 'Sample answers. Nothing is sent.',
     leave: 'Leave the demo',
     leaveNote: 'Deletes everything noodle saved during the demo and goes back to the start.',
@@ -88,7 +88,7 @@ export const strings = {
     suggestions: ['Plan my study for this week', 'When is my next exam?', 'What did my doctors announce lately?', 'What’s due before Monday?', 'What should I take next semester?'],
     consentTitle: 'Before you ask',
     consentBody:
-      'To answer, noodle sends your question with your course names, deadlines, exam dates, recent course updates and, if you set it up, My plan (your major and the courses you passed) to an outside AI service. Your name, password and files are never sent. noodle’s server checks that you’re signed in to BAU Moodle and counts your questions for the daily limit. It doesn’t save them. Your chats are kept on this phone.',
+      'To answer, noodle sends your question with your course names, deadlines, exam dates, recent course updates and, if you set it up, My plan (your major and the courses you passed) to an outside AI service. Your name, password and files are never sent. noodle’s server checks that you’re signed in to BAU Moodle and counts your questions for the daily limit. It doesn’t save them. Your chats are kept on this device.',
     consentOk: 'Got it',
     placeholder: 'Ask about your courses…',
     send: 'Send',
@@ -113,7 +113,7 @@ export const strings = {
   },
   chats: {
     title: 'Recent chats',
-    intro: 'Your last 30 chats, kept only on this phone.',
+    intro: 'Your last 30 chats, kept only on this device.',
     empty: 'No chats yet. Ask noodle something and it will show up here.',
     yesterday: 'Yesterday',
     openHint: 'Opens the chat',
@@ -467,7 +467,7 @@ export const strings = {
       body: 'noodle can remind you before every deadline:',
       turnOn: 'Turn on reminders',
       notNow: 'Not now',
-      note: 'Reminders are set on this phone. Change them any time in Settings.',
+      note: 'Reminders are set on this device. Change them any time in Settings.',
     },
     kinds: {
       dayBefore: { label: 'The day before', detail: '8 PM' },
@@ -478,13 +478,13 @@ export const strings = {
     off: {
       title: 'Notifications are off',
       askBody: 'Allow notifications so noodle can remind you.',
-      settingsBody: 'Turn on notifications for noodle in your phone Settings.',
+      settingsBody: 'Turn on notifications for noodle in the Settings app.',
       allow: 'Allow notifications',
       openSettings: 'Open Settings',
     },
     test: {
       button: 'Send a test reminder',
-      sent: 'Sent. It arrives in 5 seconds. Lock your phone to see it on the lock screen.',
+      sent: 'Sent. It arrives in 5 seconds. Lock the screen to see it there.',
       blocked: 'Allow notifications first.',
       sampleBody: 'Sample assignment · Sample course',
       devOnly: 'Development builds only',
@@ -506,9 +506,9 @@ export const strings = {
     signedInAs: 'Signed in as',
     unknownName: 'Your BAU account',
     logout: 'Log out and delete my data',
-    logoutNote: 'Deletes your Moodle token and everything noodle saved on this phone.',
+    logoutNote: 'Deletes your Moodle token and everything noodle saved on this device.',
     confirmTitle: 'Log out?',
-    confirmBody: 'This deletes your Moodle token and everything noodle saved on this phone.',
+    confirmBody: 'This deletes your Moodle token and everything noodle saved on this device.',
     confirmYes: 'Log out and delete',
     confirmNo: 'Cancel',
     close: 'Close',
@@ -553,13 +553,13 @@ export const strings = {
     placeholderMajor: 'Your major, and what’s missing or wrong…',
     preview: 'What gets sent',
     yourWords: '(your words)',
-    never: 'noodle adds only its version and your phone’s system version. It never adds your name, grades, courses or login.',
+    never: 'noodle adds only its version and your device’s system version. It never adds your name, grades, courses or login.',
     send: 'Send report',
     sendTo: 'Send it to the person who shared noodle with you.',
     writeFirst: 'Write what happened first.',
     sent: 'Thank you. That helps fix it for everyone.',
     failed: 'Sharing didn’t open. Copy the message above and send it yourself.',
-    words: { title: 'noodle problem report', topic: 'About', where: 'Screen', app: 'noodle', phone: 'Phone' },
+    words: { title: 'noodle problem report', topic: 'About', where: 'Screen', app: 'noodle', phone: 'Device' },
   },
   crash: {
     title: 'Something broke',
@@ -569,7 +569,7 @@ export const strings = {
     report: 'Report it',
     never: 'Nothing is sent until you share it. noodle takes out login keys and full links. Read it first, and don’t send it if you see something private.',
     sent: 'Thank you. That helps fix it for everyone.',
-    words: { title: 'noodle crash report', screen: 'Screen', error: 'Error', app: 'noodle', update: 'Update', phone: 'Phone' },
+    words: { title: 'noodle crash report', screen: 'Screen', error: 'Error', app: 'noodle', update: 'Update', phone: 'Device' },
   },
   // Every line here has to stay true. Change it together with the code it describes.
   privacy: {
@@ -580,14 +580,14 @@ export const strings = {
     sections: [
       {
         title: 'Your password',
-        body: ['You type it on BAU’s own sign-in page. noodle doesn’t read it or save it.', 'BAU then gives noodle a key to your Moodle. It’s kept in your phone’s secure storage.'],
+        body: ['You type it on BAU’s own sign-in page. noodle doesn’t read it or save it.', 'BAU then gives noodle a key to your Moodle. It’s kept in your device’s secure storage.'],
       },
       {
         title: 'What noodle reads',
         body: ['Your name, courses, deadlines, files, announcements and posted grades, straight from BAU Moodle. It only reads. It never submits work or changes anything there.'],
       },
       {
-        title: 'What stays on your phone',
+        title: 'What stays on your device',
         body: ['Your courses, saved files, reminders, My plan, your last 30 chats with Ask noodle and what you’ve ticked off. noodle has no accounts, ads or tracking.'],
       },
       {
@@ -609,7 +609,7 @@ export const strings = {
       },
       {
         title: 'Deleting it all',
-        body: ['Log out and delete my data, in Settings, removes the key and everything noodle saved on this phone. Do it before you delete the app: an iPhone can keep the key after that.', 'To cancel the key at BAU too, open Moodle in a browser and reset it under Preferences, Security keys.'],
+        body: ['Log out and delete my data, in Settings, removes the key and everything noodle saved on this device. Do it before you delete the app: an iPhone or iPad can keep the key after that.', 'To cancel the key at BAU too, open Moodle in a browser and reset it under Preferences, Security keys.'],
       },
     ],
     policy: 'Read the full privacy policy',

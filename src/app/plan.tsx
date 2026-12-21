@@ -47,6 +47,7 @@ import type { Major, PlanCourse, PlanState } from '../plan/types';
 import { border, minTap, motion, radius, space, useColors } from '../theme';
 import { haptic } from '../utils/haptics';
 import { useRtlIcon } from '../utils/rtl';
+import { useGutter } from '../hooks/useGutter';
 
 /** "You can also take" starts with this many semesters after the next one. */
 const SOON = 2;
@@ -82,6 +83,7 @@ function changeMajor() {
 
 /** My plan: what to take next semester, and every course of the degree with what it needs. */
 export default function PlanScreen() {
+  const g = useGutter();
   const t = strings.plan;
   const c = useColors();
   const back = useRtlIcon();
@@ -92,14 +94,14 @@ export default function PlanScreen() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
-      <View style={styles.bar}>
+      <View style={[styles.bar, g(space.sm)]}>
         <View style={back}>
           <IconButton icon={ArrowLeft} label={strings.course.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/courses'))} />
         </View>
       </View>
       {loaded && !major && <MajorPicker onPick={(m) => updatePlan((s) => ({ ...s, major: m.id }))} />}
       {loaded && major && (
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView contentContainerStyle={[styles.content, g(space.lg)]}>
           <View style={styles.head}>
             <AppText variant="title" accessibilityRole="header">
               {t.title}

@@ -10,17 +10,19 @@ import { Button } from '../components/Button';
 import { Wordmark } from '../components/Wordmark';
 import { strings } from '../data/en/strings';
 import { brand, motion, space } from '../theme';
+import { useGutter } from '../hooks/useGutter';
 
 export default function Welcome() {
   const { startDemo } = useAuth();
   const t = strings.welcome;
+  const g = useGutter();
   const enter = (i: number) => FadeInDown.delay(120 + i * motion.stagger * 2).duration(motion.enter);
 
   return (
     <SafeAreaView style={styles.screen}>
       {/* Big yellow brand surface in both light and dark mode */}
       <StatusBar style="dark" />
-      <ScrollView contentContainerStyle={styles.page} alwaysBounceVertical={false} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.page, g(space.xl)]} alwaysBounceVertical={false} showsVerticalScrollIndicator={false}>
         <View style={styles.top}>
           <Animated.View entering={enter(0)}>
             <Wordmark size={64} color={brand.ink} />
