@@ -1,0 +1,8 @@
+/* noodle's colours. Four only; the dark-mode blue is the same Deadline, lightened so it stays readable. */
+:root {
+  --ink: #17151C;
+  --paper: #FBF6EA;
+  --noodle: #FFC43D;
+  --deadline: #2F5BFF;
+  --deadline-dark-mode: #6586FF;
+}
