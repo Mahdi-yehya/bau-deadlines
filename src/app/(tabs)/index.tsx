@@ -8,6 +8,7 @@ import { AppText } from '../../components/AppText';
 import { CourseChip } from '../../components/CourseChip';
 import { CourseStrip } from '../../components/CourseStrip';
 import { DeadlineCard, type DeadlineCardData } from '../../components/DeadlineCard';
+import { DoctorsOffer, DoctorsSection } from '../../components/DoctorsSection';
 import { ExamCard } from '../../components/ExamCard';
 import { MaterialRow } from '../../components/MaterialRow';
 import { AskCard } from '../../components/AskCard';
@@ -18,7 +19,9 @@ import { UndoBar } from '../../components/UndoBar';
 import { useOpenItem } from '../../hooks/useOpenItem';
 import { strings } from '../../data/en/strings';
 import { useDeadlines } from '../../hooks/useDeadlines';
-import { courseCards } from '../../material/inbox';
+import { notesFor, withoutNoted, type DoctorNote } from '../../doctors/doctors';
+import { hideNote, restoreNote, useDoctors } from '../../doctors/store';
+import { ANNOUNCEMENT, courseCards } from '../../material/inbox';
 import { checkMaterial, markMaterialRead, useMaterial } from '../../material/store';
 import { noodleSays, recentGrades, upcomingExams, type Exam } from '../../today/today';
 import type { MaterialItem } from '../../material/inbox';
@@ -41,6 +44,7 @@ export default function Home() {
   const { token, user, demo, signOut } = useAuth();
   const data = useDeadlines(token, user?.userid ?? null, signOut);
   const material = useMaterial();
+  const doctors = useDoctors();
   const cards = useMemo(() => courseCards(material).filter((c) => c.unread > 0), [material]);
 
   // Look for new material quietly in the background of the home screen (the badge updates).
@@ -51,6 +55,7 @@ export default function Home() {
   useEffect(lookForMaterial, [lookForMaterial]);
   const [course, setCourse] = useState<number | null>(null);
   const [lastDone, setLastDone] = useState<string | null>(null);
+  const [lastHidden, setLastHidden] = useState<DoctorNote | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [now, setNow] = useState(() => new Date());
 
@@ -98,6 +103,7 @@ export default function Home() {
   const inCourse = <T extends { courseId: number }>(list: T[]) => (course === null ? list : list.filter((x) => x.courseId === course));
   const exams = useMemo(() => upcomingExams(material.items, now.getTime()), [material.items, now]);
   const grades = useMemo(() => recentGrades(material.items, now.getTime()), [material.items, now]);
+  const notes = useMemo(() => notesFor(doctors, data.items, now.getTime()), [doctors, data.items, now]);
   const dueToday = rows.filter((r) => r.group === 'today');
   const says = noodleSays(
     {
@@ -127,13 +133,29 @@ export default function Home() {
     (key: string) => {
       data.markDone(key);
       setLastDone(key);
+      setLastHidden(null);
       if (undoTimer.current) clearTimeout(undoTimer.current);
       undoTimer.current = setTimeout(() => setLastDone(null), UNDO_MS);
     },
     [data],
   );
 
+  const onHideNote = (note: DoctorNote) => {
+    haptic.tap();
+    hideNote(note.id);
+    setLastHidden(note);
+    setLastDone(null);
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    undoTimer.current = setTimeout(() => setLastHidden(null), UNDO_MS);
+  };
+
   const onUndo = () => {
+    if (lastHidden) {
+      restoreNote(lastHidden.id, lastHidden.status);
+      setLastHidden(null);
+      haptic.tap();
+      return;
+    }
     if (!lastDone) return;
     data.undoDone(lastDone);
     setLastDone(null);
@@ -196,7 +218,8 @@ export default function Home() {
       </Animated.View>
     );
 
-  const examList = inCourse(exams);
+  // An exam the AI also found has a fuller card under "From your doctors"; hiding that one brings this back.
+  const examList = inCourse(withoutNoted(exams, notes));
   const gradeList = inCourse(grades);
   const examSection = examList.length > 0 && (
     <Animated.View key="exams" layout={LinearTransition.springify().damping(20)} style={styles.section}>
@@ -225,6 +248,18 @@ export default function Home() {
           <MaterialRow key={g.key} item={g} now={now.getTime()} onOpen={openGrade} />
         ))}
       </View>
+    </Animated.View>
+  );
+
+  const noteList = inCourse(notes);
+  const offer = doctors.loaded && !doctors.on && !doctors.asked && material.items.some((i) => i.modname === ANNOUNCEMENT);
+  const doctorSection = (noteList.length > 0 || offer) && (
+    <Animated.View key="doctors" layout={LinearTransition.springify().damping(20)}>
+      {noteList.length > 0 ? (
+        <DoctorsSection notes={noteList} now={now.getTime()} onHide={onHideNote} onOpen={(n) => openPost(n.postId, n.courseName)} />
+      ) : (
+        <DoctorsOffer />
+      )}
     </Animated.View>
   );
 
@@ -267,6 +302,7 @@ export default function Home() {
                   <StateMessage scene="books" title={t.emptyFiltered.title} body={t.emptyFiltered.body} />
                 )}
                 {examSection}
+                {doctorSection}
                 {gradeSection}
                 {courseStrip}
               </>
@@ -274,6 +310,7 @@ export default function Home() {
               <>
                 {section(heroTitle, top, { hero: true, accent: hasToday, big: true })}
                 {examSection}
+                {doctorSection}
                 {gradeSection}
                 {section(t.comingUp, comingUp)}
                 {section(t.later, laterRows)}
@@ -291,7 +328,7 @@ export default function Home() {
         )}
       </ScrollView>
 
-      {lastDone && <UndoBar message={t.markedDone} actionLabel={t.undo} onAction={onUndo} />}
+      {(lastDone || lastHidden) && <UndoBar message={lastHidden ? strings.doctors.hidden : t.markedDone} actionLabel={t.undo} onAction={onUndo} />}
     </SafeAreaView>
   );
 }

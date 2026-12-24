@@ -2,6 +2,7 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { demoMaterial } from '../demo/data';
 import { demoKind } from '../demo/mode';
+import { readAnnouncements } from '../doctors/store';
 import { getSiteInfo } from '../moodle/api';
 import { fetchCourseSnapshot } from '../moodle/material';
 import { emptyMaterial, markRead, mergeSnapshot, type MaterialItem, type MaterialState } from './inbox';
@@ -78,6 +79,8 @@ export function checkMaterial(token: string, userId: number | null): Promise<Mat
       const { state, added } = mergeSnapshot(prev, modules, changedFiles, Date.now(), courses, posts, unchecked);
       if (gen !== generation) return []; // logged out meanwhile
       await write(state);
+      // Not awaited: the list shouldn't wait for the AI. Does nothing unless it's switched on.
+      void readAnnouncements(token, (posts ?? []).map((p) => ({ ...p, html: p.html ?? '' })));
       set({ failed: false, justStarted: snapshot.justStarted || prev.checkedAt === null });
       return added;
     } catch (e) {

@@ -62,8 +62,8 @@ footer { border-top: 1px solid var(--soft); padding-block: 24px 40px; font-size:
       noodle
     </div>
     <h1>Privacy policy</h1>
-    <p>noodle shows Beirut Arab University students their Moodle deadlines, exams and course updates. Most of what it reads stays on your iPhone, iPad or Android phone. Your question and some course information leave it only if you use Ask noodle.</p>
-    <p class="meta">Last changed <time datetime="2026-12-20">20 December 2026</time></p>
+    <p>noodle shows Beirut Arab University students their Moodle deadlines, exams and course updates. Most of what it reads stays on your iPhone, iPad or Android phone. Some of it leaves your device only if you use Ask noodle or turn on Read announcements.</p>
+    <p class="meta">Last changed <time datetime="2026-12-24">24 December 2026</time></p>
   </div>
 </header>
 
@@ -75,6 +75,7 @@ footer { border-top: 1px solid var(--soft); padding-block: 24px 40px; font-size:
       <li><a href="#reads">What noodle reads</a></li>
       <li><a href="#phone">What stays on your device</a></li>
       <li><a href="#ask">Ask noodle</a></li>
+      <li><a href="#read">Read announcements</a></li>
       <li><a href="#others">Who else gets data</a></li>
       <li><a href="#never">What noodle doesn’t do</a></li>
       <li><a href="#delete">Delete it or change your mind</a></li>
@@ -114,6 +115,7 @@ footer { border-top: 1px solid var(--soft); padding-block: 24px 40px; font-size:
         <li>your reminders, which your device sends itself</li>
         <li>your major, the courses you passed and your plan</li>
         <li>your last 30 chats with Ask noodle</li>
+        <li>what noodle found in announcements, and the reminders you added from them</li>
         <li>what you’ve ticked off</li>
       </ul>
       <p>If you back up your iPhone or iPad, course files you opened may be part of that backup.</p>
@@ -122,10 +124,19 @@ footer { border-top: 1px solid var(--soft); padding-block: 24px 40px; font-size:
     <section id="ask">
       <h2>Ask noodle</h2>
       <p>Ask noodle is an AI helper. It’s optional, and it asks for your permission before your first question. If you never use it, none of this is sent.</p>
-      <p><b>What’s sent with a question:</b> the question and the latest messages in that chat, your course names, deadlines and what you’ve ticked off, exam dates, recent course updates (including the start of announcements) and, if you set it up, My plan. Your name, password and files aren’t sent. Anything personal you type in a question is.</p>
+      <p><b>What’s sent with a question:</b> the question and the latest messages in that chat, your course names, deadlines and what you’ve ticked off, exam dates, recent course updates (including the start of announcements), what noodle found in announcements and, if you set it up, My plan. Your name, password and files aren’t sent. Anything personal you type in a question is.</p>
       <p><b>Where it goes:</b> through noodle’s server to Anthropic, the company whose AI writes the answer.</p>
       <p><b>What noodle’s server keeps:</b> it uses your Moodle key to check with BAU that you’re a student, and doesn’t store the key. For up to 10 minutes it remembers a scrambled form of it, so it doesn’t have to ask BAU again for every question. For the daily limit, it keeps your Moodle user number and how many questions you asked for up to two days. It doesn’t save your questions or answers.</p>
       <p><b>What Anthropic keeps:</b> it says it deletes questions and answers within 30 days, and doesn’t use them to train its AI by default. It can keep them longer when the law requires it, or for up to two years if they’re flagged for breaking its rules. Read <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">how long Anthropic keeps data</a>.</p>
+    </section>
+
+    <section id="read">
+      <h2>Read announcements</h2>
+      <p>If you turn this on, AI reads your doctors’ announcements and lists quizzes, hand-ins, changed classes and things to bring. It’s off until you say yes, and it’s separate from Ask noodle.</p>
+      <p><b>What’s sent:</b> the title and text of announcements from the last 14 days and new ones as they’re posted, with the course name and the date. This happens by itself whenever noodle checks your courses, also in the background. noodle takes out emails, links and long numbers first, and skips posted grades and anything that looks like a list of students. It can miss one, and a name written in a sentence can still be in the text. Your own name, password and files aren’t sent.</p>
+      <p><b>Where it goes:</b> through noodle’s server to Anthropic, the same as Ask noodle.</p>
+      <p><b>What noodle’s server keeps:</b> the short list the AI found, for 14 days, so classmates who have the same announcement don’t need it read again. It doesn’t save the announcement, or who sent it. It uses your Moodle key to check that you’re a student and doesn’t store the key. For the daily limit, it keeps your Moodle user number and how many announcements were read for up to two days.</p>
+      <p><b>What Anthropic keeps:</b> the same as for Ask noodle, described above.</p>
     </section>
 
     <section id="others">
@@ -133,8 +144,8 @@ footer { border-top: 1px solid var(--soft); padding-block: 24px 40px; font-size:
       <p>noodle relies on these services. Each gets only what its job needs:</p>
       <dl>
         <div><dt>BAU Moodle</dt><dd>Your sign-in and noodle’s requests for your information.</dd></div>
-        <div><dt>Anthropic</dt><dd>What you send with Ask noodle, described above.</dd></div>
-        <div><dt>Cloudflare</dt><dd>Runs noodle’s server, so what you send with Ask noodle passes through it. It also keeps technical logs, such as your IP address and the time, for up to 7 days.</dd></div>
+        <div><dt>Anthropic</dt><dd>What’s sent with Ask noodle and Read announcements, described above.</dd></div>
+        <div><dt>Cloudflare</dt><dd>Runs noodle’s server, so what’s sent with Ask noodle and Read announcements passes through it. It also keeps technical logs, such as your IP address and the time, for up to 7 days.</dd></div>
         <div><dt>Expo</dt><dd>Delivers app updates. It gets your device’s system (iOS or Android) and a random number for this copy of noodle, and like any online service it can see your IP address.</dd></div>
       </dl>
       <p>Links to places like OneDrive or YouTube open those sites, with their own rules. Problem and crash reports go only where you choose to share them.</p>
@@ -151,9 +162,10 @@ footer { border-top: 1px solid var(--soft); padding-block: 24px 40px; font-size:
       <ul>
         <li><b>Delete everything on your device:</b> in noodle, open Settings and tap “Log out and delete my data”. Do this before you remove the app, because an iPhone or iPad can keep the Moodle key after an app is deleted.</li>
         <li><b>Take back your permission for Ask noodle:</b> stop using it and nothing more is sent. Logging out also clears your permission, so noodle asks again.</li>
+        <li><b>Stop Read announcements:</b> in noodle, open Settings, then Read announcements, and tap Turn off. Nothing more is sent after that.</li>
         <li><b>Delete a chat:</b> open Recent chats in Ask noodle.</li>
         <li><b>Cancel the key at BAU:</b> open Moodle in a browser and reset it under Preferences, Security keys.</li>
-        <li><b>What the server keeps:</b> your question count deletes itself within two days. To ask about anything else, use the contact below.</li>
+        <li><b>What the server keeps:</b> your daily counts delete themselves within two days, and what the AI found in an announcement after 14 days. To ask about anything else, use the contact below.</li>
       </ul>
     </section>
 

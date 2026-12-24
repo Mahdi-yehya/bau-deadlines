@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { notesFor } from '../doctors/doctors';
+import { useDoctors } from '../doctors/store';
 import { isGrade } from '../material/inbox';
 import { useMaterial } from '../material/store';
 import type { Deadline } from '../moodle/deadlines';
@@ -16,6 +18,7 @@ const MAX_CONTEXT = 24_000; // the server refuses anything longer
 export function useAskContext(): string | null {
   const material = useMaterial();
   const plan = usePlan();
+  const doctors = useDoctors();
   const [now] = useState(() => Date.now()); // when the screen opened: plenty for one chat
   const [saved, setSaved] = useState<{ deadlines: Deadline[]; done: Set<string> } | null>(null);
 
@@ -30,7 +33,7 @@ export function useAskContext(): string | null {
     };
   }, []);
 
-  if (!saved || !material.loaded || !plan.loaded) return null;
+  if (!saved || !material.loaded || !plan.loaded || !doctors.loaded) return null;
 
   const kinds = strings.material.kinds;
   const week = buildContext({
@@ -43,6 +46,7 @@ export function useAskContext(): string | null {
       done: saved.done.has(d.key),
     })),
     exams: upcomingExams(material.items, now),
+    notes: notesFor(doctors, saved.deadlines, now).map((n) => ({ ...n, hasTime: !!n.time, unsure: !!n.unsure || !!n.changed })),
     updates: material.items.map((i) => ({
       name: i.name,
       courseName: i.courseName,

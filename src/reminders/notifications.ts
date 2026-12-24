@@ -4,10 +4,12 @@ import { Linking, Platform } from 'react-native';
 /* eslint-disable import/namespace */
 import * as Notifications from 'expo-notifications';
 import { strings } from '../data/en/strings';
+import { planDoctorReminders } from '../doctors/doctors';
+import { loadDoctors } from '../doctors/storage';
 import { splitGrades, summarize, type MaterialItem, type SummaryWords } from '../material/inbox';
 import { loadCachedDeadlines } from '../storage/deadlinesCache';
 import { loadDone } from '../storage/done';
-import { planReminders } from './plan';
+import { MAX_SCHEDULED, planReminders } from './plan';
 import { loadPrefs } from './prefs';
 
 // Local reminders only: scheduled on this phone, no server, no push.
@@ -82,17 +84,25 @@ export function syncReminders(): Promise<void> {
 async function doSync() {
   if (!supported) return;
   try {
-    const [permission, prefs, deadlines, done] = await Promise.all([
+    const [permission, prefs, deadlines, done, doctors] = await Promise.all([
       getPermission(),
       loadPrefs(),
       loadCachedDeadlines(),
       loadDone(),
+      loadDoctors(),
     ]);
     await cancelPlannedReminders();
     if (!permission.granted) return;
     await ensureChannel();
 
-    const plan = planReminders(deadlines, done, prefs, Date.now(), strings.reminders.notification);
+    const now = Date.now();
+    // Deadlines, plus what the student added from announcements. The phone only holds so many: soonest first.
+    const plan = [
+      ...planReminders(deadlines, done, prefs, now, strings.reminders.notification),
+      ...planDoctorReminders(doctors, now, strings.doctors.notification),
+    ]
+      .sort((a, b) => a.fireAt - b.fireAt)
+      .slice(0, MAX_SCHEDULED);
     for (const r of plan) {
       await Notifications.scheduleNotificationAsync({
         identifier: r.id,

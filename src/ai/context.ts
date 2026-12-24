@@ -11,6 +11,8 @@ export type ContextInput = {
   courses: string[];
   deadlines: { title: string; courseName: string; dueAt: number /* ms */; done: boolean }[];
   exams: { title: string; courseName: string; at: number; hasTime: boolean }[];
+  /** What the AI found in announcements (src/doctors), if the student switched that on. */
+  notes?: { title: string; courseName: string; details: string | null; at: number | null; hasTime: boolean; unsure: boolean }[];
   updates: { name: string; courseName: string; kind: string; at: number; excerpt?: string; grade: boolean }[];
 };
 
@@ -30,6 +32,7 @@ export function dueWhen(ms: number): string {
 
 const MAX_DEADLINES = 30;
 const MAX_UPDATES = 25;
+const MAX_NOTES = 15;
 const UPDATES_FOR_DAYS = 14;
 
 export function buildContext(input: ContextInput): string {
@@ -57,6 +60,15 @@ export function buildContext(input: ContextInput): string {
   for (const e of input.exams) {
     const d = new Date(e.at);
     lines.push(`- ${e.courseName}: ${date(d)}${e.hasTime ? ` at ${time(d)}` : ''}, from "${e.title}"`);
+  }
+
+  if (input.notes?.length) {
+    lines.push('', 'Other things read from announcements by AI (can be wrong):');
+    for (const n of input.notes.slice(0, MAX_NOTES)) {
+      const d = n.at === null ? null : new Date(n.at);
+      const when = !d ? 'no date given' : `${date(d)}${n.hasTime ? ` at ${time(d)}` : ''}${n.unsure ? ' (date uncertain)' : ''}`;
+      lines.push(`- ${n.courseName}: ${n.title}, ${when}${n.details ? `, ${n.details}` : ''}`);
+    }
   }
 
   const recent = input.updates

@@ -3,6 +3,7 @@ import { forgetChats } from '../ai/chatStore';
 import { DEMO } from '../config';
 import { forgetCourseIcons } from '../courses/store';
 import { deleteAllFiles } from '../files/files';
+import { forgetDoctors } from '../doctors/store';
 import { demoUser } from '../demo/data';
 import { beginDemo, DEMO_TOKEN, endDemo, resumeDemo } from '../demo/mode';
 import { getSiteInfo, MoodleError, type SiteInfo } from '../moodle/api';
@@ -17,8 +18,10 @@ async function wipeEverything() {
   await clearReminders();
   await stopBackgroundRefresh();
   forgetChats(); // first, so an answer on its way can't be saved after the wipe
+  forgetDoctors();
   await deleteAllData();
   forgetMaterial();
+  forgetDoctors(); // again: a screen still open may have reloaded it during the wipe
   forgetPlan();
   deleteAllFiles(); // Moodle files saved on the phone
   forgetCourseIcons();

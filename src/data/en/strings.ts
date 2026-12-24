@@ -88,7 +88,7 @@ export const strings = {
     suggestions: ['Plan my study for this week', 'When is my next exam?', 'What did my doctors announce lately?', 'What’s due before Monday?', 'What should I take next semester?'],
     consentTitle: 'Before you ask',
     consentBody:
-      'To answer, noodle sends your question with your course names, deadlines, exam dates, recent course updates and, if you set it up, My plan (your major and the courses you passed) to an outside AI service. Your name, password and files are never sent. noodle’s server checks that you’re signed in to BAU Moodle and counts your questions for the daily limit. It doesn’t save them. Your chats are kept on this device.',
+      'To answer, noodle sends your question with your course names, deadlines, exam dates, recent course updates, what noodle found in announcements and, if you set it up, My plan (your major and the courses you passed) to an outside AI service. Your name, password and files are never sent. noodle’s server checks that you’re signed in to BAU Moodle and counts your questions for the daily limit. It doesn’t save them. Your chats are kept on this device.',
     consentOk: 'Got it',
     placeholder: 'Ask about your courses…',
     send: 'Send',
@@ -141,6 +141,72 @@ export const strings = {
     grades: 'Grades just posted',
     countdown: (days: number) => (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`),
     examA11y: (countdown: string, title: string, course: string, when: string) => `${countdown}: ${title}, ${course}, ${when}`,
+  },
+  // What the AI finds in announcements. Keep `permission` true: change it with src/doctors and server/src/read.ts.
+  doctors: {
+    title: 'From your doctors',
+    hint: 'Found by AI. Check the quote before you add it.',
+    kinds: { exam: 'Exam', quiz: 'Quiz', deadline: 'Hand in', cancelled: 'Cancelled', change: 'Changed', bring: 'Bring' },
+    noDate: 'No date given',
+    quote: (text: string) => `“${text}”`,
+    add: 'Add reminder',
+    added: 'Reminder on',
+    removeHint: 'Removes the reminder',
+    open: 'See the post',
+    hide: (title: string) => `Hide ${title}`,
+    hidden: 'Hidden',
+    more: (n: number) => `Show ${n} more`,
+    blocked: 'Notifications are off for noodle, so it can’t remind you.',
+    changed: 'The doctor edited this post. Check the date again.',
+    unsure: 'noodle isn’t sure about this date. Check the post.',
+    offer: {
+      title: 'Let noodle read your announcements?',
+      body: 'It finds quizzes, cancelled classes and things to bring. You choose what becomes a reminder.',
+      how: 'See how it works',
+      no: 'Not now',
+    },
+    setting: { title: 'Read announcements', on: 'On: AI looks for quizzes and changes', off: 'Off' },
+    notification: {
+      tomorrow: (title: string) => `Tomorrow: ${title}`,
+      today: (title: string) => `Today: ${title}`,
+      body: (course: string, time: string | null, details: string | null) => [time, course, details].filter(Boolean).join(' · '),
+      am: 'AM',
+      pm: 'PM',
+    },
+    permission: {
+      title: 'Read announcements',
+      intro: 'noodle’s AI reads what your doctors post and lists quizzes, hand-ins, cancelled or moved classes, and things to bring.',
+      sections: [
+        {
+          title: 'You decide',
+          body: ['Each one shows the doctor’s own sentence. Nothing becomes a reminder until you add it. The AI can misread or miss something, so keep checking the announcements that matter.'],
+        },
+        {
+          title: 'What gets sent',
+          body: [
+            'The title and text of announcements from the last 14 days and new ones as they’re posted, with the course name and the date. They go through noodle’s server to an outside AI service, by themselves, whenever noodle checks your courses.',
+            'noodle takes out emails, links and long numbers first, and skips posted grades and anything that looks like a list of students. A name written in a sentence can still be in the text. Your own name, password and files aren’t sent.',
+          ],
+        },
+        {
+          title: 'What’s kept',
+          body: [
+            'noodle’s server keeps the short list it found for 14 days, so classmates don’t need the same post read again. It doesn’t save the announcement. It uses your Moodle key to check that you’re a BAU student and doesn’t store it, and it keeps your Moodle user number with a daily count for up to two days.',
+            'The AI service may keep the text for a while under its own rules.',
+          ],
+        },
+      ],
+      demo: [
+        {
+          title: 'In the demo',
+          body: ['The announcements are made up, the results are samples written in advance, and nothing is sent. With a BAU login, this is off until you turn it on, and noodle first explains what gets sent.'],
+        },
+      ],
+      turnOn: 'Turn on',
+      turnOff: 'Turn off',
+      onNote: 'You can turn it off any time in Settings.',
+      offNote: 'After that nothing more is sent. What noodle already found stays on this device until its date passes.',
+    },
   },
   due: {
     midnight: 'Midnight',
@@ -588,15 +654,22 @@ export const strings = {
       },
       {
         title: 'What stays on your device',
-        body: ['Your courses, saved files, reminders, My plan, your last 30 chats with Ask noodle and what you’ve ticked off. noodle has no accounts, ads or tracking.'],
+        body: ['Your courses, saved files, reminders, My plan, your last 30 chats with Ask noodle, what noodle found in announcements and what you’ve ticked off. noodle has no accounts, ads or tracking.'],
+      },
+      {
+        title: 'If you turn on Read announcements',
+        body: [
+          'New announcements go through noodle’s server to the same outside AI service, without you asking each time. noodle takes out emails, links and long numbers, and skips posted grades and lists of students. A name written in a sentence can still be in the text.',
+          'The server keeps what the AI found, not the announcement, for 14 days and shares it with classmates who have the same post. It keeps your Moodle user number with a daily count for up to two days. It’s off until you turn it on, and you can turn it off in Settings.',
+        ],
       },
       {
         title: 'When you use Ask noodle',
         body: [
-          'Your question and chat go through noodle’s server to an outside AI service, with your course names, deadlines, exam dates, recent course updates (including the start of announcements) and My plan. Your name, password and files aren’t sent.',
+          'Your question and chat go through noodle’s server to an outside AI service, with your course names, deadlines, exam dates, recent course updates (including the start of announcements), what noodle found in announcements and My plan. Your name, password and files aren’t sent.',
           'The server uses your Moodle key to check that you’re a BAU student, then lets it go. It keeps your Moodle user number and how many questions you asked for up to two days, for the daily limit. It doesn’t save your questions. The company that runs the server keeps technical logs, like your IP address, for up to 7 days.',
           'Continuing an old chat sends its latest messages again. You can delete any chat from Recent chats.',
-          'The AI service may keep them for a while under its own rules. If you never use Ask noodle, none of this is sent.',
+          'The AI service may keep them for a while under its own rules. If you never use Ask noodle, none of this section is sent.',
         ],
       },
       {
@@ -614,6 +687,6 @@ export const strings = {
     ],
     policy: 'Read the full privacy policy',
     ask: 'Ask about your data',
-    updated: 'Last changed 20 December 2026',
+    updated: 'Last changed 24 December 2026',
   },
 } as const;

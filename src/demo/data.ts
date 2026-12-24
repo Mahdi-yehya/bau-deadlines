@@ -1,5 +1,6 @@
 // The demo's made-up courses. Nothing here comes from BAU. Dates are counted from today, so it
 // never looks out of date. Pure, so a test can check that everything you can tap leads somewhere.
+import { emptyDoctors, linesOf, saveReading, type DoctorsState } from '../doctors/doctors.ts';
 import type { MaterialItem, MaterialState } from '../material/inbox';
 import type { SiteInfo } from '../moodle/api';
 import type { CourseContent, CourseFile, CourseItem } from '../moodle/course';
@@ -36,6 +37,7 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 function demoNews(): DemoPost[] {
   const final = inDays(4, 8, 30);
   const makeup = inDays(2, 12);
+  const { off, lab } = demoLab();
   const day = (at: number) => `${DAYS[new Date(at).getDay()]} ${new Date(at).getDate()}/${new Date(at).getMonth() + 1}`;
   const ago = (hours: number) => Date.now() - hours * HOUR;
   return [
@@ -54,7 +56,44 @@ function demoNews(): DemoPost[] {
       title: 'Essay topics are posted',
       html: '<p>Choose one of the three topics in the essay guide and write 400 to 500 words.</p>',
     },
+    {
+      id: 904, forum: 920, course: CHEMISTRY, author: 'Lab instructor', postedAt: ago(30), read: true,
+      title: 'Lab changes',
+      html: `<p>There is no lab on ${day(off)}.</p><p>On ${day(lab)} at 14h, bring your lab coat and goggles to room C105.</p>`,
+    },
   ];
+}
+
+const demoLab = () => ({ off: inDays(3), lab: inDays(5, 14) });
+
+/**
+ * "From your doctors" in the demo: written in advance, no AI. Dates count from today, so only the
+ * choices someone made are taken from `saved`.
+ */
+export function demoDoctors(kind: DemoKind, saved: DoctorsState | null): DoctorsState {
+  if (kind === 'new' || kind === 'odd' || kind === 'dent') return saved ?? emptyDoctors;
+  const iso = (at: number) => {
+    const d = new Date(at);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const { off, lab } = demoLab();
+  const found: Record<number, unknown[]> = {
+    901: [{ line: 0, kind: 'exam', title: 'Final exam', details: 'Chapters 1 to 9. Calculator and student ID', date: iso(inDays(4)), time: '08:30' }],
+    904: [
+      { line: 1, kind: 'cancelled', title: 'No lab', details: null, date: iso(off), time: null },
+      { line: 2, kind: 'bring', title: 'Lab coat and goggles', details: 'Room C105', date: iso(lab), time: '14:00' },
+    ],
+  };
+  const posts = demoNews()
+    .filter((p) => found[p.id])
+    .map((p) => ({ id: p.id, courseId: p.course.id, courseName: p.course.name, title: p.title, html: p.html, postedAt: p.postedAt }));
+  let state: DoctorsState = { ...emptyDoctors, on: saved?.on ?? true, asked: saved?.asked ?? true };
+  for (const post of posts) state = saveReading(state, { post, lines: linesOf(post.title, post.html), hash: 'demo' }, found[post.id]);
+  for (const [id, p] of Object.entries(state.posts)) {
+    const before = saved?.posts[id]?.items ?? [];
+    state.posts[id] = { ...p, items: p.items.map((i) => ({ ...i, status: before.find((b) => b.id === i.id)?.status ?? i.status })) };
+  }
+  return state;
 }
 
 export function demoDiscussions(forumId: number): Discussion[] {
@@ -177,7 +216,7 @@ function sectionsOf(courseId: number): Sections {
   switch (courseId) {
     case CHEMISTRY.id:
       return [
-        ['General', 'One experiment a week. Read the manual before you come.', [make(201, 'Lab manual', 'folder', 'folder', { files: [file('Safety rules.pdf'), file('Experiments 1 to 5.pdf')] })]],
+        ['General', 'One experiment a week. Read the manual before you come.', [news(920), make(201, 'Lab manual', 'folder', 'folder', { files: [file('Safety rules.pdf'), file('Experiments 1 to 5.pdf')] })]],
         ['Experiment 4: Titration', '', [link(202, 'Acid and base simulation', 'https://phet.colorado.edu/en/simulations/acid-base-solutions'), work(221)]],
       ];
     case CALCULUS.id:

@@ -2,19 +2,21 @@ import { useState } from 'react';
 import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronRight, LogOut, MessageSquareWarning, ShieldCheck } from 'lucide-react-native';
+import { ChevronRight, LogOut, Megaphone, MessageSquareWarning, ShieldCheck } from 'lucide-react-native';
 import { useAuth } from '../../auth/AuthContext';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { PressableScale } from '../../components/PressableScale';
 import { RemindersSettings } from '../../components/RemindersSettings';
 import { strings } from '../../data/en/strings';
+import { useDoctors } from '../../doctors/store';
 import { appVersion } from '../../report/about';
 import { border, radius, space, useColors } from '../../theme';
 import { useRtlIcon } from '../../utils/rtl';
 import { useGutter } from '../../hooks/useGutter';
 
 const LINKS = [
+  { href: '/doctors', Icon: Megaphone, words: { title: strings.doctors.setting.title, detail: null } },
   { href: '/report', Icon: MessageSquareWarning, words: strings.report },
   { href: '/privacy', Icon: ShieldCheck, words: strings.privacy },
 ] as const;
@@ -29,6 +31,7 @@ export default function Settings() {
     ? { button: strings.demo.leave, note: strings.demo.leaveNote, title: strings.demo.confirmTitle, body: strings.demo.confirmBody, yes: strings.demo.confirmYes }
     : { button: t.logout, note: t.logoutNote, title: t.confirmTitle, body: t.confirmBody, yes: t.confirmYes };
   const forward = useRtlIcon();
+  const reading = useDoctors().on ? strings.doctors.setting.on : strings.doctors.setting.off;
   const [busy, setBusy] = useState(false);
 
   const logout = async () => {
@@ -78,7 +81,7 @@ export default function Settings() {
               <PressableScale
                 key={href}
                 accessibilityRole="button"
-                accessibilityLabel={`${words.title}. ${words.detail}`}
+                accessibilityLabel={`${words.title}. ${words.detail ?? reading}`}
                 onPress={() => router.push(href)}
                 pressedScale={0.98}
                 style={[styles.row, i > 0 && { borderTopWidth: 1, borderColor: c.skeleton }]}
@@ -87,7 +90,7 @@ export default function Settings() {
                 <View style={styles.rowText}>
                   <AppText variant="bodyStrong">{words.title}</AppText>
                   <AppText variant="small" tone="muted">
-                    {words.detail}
+                    {words.detail ?? reading}
                   </AppText>
                 </View>
                 <ChevronRight size={20} color={c.text} strokeWidth={2.25} style={forward} />

@@ -26,6 +26,8 @@ export type Announcement = {
   url: string;
   /** The exam date written in the post, if noodle could read one (see src/today/exams.ts). */
   exam?: { at: number; hasTime: boolean };
+  /** The whole post as Moodle sent it. Only passed along while checking, never saved in the list. */
+  html?: string;
 };
 
 export type MaterialItem = CourseModule & {

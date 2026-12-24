@@ -156,6 +156,7 @@ async function fetchAnnouncements(token: string, courses: RawCourse[], unchecked
               author: decodeEntities(d.userfullname ?? ''),
               excerpt: text.length > EXCERPT_LENGTH ? `${text.slice(0, EXCERPT_LENGTH).trimEnd()}…` : text,
               postedAt,
+              html: d.message ?? '',
               exam: findExam(title, text, postedAt) ?? undefined, // read from the full text, not the short excerpt
               url: `${MOODLE_URL}/mod/forum/discuss.php?d=${id}`,
             };

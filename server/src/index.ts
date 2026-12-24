@@ -10,9 +10,13 @@
 //
 // Spending limits: at most 6 questions a minute (RATE_LIMIT binding) and DAILY_LIMIT a day
 // (USAGE KV binding, optional) per student. Set a monthly spend limit in the Claude Console too.
+//
+// /read reads new announcements for students who switched that on. The result (not the text) is
+// kept for 14 days under a one-way hash of the text, so a class shares one AI call.
 
 import Anthropic from '@anthropic-ai/sdk';
 import { MAX_OUTPUT_TOKENS, MODEL, parseAskBody, systemBlocks } from './prompt';
+import { cacheText, checkItems, parseReadBody, READ_LIMITS, READ_MAX_TOKENS, READ_PROMPT, READ_SCHEMA, readMessage, type ItemOut, type PostIn } from './read';
 
 type Env = {
   ANTHROPIC_API_KEY?: string;
@@ -68,7 +72,8 @@ async function withinDailyLimit(env: Env, userId: number): Promise<boolean> {
 
 // --- The request -----------------------------------------------------------------------------
 
-async function ask(request: Request, env: Env): Promise<Response> {
+/** Checks who is asking and how fast. Gives their Moodle user id, or the answer to send back instead. */
+async function admit(request: Request, env: Env, what: 'ask' | 'read'): Promise<number | Response> {
   const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim();
   if (!token || token.length > 128) return fail('signed_out', 401);
 
@@ -81,7 +86,14 @@ async function ask(request: Request, env: Env): Promise<Response> {
   if (userId === null) return fail('signed_out', 401);
   if (!env.ANTHROPIC_API_KEY) return fail('not_configured', 503);
 
-  if (env.RATE_LIMIT && !(await env.RATE_LIMIT.limit({ key: String(userId) })).success) return fail('too_fast', 429);
+  const key = what === 'ask' ? String(userId) : `read:${userId}`; // reading announcements never uses up questions
+  if (env.RATE_LIMIT && !(await env.RATE_LIMIT.limit({ key })).success) return fail('too_fast', 429);
+  return userId;
+}
+
+async function ask(request: Request, env: Env): Promise<Response> {
+  const userId = await admit(request, env, 'ask');
+  if (typeof userId !== 'number') return userId;
 
   let body;
   try {
@@ -126,11 +138,71 @@ async function ask(request: Request, env: Env): Promise<Response> {
   }
 }
 
+// --- Reading announcements -------------------------------------------------------------------
+
+const RESULT_DAYS = 14;
+
+async function readOne(client: Anthropic, post: PostIn): Promise<ItemOut[] | null> {
+  const response = await client.messages.create({
+    model: MODEL,
+    max_tokens: READ_MAX_TOKENS,
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: READ_SCHEMA } },
+    system: READ_PROMPT,
+    messages: [{ role: 'user', content: readMessage(post) }],
+  });
+  if (response.stop_reason !== 'end_turn') return null; // refused or cut off
+  const text = response.content.find((b): b is Anthropic.TextBlock => b.type === 'text')?.text ?? '';
+  return checkItems(text, post);
+}
+
+/** Posts that couldn't be read are left out of the answer, and the app tries them again later. */
+async function read(request: Request, env: Env): Promise<Response> {
+  const userId = await admit(request, env, 'read');
+  if (typeof userId !== 'number') return userId;
+  const posts = parseReadBody(await request.json().catch(() => null), Date.now());
+  if (!posts) return fail('bad_request', 400);
+
+  const done: { id: number; items: ItemOut[] }[] = [];
+  const fresh: { post: PostIn; key: string }[] = [];
+  for (const post of posts) {
+    const key = `result:${await sha256(cacheText(post))}`;
+    const saved = await env.USAGE?.get<ItemOut[]>(key, 'json');
+    if (saved) done.push({ id: post.id, items: saved });
+    else fresh.push({ post, key });
+  }
+
+  // Only what the AI has to read counts towards the day.
+  let allowed = fresh;
+  if (fresh.length && env.USAGE) {
+    const count = `${new Date().toISOString().slice(0, 10)}:read:${userId}`;
+    const used = Number((await env.USAGE.get(count)) ?? 0);
+    allowed = fresh.slice(0, Math.max(0, READ_LIMITS.freshPerDay - used));
+    if (allowed.length) await env.USAGE.put(count, String(used + allowed.length), { expirationTtl: 2 * 86400 });
+  }
+
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  await Promise.all(
+    allowed.map(async ({ post, key }) => {
+      try {
+        const items = await readOne(client, post);
+        if (!items) return;
+        done.push({ id: post.id, items });
+        await env.USAGE?.put(key, JSON.stringify(items), { expirationTtl: RESULT_DAYS * 86400 });
+      } catch (e) {
+        console.error('read', e instanceof Anthropic.APIError ? e.status : 'failed'); // never the text
+      }
+    }),
+  );
+  if (!done.length && fresh.length) return allowed.length ? fail('unavailable', 503) : fail('daily_limit', 429);
+  return json({ posts: done });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/health') return json({ ok: true, configured: !!env.ANTHROPIC_API_KEY });
     if (url.pathname === '/ask' && request.method === 'POST') return ask(request, env);
+    if (url.pathname === '/read' && request.method === 'POST') return read(request, env);
     return fail('not_found', 404);
   },
 };

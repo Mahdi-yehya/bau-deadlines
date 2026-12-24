@@ -77,6 +77,7 @@ NO LOGIN NEEDED TO REVIEW: on the first screen, tap “See a demo”. It shows t
 
 In the demo:
 - Ask noodle gives sample answers and sends nothing. With a BAU login, questions go through our server to an AI service (Anthropic), only after the student agrees on the “Before you ask” screen.
+- “From your doctors” on Today shows sample results. With a BAU login, reading announcements is off until the student turns it on, on a screen that explains what gets sent.
 - Course files are sample PDFs made on the phone.
 - Reminders are local notifications.
 
@@ -89,8 +90,8 @@ Apple counts data as collected when it leaves the phone and is kept longer than 
 
 | Data type | Why | Linked to the student | Tracking |
 |---|---|---|---|
-| User ID | The Moodle user number, kept up to two days for the daily question limit | Yes | No |
-| Other user content | Questions to Ask noodle and the course information sent with them. The AI company keeps them up to 30 days, longer in some cases | Yes (the careful answer) | No |
+| User ID | The Moodle user number, kept up to two days for the daily limits on questions and announcements | Yes | No |
+| Other user content | Questions to Ask noodle and the course information sent with them, and announcements if the student turns on Read announcements. The AI company keeps them up to 30 days, longer in some cases | Yes (the careful answer) | No |
 
 Purpose for both: app functionality. Still to decide when filling in the form: how to declare the server’s technical logs (IP address, up to 7 days).
 

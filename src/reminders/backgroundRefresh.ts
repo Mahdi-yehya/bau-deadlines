@@ -5,6 +5,7 @@ import { loadToken } from '../auth/storage';
 import { getSiteInfo, MoodleError } from '../moodle/api';
 import { fetchDeadlines } from '../moodle/deadlines';
 import { saveCachedDeadlines } from '../storage/deadlinesCache';
+import { readingDone } from '../doctors/store';
 import { checkMaterial } from '../material/store';
 import { clearReminders, notifyNewMaterial, syncReminders } from './notifications';
 
@@ -25,6 +26,7 @@ if (supported) {
       await syncReminders();
       // New material: one summary alert for whatever appeared since the last check.
       await notifyNewMaterial(await checkMaterial(token, info.userid));
+      await readingDone(); // announcements the AI is reading, if that's switched on
       return BackgroundTask.BackgroundTaskResult.Success;
     } catch (e) {
       // Token reset in Moodle: stop reminding. The app asks to log in again next time it opens.
