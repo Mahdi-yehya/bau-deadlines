@@ -77,7 +77,7 @@ NO LOGIN NEEDED TO REVIEW: on the first screen, tap “See a demo”. It shows t
 
 In the demo:
 - Ask noodle gives sample answers and sends nothing. With a BAU login, questions go through our server to an AI service (Anthropic), only after the student agrees on the “Before you ask” screen.
-- “From your doctors” on Today shows sample results. With a BAU login, reading announcements is off until the student turns it on, on a screen that explains what gets sent.
+- “From your doctors” on Today shows sample results. With a BAU login, reading announcements is off until the student taps “Turn on” during the setup, on a screen that says the text goes to an AI service.
 - Course files are sample PDFs made on the phone.
 - Reminders are local notifications.
 

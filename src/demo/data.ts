@@ -72,6 +72,7 @@ const demoLab = () => ({ off: inDays(3), lab: inDays(5, 14) });
  */
 export function demoDoctors(kind: DemoKind, saved: DoctorsState | null): DoctorsState {
   if (kind === 'new' || kind === 'odd' || kind === 'dent') return saved ?? emptyDoctors;
+  if (saved && !saved.on) return { ...saved, posts: {} }; // switched off: no samples
   const iso = (at: number) => {
     const d = new Date(at);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

@@ -8,7 +8,7 @@ import { AppText } from '../../components/AppText';
 import { CourseChip } from '../../components/CourseChip';
 import { CourseStrip } from '../../components/CourseStrip';
 import { DeadlineCard, type DeadlineCardData } from '../../components/DeadlineCard';
-import { DoctorsOffer, DoctorsSection } from '../../components/DoctorsSection';
+import { DoctorsSection } from '../../components/DoctorsSection';
 import { ExamCard } from '../../components/ExamCard';
 import { MaterialRow } from '../../components/MaterialRow';
 import { AskCard } from '../../components/AskCard';
@@ -20,8 +20,8 @@ import { useOpenItem } from '../../hooks/useOpenItem';
 import { strings } from '../../data/en/strings';
 import { useDeadlines } from '../../hooks/useDeadlines';
 import { notesFor, withoutNoted, type DoctorNote } from '../../doctors/doctors';
-import { hideNote, restoreNote, useDoctors } from '../../doctors/store';
-import { ANNOUNCEMENT, courseCards } from '../../material/inbox';
+import { announcementsAsked, hideNote, restoreNote, useDoctors } from '../../doctors/store';
+import { courseCards } from '../../material/inbox';
 import { checkMaterial, markMaterialRead, useMaterial } from '../../material/store';
 import { noodleSays, recentGrades, upcomingExams, type Exam } from '../../today/today';
 import type { MaterialItem } from '../../material/inbox';
@@ -59,7 +59,8 @@ export default function Home() {
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [now, setNow] = useState(() => new Date());
 
-  // First time on home after logging in: the short guide (major, reminders). Otherwise keep the background check running.
+  // First time on home after logging in: the short guide. Otherwise keep the background check
+  // running, and ask about announcements if they finished the guide before that question existed.
   useEffect(() => {
     let active = true;
     (async () => {
@@ -67,8 +68,9 @@ export default function Home() {
       if (!active) return;
       if (!prefs.introSeen) {
         router.push('/start');
-      } else if ((await getPermission()).granted) {
-        startBackgroundRefresh();
+      } else {
+        if ((await getPermission()).granted) startBackgroundRefresh();
+        if (!(await announcementsAsked()) && active) router.push({ pathname: '/start', params: { only: 'announcements' } });
       }
     })();
     return () => {
@@ -252,14 +254,9 @@ export default function Home() {
   );
 
   const noteList = inCourse(notes);
-  const offer = doctors.loaded && !doctors.on && !doctors.asked && material.items.some((i) => i.modname === ANNOUNCEMENT);
-  const doctorSection = (noteList.length > 0 || offer) && (
+  const doctorSection = noteList.length > 0 && (
     <Animated.View key="doctors" layout={LinearTransition.springify().damping(20)}>
-      {noteList.length > 0 ? (
-        <DoctorsSection notes={noteList} now={now.getTime()} onHide={onHideNote} onOpen={(n) => openPost(n.postId, n.courseName)} />
-      ) : (
-        <DoctorsOffer />
-      )}
+      <DoctorsSection notes={noteList} now={now.getTime()} onHide={onHideNote} onOpen={(n) => openPost(n.postId, n.courseName)} />
     </Animated.View>
   );
 

@@ -36,8 +36,17 @@ async function update(change: (s: DoctorsState) => DoctorsState) {
 }
 
 /** The student's yes or no. Turning it off stops sending; what was already found stays. */
-export const setReading = (on: boolean) => update((s) => ({ ...s, on, asked: true }));
-export const answerOffer = () => update((s) => ({ ...s, asked: true }));
+export async function setReading(on: boolean) {
+  await update((s) => ({ ...s, on, asked: true }));
+  if (!demoKind()) return;
+  loading = null; // the demo's samples come and go with the switch
+  await ensureLoaded();
+}
+
+export async function announcementsAsked(): Promise<boolean> {
+  await ensureLoaded();
+  return snapshot.asked;
+}
 
 async function choose(id: string, status: DoctorItem['status']) {
   await update((s) => setStatus(s, id, status));

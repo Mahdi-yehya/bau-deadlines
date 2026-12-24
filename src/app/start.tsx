@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AnnouncementsStep } from '../components/AnnouncementsStep';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { CoursesIcon } from '../components/CoursesIcon';
@@ -17,16 +18,20 @@ import { motion, space, useColors } from '../theme';
 import { haptic } from '../utils/haptics';
 import { useGutter } from '../hooks/useGutter';
 
-type Step = 'major' | 'reminders' | 'done';
-const STEPS: Step[] = ['major', 'reminders', 'done'];
+type Step = 'major' | 'reminders' | 'announcements' | 'done';
+const STEPS: Step[] = ['major', 'reminders', 'announcements', 'done'];
 
-/** Shown once, right after the first login: your major, then reminders, then where things are. */
+/**
+ * Shown once, right after the first login: your major, reminders, announcements, then where things are.
+ * With `only=announcements`, just that question: for people who did the setup before it existed.
+ */
 export default function Start() {
   const g = useGutter();
   const t = strings.start;
   const c = useColors();
   const { loaded } = usePlan();
-  const [step, setStep] = useState<Step>('major');
+  const only = useLocalSearchParams<{ only?: string }>().only === 'announcements';
+  const [step, setStep] = useState<Step>(only ? 'announcements' : 'major');
 
   const finish = async () => {
     await savePrefs({ introSeen: true });
@@ -38,11 +43,13 @@ export default function Start() {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top', 'bottom']}>
       <View style={[styles.bar, { paddingStart: g(space.lg).paddingHorizontal, paddingEnd: g(space.xs).paddingHorizontal }]}>
-        <View style={styles.progress} accessible accessibilityLabel={t.step(at + 1, STEPS.length)}>
-          {STEPS.map((s, i) => (
-            <View key={s} style={[styles.dot, { backgroundColor: i <= at ? c.brand : c.skeleton, borderColor: i <= at ? c.onBrand : c.skeleton }]} />
-          ))}
-        </View>
+        {!only && (
+          <View style={styles.progress} accessible accessibilityLabel={t.step(at + 1, STEPS.length)}>
+            {STEPS.map((s, i) => (
+              <View key={s} style={[styles.dot, { backgroundColor: i <= at ? c.brand : c.skeleton, borderColor: i <= at ? c.onBrand : c.skeleton }]} />
+            ))}
+          </View>
+        )}
         {step === 'major' && <Button label={t.skip} variant="ghost" size="sm" onPress={() => setStep('reminders')} />}
       </View>
 
@@ -56,7 +63,8 @@ export default function Start() {
             }}
           />
         )}
-        {step === 'reminders' && <RemindersStep onDone={() => setStep('done')} />}
+        {step === 'reminders' && <RemindersStep onDone={() => setStep('announcements')} />}
+        {step === 'announcements' && <AnnouncementsStep onDone={only ? finish : () => setStep('done')} />}
         {step === 'done' && <Done onFinish={finish} />}
       </Animated.View>
     </SafeAreaView>

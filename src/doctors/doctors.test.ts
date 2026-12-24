@@ -105,4 +105,5 @@ test('demo: samples with real quotes, and choices are kept', () => {
   const again = demoDoctors('list', setStatus(s, notes[0].id, 'added'));
   assert.equal(notesFor(again, [], Date.now()).find((n) => n.id === notes[0].id)?.status, 'added');
   assert.equal(demoDoctors('new', null).on, false);
+  assert.deepEqual(notesFor(demoDoctors('list', { ...s, on: false }), [], Date.now()), []);
 });

@@ -32,7 +32,7 @@ export type ReadPost = { hash: string; courseId: number; courseName: string; pos
 export type DoctorsState = {
   /** The student said yes to sending new announcements to the AI. Off until then. */
   on: boolean;
-  /** They answered the offer on Today, either way. */
+  /** They answered the question in the setup, either way. */
   asked: boolean;
   posts: Record<string, ReadPost>;
 };

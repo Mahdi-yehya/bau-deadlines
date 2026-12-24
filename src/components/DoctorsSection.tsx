@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 import { strings } from '../data/en/strings';
 import type { DoctorNote } from '../doctors/doctors';
-import { addReminder, answerOffer, removeReminder } from '../doctors/store';
-import { border, motion, radius, space, useColors } from '../theme';
+import { addReminder, removeReminder } from '../doctors/store';
+import { motion, space } from '../theme';
 import { haptic } from '../utils/haptics';
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -50,28 +49,8 @@ export function DoctorsSection({ notes, now, onHide, onOpen }: Props) {
   );
 }
 
-/** Asks once whether noodle may read announcements. Nothing is sent before a yes on the next screen. */
-export function DoctorsOffer() {
-  const t = strings.doctors.offer;
-  const c = useColors();
-  return (
-    <View style={[styles.offer, { borderColor: c.line }]}>
-      <AppText variant="card" accessibilityRole="header">
-        {t.title}
-      </AppText>
-      <AppText variant="body">{t.body}</AppText>
-      <View style={styles.actions}>
-        <Button label={t.how} size="sm" variant="secondary" onPress={() => router.push('/doctors')} />
-        <Button label={t.no} size="sm" variant="ghost" onPress={answerOffer} />
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   section: { gap: space.md },
   heading: { gap: space.xxs },
   cards: { gap: space.sm },
-  offer: { gap: space.sm, padding: space.lg, borderWidth: border.card, borderRadius: radius.card },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
 });

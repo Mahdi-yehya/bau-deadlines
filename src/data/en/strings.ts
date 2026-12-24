@@ -159,11 +159,16 @@ export const strings = {
     blocked: 'Notifications are off for noodle, so it can’t remind you.',
     changed: 'The doctor edited this post. Check the date again.',
     unsure: 'noodle isn’t sure about this date. Check the post.',
-    offer: {
+    // Asked once, in the setup. `sent` has to say what leaves the device and that an AI service gets it.
+    step: {
       title: 'Let noodle read your announcements?',
-      body: 'It finds quizzes, cancelled classes and things to bring. You choose what becomes a reminder.',
-      how: 'See how it works',
-      no: 'Not now',
+      body: 'AI finds what matters in your doctors’ posts. You choose what becomes a reminder.',
+      finds: ['Quizzes and hand-ins', 'Cancelled or moved classes', 'Things to bring'],
+      sent: 'If you turn this on, your course announcements go to noodle’s server and an outside AI service, by themselves. A person’s name can be in the text. Your name, password and files aren’t sent.',
+      sentDemo: 'In the demo nothing is sent, and the results are samples. With a BAU login, announcements go to noodle’s server and an outside AI service, only after you turn this on.',
+      details: 'What gets sent and kept',
+      turnOn: 'Turn on',
+      notNow: 'Not now',
     },
     setting: { title: 'Read announcements', on: 'On: AI looks for quizzes and changes', off: 'Off' },
     notification: {
@@ -199,11 +204,12 @@ export const strings = {
       demo: [
         {
           title: 'In the demo',
-          body: ['The announcements are made up, the results are samples written in advance, and nothing is sent. With a BAU login, this is off until you turn it on, and noodle first explains what gets sent.'],
+          body: ['The announcements are made up, the results are samples written in advance, and nothing is sent. With a BAU login, this is off until you turn it on, and the rest of this page applies.'],
         },
       ],
       turnOn: 'Turn on',
       turnOff: 'Turn off',
+      demoOffNote: 'The sample results go away too.',
       onNote: 'You can turn it off any time in Settings.',
       offNote: 'After that nothing more is sent. What noodle already found stays on this device until its date passes.',
     },
