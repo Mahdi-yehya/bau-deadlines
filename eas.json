@@ -26,6 +26,11 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "appName": "noodle: course deadlines",
+        "language": "en-US"
+      }
+    }
   }
 }
