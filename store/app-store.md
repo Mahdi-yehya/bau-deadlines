@@ -89,14 +89,14 @@ To leave the demo: Settings, then “Leave the demo”. Privacy details are in S
 
 ## App privacy answers (draft, check against Apple’s form)
 
-Apple counts data as collected when it leaves the phone and is kept longer than needed to answer.
+Apple counts data as collected when it leaves the device and is kept longer than needed to answer. Four types, all with the same answers: App Functionality only, linked to the user (the careful answer), not used for tracking.
 
-| Data type | Why | Linked to the student | Tracking |
-|---|---|---|---|
-| User ID | The Moodle user number, kept up to two days for the daily limits on questions and announcements | Yes | No |
-| Other user content | Questions to Ask noodle and the course information sent with them, and announcements if the student turns on Read announcements. The AI company keeps them up to 30 days, longer in some cases | Yes (the careful answer) | No |
-
-Purpose for both: app functionality. Still to decide when filling in the form: how to declare the server’s technical logs (IP address, up to 7 days).
+| Data type | What it covers |
+|---|---|
+| Other User Content | Questions to Ask noodle and the course information sent with them, and announcements if the student turns on Read announcements. The AI company keeps them up to 30 days, longer in some cases |
+| User ID | The Moodle user number, kept up to two days for the daily limits |
+| Device ID | The random number Expo gets for this copy of noodle when it checks for updates |
+| Other Diagnostic Data | The server's technical logs (IP address and time), up to 7 days |
 
 ## Age rating
 
