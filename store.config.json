@@ -1,0 +1,55 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 Mahdi Yehyia",
+    "categories": [
+      "EDUCATION",
+      "PRODUCTIVITY"
+    ],
+    "release": {
+      "automaticRelease": false
+    },
+    "info": {
+      "en-US": {
+        "title": "noodle: course deadlines",
+        "subtitle": "Exams, files and reminders",
+        "promoText": "See what’s due tonight, when your exams are and what your doctors posted. Made by a student, for students at Beirut Arab University.",
+        "description": "noodle shows Beirut Arab University students what’s due, when exams are and what’s new in their courses.\n\nTODAY\nYour next deadline comes first. Below it are your exams, newly posted grades and everything coming up. Tick things off as you finish them.\n\nEXAM DATES\nWhen a doctor announces an exam, noodle reads the date from the post and puts it on your Today screen. Tap it to check the original post.\n\nFROM YOUR DOCTORS\nIf you turn it on, AI reads new announcements and lists quizzes, hand-ins, cancelled or moved classes and things to bring. Each one shows the doctor’s own sentence, and nothing becomes a reminder until you add it. AI can misread a post, so check the sentence first.\n\nREMINDERS\nChoose the evening before, 6 PM on the day, three hours before, or all three. noodle can also tell you about new material and posted grades. Your device decides when apps may check for news in the background, so those alerts can arrive late.\n\nYOUR COURSES\nOpen slides, files, pages and announcements inside the app. Files you’ve opened stay on your device, so you can read them offline. Search all your courses at once.\n\nMY PLAN\nPick your major, mark the courses you’ve passed, and see what you can take next semester and what each course needs first. If a major’s full plan isn’t published, it isn’t listed. Always check your plan with your advisor before you register.\n\nASK NOODLE\nAn AI helper that knows your deadlines, exams and plan. Ask it to plan your week or tell you what’s due before Monday. It’s optional, it asks before anything is sent, and it can make mistakes, so check important dates. There’s a daily limit on questions.\n\nYOUR DATA\nYou sign in on the university’s own page. noodle never sees your password. No ads and no tracking. You can delete everything from Settings.\n\nYou need a Beirut Arab University Moodle account. No account? Tap “See a demo” to look around with made-up courses.\n\nnoodle is made by a student. It isn’t an official app of Beirut Arab University or Moodle.",
+        "keywords": [
+          "student",
+          "university",
+          "assignment",
+          "homework",
+          "planner",
+          "semester",
+          "study",
+          "grades",
+          "schedule",
+          "college",
+          "campus",
+          "due"
+        ],
+        "supportUrl": "https://noodle-app.pages.dev/privacy/#contact",
+        "privacyPolicyUrl": "https://noodle-app.pages.dev/privacy/",
+        "screenshots": {
+          "APP_IPHONE_67": [
+            "store/iphone-6.9/1-today.jpg",
+            "store/iphone-6.9/2-exams.jpg",
+            "store/iphone-6.9/3-courses.jpg",
+            "store/iphone-6.9/4-reminders.jpg",
+            "store/iphone-6.9/5-plan.jpg",
+            "store/iphone-6.9/6-ask.jpg"
+          ],
+          "APP_IPAD_PRO_3GEN_129": [
+            "store/ipad-13/1-today.jpg",
+            "store/ipad-13/2-exams.jpg",
+            "store/ipad-13/3-courses.jpg",
+            "store/ipad-13/4-reminders.jpg",
+            "store/ipad-13/5-plan.jpg",
+            "store/ipad-13/6-ask.jpg"
+          ]
+        }
+      }
+    }
+  }
+}
