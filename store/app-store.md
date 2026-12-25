@@ -37,11 +37,14 @@ Your next deadline comes first. Below it are your exams, newly posted grades and
 EXAM DATES
 When a doctor announces an exam, noodle reads the date from the post and puts it on your Today screen. Tap it to check the original post.
 
+FROM YOUR DOCTORS
+If you turn it on, AI reads new announcements and lists quizzes, hand-ins, cancelled or moved classes and things to bring. Each one shows the doctor’s own sentence, and nothing becomes a reminder until you add it. AI can misread a post, so check the sentence first.
+
 REMINDERS
-Choose the evening before, 6 PM on the day, three hours before, or all three. noodle can also tell you about new material and posted grades. Your iPhone decides when apps may check for news in the background, so those alerts can arrive late.
+Choose the evening before, 6 PM on the day, three hours before, or all three. noodle can also tell you about new material and posted grades. Your device decides when apps may check for news in the background, so those alerts can arrive late.
 
 YOUR COURSES
-Open slides, files, pages and announcements inside the app. Files you’ve opened stay on your phone, so you can read them offline. Search all your courses at once.
+Open slides, files, pages and announcements inside the app. Files you’ve opened stay on your device, so you can read them offline. Search all your courses at once.
 
 MY PLAN
 Pick your major, mark the courses you’ve passed, and see what you can take next semester and what each course needs first. If a major’s full plan isn’t published, it isn’t listed. Always check your plan with your advisor before you register.
@@ -78,7 +81,7 @@ NO LOGIN NEEDED TO REVIEW: on the first screen, tap “See a demo”. It shows t
 In the demo:
 - Ask noodle gives sample answers and sends nothing. With a BAU login, questions go through our server to an AI service (Anthropic), only after the student agrees on the “Before you ask” screen.
 - “From your doctors” on Today shows sample results. With a BAU login, reading announcements is off until the student taps “Turn on” during the setup, on a screen that says the text goes to an AI service.
-- Course files are sample PDFs made on the phone.
+- Course files are sample PDFs made on the device.
 - Reminders are local notifications.
 
 To leave the demo: Settings, then “Leave the demo”. Privacy details are in Settings, under “Your data”.
